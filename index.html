@@ -1057,7 +1057,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge">v2.3</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge">v2.4</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -9258,14 +9258,42 @@
       }
     }
 
-    function openMealFromPlan(mealId, versionId) {
+    function openMealFromPlan(mealId, versionId, initialTab) {
       const m = (eatInMeals || []).find(x => x.id === mealId);
       if (!m) return;
+      const planItem = (mealPlanItems || []).find(x => x.mealId === mealId && (!versionId || x.versionId === versionId));
       closeMealPlanModal();
-      openEatInModal(m);
-      if (versionId && (m.versions || []).some(v => v.id === versionId)) {
-        openEatInVersionModal(versionId);
+      activeEatInMeal = m;
+
+      let v = null;
+      if (versionId && Array.isArray(m.versions)) {
+        v = m.versions.find(x => x.id === versionId) || null;
       }
+      if (!v && Array.isArray(m.versions) && m.versions.length) {
+        v = m.versions[0];
+      }
+      if (!v) {
+        v = {
+          id: versionId || ('plan_' + m.id),
+          mealId: m.id,
+          name: (planItem && planItem.title) || m.name,
+          loe: (planItem && planItem.loe) || m.loe || 'Easy',
+          stability: (planItem && planItem.stability) || m.stability || 'Pantry',
+          recipe: (planItem && planItem.recipe) || m.recipe || '',
+          notes: m.notes || '',
+          ratings: m.ratings || {}
+        };
+      }
+
+      activeEatInVersion = v;
+      activeEatInVersionTab = initialTab || 'INGREDIENTS';
+      activeEatInHeroPhotoIdx = 0;
+      const notesInput = document.getElementById('evmNotesInput');
+      if (notesInput) notesInput.dataset.verId = '';
+      renderEatInVersionModal();
+      document.getElementById('eatInVersionModal').classList.add('open');
+      const body = document.querySelector('#eatInVersionModal .fp-body');
+      if (body) body.scrollTop = 0;
     }
 
     function completeMealPlanItem(planId) {
@@ -9287,7 +9315,7 @@
         showToast(isPantry ? `🍳 Logged ${item.title} (kept in Pantry Reserve)!` : `✅ Checked off ${item.title} — drop a rating!`);
       });
       if (m) {
-        openMealFromPlan(item.mealId, item.versionId);
+        openMealFromPlan(item.mealId, item.versionId, 'RATINGS');
       }
     }
 
