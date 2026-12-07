@@ -888,6 +888,168 @@
     .shop-pill.active-have {
       background: rgba(148, 163, 184, 0.22); border-color: rgba(148, 163, 184, 0.65); color: #e2e8f0;
     }
+
+    /* v2.1 Header Version Badge */
+    .version-badge {
+      display: inline-flex; align-items: center;
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px;
+      color: var(--text-muted); background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 2px 7px; margin-left: 6px; vertical-align: middle;
+    }
+
+    /* Eat In Tabbed Recipe View, Hero + Filmstrip & Persistent Notes */
+    .evm-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px; margin-bottom: 14px;
+    }
+    .evm-tab {
+      border: none; background: transparent; color: var(--text-muted);
+      border-radius: 9px; padding: 9px 6px; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .evm-tab.active {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    }
+    .evm-hero-wrap {
+      width: 100%; height: 220px; border-radius: 14px; overflow: hidden;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px; position: relative;
+    }
+    .evm-hero-wrap img {
+      width: 100%; height: 100%; object-fit: cover; cursor: pointer; display: block;
+    }
+    .evm-hero-empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; color: var(--text-muted); font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; width: 100%; height: 100%;
+    }
+    .evm-filmstrip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      margin-bottom: 14px; -webkit-overflow-scrolling: touch;
+    }
+    .evm-thumb-tile {
+      width: 64px; min-width: 64px; height: 64px; border-radius: 10px;
+      overflow: hidden; border: 2px solid transparent; cursor: pointer;
+      background: var(--surface); padding: 0; flex-shrink: 0;
+    }
+    .evm-thumb-tile.active {
+      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    }
+    .evm-thumb-tile img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .evm-add-photo-tile {
+      min-width: 72px; height: 64px; border-radius: 10px; flex-shrink: 0;
+      border: 1.5px dashed rgba(99, 102, 241, 0.6); background: rgba(99, 102, 241, 0.08);
+      color: #a5b4fc; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 4px 6px;
+    }
+    .evm-notes-card {
+      background: rgba(251, 191, 36, 0.07); border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 14px; padding: 12px; margin-top: 14px; margin-bottom: 14px;
+    }
+    .evm-notes-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; gap: 8px;
+    }
+    .evm-notes-title {
+      font-size: 0.78rem; font-weight: 900; color: #fde68a; letter-spacing: 0.3px;
+    }
+    .evm-notes-textarea {
+      width: 100%; min-height: 74px; resize: vertical;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 10px; color: #f8fafc; font-size: 0.86rem; line-height: 1.45;
+      padding: 10px; font-family: inherit; box-sizing: border-box;
+    }
+    .evm-notes-textarea:focus {
+      outline: none; border-color: #fbbf24;
+    }
+    .evm-save-note-btn {
+      background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a; border-radius: 8px; padding: 6px 11px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; min-height: 32px;
+    }
+    .evm-save-note-btn:disabled { opacity: 0.55; cursor: default; }
+
+    /* Eat Out Dedicated Rate Page */
+    .ro-member-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ro-member-tab {
+      background: var(--surface-elevated); border: 1.5px solid var(--border);
+      color: #cbd5e1; border-radius: 999px; padding: 10px 8px;
+      font-size: 0.8rem; font-weight: 800; cursor: pointer;
+      text-align: center; min-height: 42px; transition: all 0.14s;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .ro-member-tab.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+    }
+    .ro-member-tab.active-d {
+      background: var(--derek); border-color: var(--derek); color: #000;
+    }
+    .ro-member-tab.active-k {
+      background: var(--kianna); border-color: var(--kianna); color: #000;
+    }
+    .ro-member-score-chip {
+      font-size: 0.68rem; font-weight: 900; opacity: 0.9;
+    }
+    .ro-star-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      margin-top: 10px;
+    }
+    .ro-star-tile {
+      min-height: 56px; border-radius: 12px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      color: #e2e8f0; font-size: 0.92rem; font-weight: 900;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 3px; transition: all 0.12s;
+    }
+    .ro-star-tile:active { transform: scale(0.96); }
+    .ro-star-tile.active {
+      background: rgba(251, 191, 36, 0.22); border-color: #fbbf24; color: #fde68a;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
+    }
+    .ro-star-tile.active-d {
+      background: var(--derek); border-color: var(--derek); color: #000;
+    }
+    .ro-star-tile.active-k {
+      background: var(--kianna); border-color: var(--kianna); color: #000;
+    }
+    .ro-action-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ro-action-btn {
+      min-height: 54px; border-radius: 12px; padding: 10px 12px;
+      background: var(--surface-elevated); border: 1.5px solid var(--border);
+      color: #e2e8f0; font-size: 0.84rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 6px; text-align: center; transition: all 0.14s;
+    }
+    .ro-action-btn.on-emerald {
+      background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #6ee7b7;
+    }
+    .ro-action-btn.on-kianna {
+      background: rgba(244, 114, 182, 0.2); border-color: var(--kianna); color: #fbcfe8;
+    }
+    .ro-action-btn.on-accent {
+      background: rgba(99, 102, 241, 0.25); border-color: var(--accent); color: #c7d2fe;
+    }
+    .ro-add-dish-cta {
+      width: 100%; min-height: 50px; border-radius: 12px;
+      background: rgba(99, 102, 241, 0.16); border: 1.5px dashed rgba(99, 102, 241, 0.65);
+      color: #c7d2fe; font-size: 0.88rem; font-weight: 900;
+      cursor: pointer; margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -895,7 +1057,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge">v2.3</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -1501,6 +1663,7 @@
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="FAVS" onclick="setEatInQuickPreset('FAVS')">🏆 Family Favs</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="EASY" onclick="setEatInQuickPreset('EASY')">⚡ Easy</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="PANTRY" onclick="setEatInQuickPreset('PANTRY')">🥫 Pantry</button>
+        <button type="button" class="header-filter-btn" id="btnUpgradeEatInV2" style="white-space:nowrap; border-color:rgba(16,185,129,0.45); color:#34d399;" onclick="runCleanupAndSeedEatInV2()">✨ Upgrade &amp; Clean Up Recipes</button>
       </div>
 
       <div class="mini-kpi-ribbon">
@@ -1939,10 +2102,11 @@
     </div>
   </div>
 
-  <!-- Restaurant Detail Modal (Full Page) -->
+  <!-- Restaurant Detail Modal (Full Page: Clean Info View + Dedicated Family Rate View) -->
   <div class="modal-overlay fullscreen-modal" id="restaurantModal" onclick="if(event.target===this) closeRestaurantModal()">
     <div class="modal-sheet">
-      <div class="fp-topbar">
+      <!-- INFO VIEW TOP BAR -->
+      <div class="fp-topbar" id="rmInfoTopbar">
         <button type="button" class="fp-back-btn" onclick="closeRestaurantModal()">← Back</button>
         <div class="fp-top-title" id="rmTopTitle">Restaurant</div>
         <div style="display:flex; gap:6px;">
@@ -1951,62 +2115,25 @@
         </div>
       </div>
 
-      <div class="fp-body">
-        <div class="modal-header">
+      <!-- RATE VIEW TOP BAR -->
+      <div class="fp-topbar" id="rmRateTopbar" style="display:none;">
+        <button type="button" class="fp-back-btn" onclick="switchRestaurantModalView('INFO')">← Info</button>
+        <div class="fp-top-title" id="rmRateTopTitle">Rate Restaurant</div>
+        <div style="width:58px;"></div>
+      </div>
+
+      <!-- VIEW 1: CLEAN SCANNABLE INFO PAGE -->
+      <div class="fp-body" id="rmInfoBody">
+        <div class="modal-header" style="margin-bottom:12px;">
           <div id="rmThumb" class="rest-card-thumb" style="width:88px; min-width:88px; height:108px; border-radius:10px; border:1px solid var(--border);"></div>
           <div style="flex:1; min-width:0;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <h2 class="modal-title" id="rmName" style="margin-bottom:2px;"></h2>
               <span id="rmScoreBadge" class="score-pill score-high"></span>
             </div>
-            <div class="modal-author" id="rmMeta" style="margin-bottom:6px;"></div>
+            <div class="modal-author" id="rmMeta" style="margin-bottom:8px;"></div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;" id="rmFlagsWrap"></div>
           </div>
-        </div>
-
-        <!-- Prominent Visit CTA (Mark Visited -> Expands Optional Rate & Details) -->
-        <div class="visit-cta-card" id="rmVisitCtaCard">
-          <div>
-            <div style="font-size:0.82rem; font-weight:900; color:#fff;" id="rmVisitCtaTitle">Haven't visited yet?</div>
-            <div style="font-size:0.7rem; color:var(--text-muted);" id="rmVisitCtaSub">Mark visited to unlock quick D & K ratings</div>
-          </div>
-          <button type="button" class="visit-cta-btn" id="rmVisitCtaBtn" onclick="onMarkVisitedClick()">✅ Mark Visited</button>
-        </div>
-
-        <!-- Derek & Kianna Quick 1-10 Restaurant Ratings (Shown when visited, or expandable) -->
-        <div class="dk-rating-card" id="rmDkRatingCard" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
-            <span style="font-size:0.78rem; font-weight:900; color:#fff;">⭐ Overall Restaurant Rating (1–10)</span>
-            <button type="button" onclick="toggleRatingGuide()" style="background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:999px; cursor:pointer; white-space:nowrap;">📖 Rating Guide</button>
-          </div>
-
-          <!-- Collapsible 1-10 Rating Guide -->
-          <div id="ratingGuideBox" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 11px; margin-bottom:12px; font-size:0.72rem; line-height:1.45; color:#cbd5e1;">
-            <div style="font-size:0.72rem; font-weight:800; color:#fbbf24; margin-bottom:6px;">💡 Rate pure food & experience only — Cost & Drive Time already add up to 40 bonus points to the /100 score!</div>
-            <div style="display:grid; grid-template-columns:1fr; gap:3px;">
-              <div><strong style="color:#34d399;">10 — All-Time Favorite:</strong> The gold standard (e.g. Piada). Would go out of our way for it.</div>
-              <div><strong style="color:#34d399;">9 — Crave-Worthy:</strong> Top tier. Almost always a home run.</div>
-              <div><strong style="color:#38bdf8;">8 — Really Great:</strong> Consistently delicious; happy to go anytime.</div>
-              <div><strong style="color:#38bdf8;">7 — Good:</strong> Enjoyable meal, solid go-to option.</div>
-              <div><strong style="color:#fbbf24;">6 — Solid / Hits the Spot:</strong> Dependable & satisfying (e.g. Little Caesars — cheap + close already boosts its /100!).</div>
-              <div><strong style="color:#fbbf24;">5 — Average / Fine:</strong> Totally fine, nothing memorable.</div>
-              <div><strong style="color:#fb7185;">4 — Below Average:</strong> Only if super convenient.</div>
-              <div><strong style="color:#fb7185;">3 — Disappointing:</strong> Probably skipping next time.</div>
-              <div><strong style="color:#f43f5e;">1–2 — Never Again:</strong> Hard pass.</div>
-            </div>
-          </div>
-
-          <div class="rate-row-head">
-            <span style="color:var(--derek);">Derek</span>
-            <span id="rmDRateVal" style="color:var(--derek);">Not rated</span>
-          </div>
-          <div class="rate-strip" id="rmDRateStrip"></div>
-
-          <div class="rate-row-head">
-            <span style="color:var(--kianna);">Kianna</span>
-            <span id="rmKRateVal" style="color:var(--kianna);">Not rated</span>
-          </div>
-          <div class="rate-strip" id="rmKRateStrip"></div>
         </div>
 
         <!-- Score Breakdown (60 Our Rating / 20 Cost / 20 Distance) -->
@@ -2014,7 +2141,7 @@
           <div class="score-box">
             <div class="score-box-lbl">⭐ Rating (60)</div>
             <div class="score-box-val" id="rmFoodPts">--</div>
-            <div class="score-box-sub" id="rmFoodSub">Rate above</div>
+            <div class="score-box-sub" id="rmFoodSub">Tap Rate below</div>
           </div>
           <div class="score-box">
             <div class="score-box-lbl">💵 Cost (20)</div>
@@ -2028,30 +2155,69 @@
           </div>
         </div>
 
-        <!-- Cost Breakdown Details -->
-        <div id="rmCostBreakdown" style="font-size:0.75rem; color:#cbd5e1; background:var(--surface-elevated); border:1px solid var(--border); border-radius:9px; padding:8px 11px; margin-bottom:10px;"></div>
+        <!-- Family-of-6 Cost Summary -->
+        <div id="rmCostBreakdown" style="font-size:0.76rem; color:#cbd5e1; background:var(--surface-elevated); border:1px solid var(--border); border-radius:10px; padding:9px 12px; margin-bottom:12px;"></div>
 
-        <!-- Quick Mode Toggles -->
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px;">
-          <button type="button" id="btnRmFamilyToggle" class="btn-act" style="padding:8px; font-size:0.75rem; border:1px solid var(--border);" onclick="quickToggleRestaurantFlag('familyFriendly')">👨‍👩‍👧‍👦 Family</button>
-          <button type="button" id="btnRmDateToggle" class="btn-act" style="padding:8px; font-size:0.75rem; border:1px solid var(--border);" onclick="quickToggleRestaurantFlag('dateNight')">🥂 Date Night</button>
-          <button type="button" id="btnRmWishToggle" class="btn-act" style="padding:8px; font-size:0.75rem; border:1px solid var(--border);" onclick="toggleDiningWishForActive()">📌 Wish</button>
-        </div>
-
+        <!-- Kids Ordering Tip & General Notes -->
         <div id="rmKidsNotesBox" style="display:none; background:rgba(16, 185, 129, 0.12); border:1px solid rgba(16, 185, 129, 0.35); border-radius:10px; padding:9px 11px; margin-bottom:10px;">
           <div style="font-size:0.68rem; font-weight:900; color:#34d399; text-transform:uppercase; margin-bottom:3px;">🧒 Kids Ordering Tip</div>
           <div id="rmKidsNotesText" style="font-size:0.78rem; color:#e2e8f0; line-height:1.4;"></div>
         </div>
 
-        <p id="rmNotes" style="font-size:0.8rem; color:#cbd5e1; margin-bottom:12px; display:none;"></p>
+        <p id="rmNotes" style="font-size:0.82rem; color:#cbd5e1; margin-bottom:14px; display:none; line-height:1.45;"></p>
 
-        <!-- Visit History -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0 6px 0;">
-          <div style="font-size:0.82rem; font-weight:900; color:#fff;" id="rmVisitHeader">🗓️ Visit Log</div>
-          <button type="button" class="dining-add-btn" style="padding:5px 10px; font-size:0.72rem; background:var(--surface-elevated); border:1px solid var(--emerald); color:#34d399;" onclick="toggleVisitForm()">+ Log Visit</button>
+        <!-- Read-Only What We Ate (Order Guide) -->
+        <div style="font-size:0.82rem; font-weight:900; color:#fff; margin:6px 0 8px 0;">🍽️ What We Ate (Order Guide)</div>
+        <div class="dish-list" id="rmDishList" style="max-height:none; margin-bottom:16px;"></div>
+
+        <!-- Read-Only Visit History -->
+        <div style="font-size:0.82rem; font-weight:900; color:#fff; margin:6px 0 8px 0;" id="rmVisitHeader">🗓️ Visit History</div>
+        <div class="dish-list" id="rmVisitList" style="max-height:none; margin-bottom:8px;"></div>
+      </div>
+
+      <!-- VIEW 2: DEDICATED BIG-BUTTON FAMILY RATE PAGE -->
+      <div class="fp-body" id="rmRateBody" style="display:none;">
+        <!-- Family Member Tab Strip (Derek, Kianna, Willow, Finn, Ruby, Daisy) -->
+        <div class="ro-member-tabs" id="rmFamilyMemberTabs"></div>
+
+        <!-- 2x5 Big Star Tile Grid (Single Active Member) -->
+        <div class="dk-rating-card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div id="rmActiveMemberReadout" style="font-size:0.88rem; font-weight:900; color:#fff;">Derek: Tap 1–10</div>
+            <button type="button" onclick="toggleRatingGuide()" style="background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; font-size:0.68rem; font-weight:800; padding:4px 9px; border-radius:999px; cursor:pointer; white-space:nowrap;">📖 Rating Guide</button>
+          </div>
+
+          <!-- Collapsible 1-10 Rating Guide -->
+          <div id="ratingGuideBox" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 11px; margin-top:10px; font-size:0.72rem; line-height:1.45; color:#cbd5e1;">
+            <div style="font-size:0.72rem; font-weight:800; color:#fbbf24; margin-bottom:6px;">💡 Rate pure food &amp; experience only — Cost &amp; Drive Time already add up to 40 bonus points to the /100 score!</div>
+            <div style="display:grid; grid-template-columns:1fr; gap:3px;">
+              <div><strong style="color:#34d399;">10 — All-Time Favorite:</strong> The gold standard (e.g. Piada). Would go out of our way for it.</div>
+              <div><strong style="color:#34d399;">9 — Crave-Worthy:</strong> Top tier. Almost always a home run.</div>
+              <div><strong style="color:#38bdf8;">8 — Really Great:</strong> Consistently delicious; happy to go anytime.</div>
+              <div><strong style="color:#38bdf8;">7 — Good:</strong> Enjoyable meal, solid go-to option.</div>
+              <div><strong style="color:#fbbf24;">6 — Solid / Hits the Spot:</strong> Dependable &amp; satisfying.</div>
+              <div><strong style="color:#fbbf24;">5 — Average / Fine:</strong> Totally fine, nothing memorable.</div>
+              <div><strong style="color:#fb7185;">4 — Below Average:</strong> Only if super convenient.</div>
+              <div><strong style="color:#fb7185;">3 — Disappointing:</strong> Probably skipping next time.</div>
+              <div><strong style="color:#f43f5e;">1–2 — Never Again:</strong> Hard pass.</div>
+            </div>
+          </div>
+
+          <div class="ro-star-grid" id="rmStarTileGrid"></div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-top:8px; text-align:center;">Tap an active score again to clear</div>
         </div>
 
-        <div id="addVisitFormBox" style="display:none; background:var(--surface-elevated); border:1px solid var(--emerald); border-radius:10px; padding:10px; margin-bottom:10px;">
+        <!-- Big Action Toggles (2-Column Grid) -->
+        <div class="ro-action-grid">
+          <button type="button" id="btnRmVisitedAction" class="ro-action-btn" onclick="onMarkVisitedClick()">✅ Visited</button>
+          <button type="button" id="btnRmFamilyToggle" class="ro-action-btn" onclick="quickToggleRestaurantFlag('familyFriendly')">👨‍👩‍👧‍👦 Family Friendly</button>
+          <button type="button" id="btnRmDateToggle" class="ro-action-btn" onclick="quickToggleRestaurantFlag('dateNight')">🥂 Date Night</button>
+          <button type="button" id="btnRmWishToggle" class="ro-action-btn" onclick="toggleDiningWishForActive()">📌 Wish List</button>
+        </div>
+
+        <!-- Inline Visit Logger (expands when tapping + Log Visit) -->
+        <div id="addVisitFormBox" style="display:none; background:var(--surface-elevated); border:1px solid var(--emerald); border-radius:12px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:0.78rem; font-weight:900; color:#34d399; margin-bottom:8px;">🗓️ Log a Visit</div>
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom:8px;">
               <label class="form-label">Date *</label>
@@ -2059,7 +2225,7 @@
             </div>
             <div class="form-group" style="margin-bottom:8px;">
               <label class="form-label">Who Went</label>
-              <input type="text" id="visitCompanionsInput" class="form-input" placeholder="e.g. Family + Grandma & Grandpa" value="Family">
+              <input type="text" id="visitCompanionsInput" class="form-input" placeholder="e.g. Family + Grandma &amp; Grandpa" value="Family">
             </div>
           </div>
           <div class="form-group" style="margin-bottom:8px;">
@@ -2072,16 +2238,11 @@
           </div>
         </div>
 
-        <div class="dish-list" id="rmVisitList" style="max-height:none; margin-bottom:14px;"></div>
-
-        <!-- What We Ate / Dish Guide -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-          <div style="font-size:0.82rem; font-weight:900; color:#fff;">🍽️ What We Ate (Order Guide)</div>
-          <button type="button" class="dining-add-btn" style="padding:5px 10px; font-size:0.72rem;" onclick="toggleDishForm()">+ Log Dish</button>
-        </div>
+        <!-- Add & Rate Dishes Section -->
+        <button type="button" class="ro-add-dish-cta" onclick="toggleDishForm()">🍽️ + Add &amp; Rate Dish</button>
 
         <!-- Inline Add / Edit Dish Form -->
-        <div id="addDishFormBox" style="display:none; background:var(--surface-elevated); border:1px solid var(--accent); border-radius:10px; padding:10px; margin-top:8px;">
+        <div id="addDishFormBox" style="display:none; background:var(--surface-elevated); border:1px solid var(--accent); border-radius:12px; padding:12px; margin-bottom:12px;">
           <input type="hidden" id="dishEditId">
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom:8px;">
@@ -2100,6 +2261,10 @@
                 <option value="Family / Shared">Family / Shared</option>
                 <option value="Derek">Derek</option>
                 <option value="Kianna">Kianna</option>
+                <option value="Willow">Willow</option>
+                <option value="Finn">Finn</option>
+                <option value="Ruby">Ruby</option>
+                <option value="Daisy">Daisy</option>
                 <option value="Kids">Kids</option>
               </select>
             </div>
@@ -2118,12 +2283,18 @@
           </div>
         </div>
 
-        <div class="dish-list" id="rmDishList" style="max-height:none;"></div>
+        <div class="dish-list" id="rmRateDishList" style="max-height:none; margin-bottom:10px;"></div>
       </div>
 
-      <div class="fp-footer">
-        <a href="#" target="_blank" id="rmMapsBtn" class="btn-act btn-libby">📍 Google Maps ↗</a>
-        <button type="button" class="btn-act btn-goodreads" onclick="editActiveRestaurant()">✏️ Edit Details</button>
+      <!-- INFO VIEW FOOTER: 2 BIG BUTTONS ONLY -->
+      <div class="fp-footer" id="rmInfoFooter">
+        <a href="#" target="_blank" id="rmMapsBtn" class="btn-act btn-libby" style="font-size:0.92rem; padding:13px 12px;">📍 Maps</a>
+        <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; font-size:0.92rem; padding:13px 12px;" onclick="switchRestaurantModalView('RATE')">⭐ Rate</button>
+      </div>
+
+      <!-- RATE VIEW FOOTER: SINGLE FULL-WIDTH DONE BUTTON -->
+      <div class="fp-footer" id="rmRateFooter" style="display:none;">
+        <button type="button" class="btn-act" style="background:var(--emerald); color:#000; font-weight:900; font-size:0.95rem; padding:13px 16px;" onclick="switchRestaurantModalView('INFO')">✓ Done</button>
       </div>
     </div>
   </div>
@@ -2395,7 +2566,7 @@
   <div class="modal-overlay fullscreen-modal" id="eatInVersionModal" onclick="if(event.target===this) closeEatInVersionModal()">
     <div class="modal-sheet">
       <div class="fp-topbar">
-        <button type="button" class="fp-back-btn" id="evmBackBtn" onclick="closeEatInVersionModal()">← Back</button>
+        <button type="button" class="fp-back-btn" onclick="closeEatInVersionModal()">← Options</button>
         <div class="fp-top-title" id="evmTopTitle">Recipe</div>
         <button type="button" class="fp-back-btn" onclick="editActiveEatInVersion()">✏️ Edit</button>
       </div>
@@ -2429,77 +2600,103 @@
           </div>
         </div>
 
-        <!-- Kitchen Toolbar: Servings, Keep Screen On, Source, Jump to Rate -->
+        <!-- Kitchen Toolbar: Servings & Keep Screen On -->
         <div class="recipe-toolbar">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span id="evmServingsPill" class="rest-tag-pill" style="display:none;"></span>
             <button type="button" class="cook-wake-btn" id="btnCookWakeLock" onclick="toggleCookWakeLock()">🔆 Keep Screen On</button>
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="cook-wake-btn" onclick="addAnotherVariantFromVersionModal()">+ Variant</button>
-            <button type="button" class="cook-wake-btn" onclick="document.getElementById('evmRatingsSection').scrollIntoView({behavior:'smooth', block:'start'})">⭐ Rate</button>
+        </div>
+
+        <!-- 3-Tab Segmented Bar -->
+        <div class="evm-tabs" role="tablist">
+          <button type="button" class="evm-tab active" id="evmTabIngredients" onclick="switchEatInVersionTab('INGREDIENTS')">🥣 Ingredients</button>
+          <button type="button" class="evm-tab" id="evmTabDirections" onclick="switchEatInVersionTab('DIRECTIONS')">👨‍🍳 Directions</button>
+          <button type="button" class="evm-tab" id="evmTabRatings" onclick="switchEatInVersionTab('RATINGS')">⭐ Ratings &amp; Photos</button>
+        </div>
+
+        <!-- TAB 1: 🥣 INGREDIENTS -->
+        <div id="evmPaneIngredients">
+          <div id="evmSourceWrap" style="display:none; margin-bottom:10px; font-size:0.8rem;"></div>
+          <div class="recipe-section-card" style="margin-bottom:0;">
+            <div class="recipe-section-head">
+              <div class="recipe-section-title">🥣 Ingredients <span id="evmIngCount" style="color:var(--text-muted); font-weight:700;"></span></div>
+              <button type="button" class="active-chip reset-chip" id="btnResetCookChecks" style="display:none;" onclick="resetActiveCookChecks()">Reset ✓</button>
+            </div>
+            <div id="evmIngredientsList"></div>
           </div>
         </div>
 
-        <div id="evmSourceWrap" style="display:none; margin-bottom:12px; font-size:0.8rem;"></div>
-
-        <!-- 🥣 INGREDIENTS (With Amounts + Tap to Check Off) -->
-        <div class="recipe-section-card">
-          <div class="recipe-section-head">
-            <div class="recipe-section-title">🥣 Ingredients <span id="evmIngCount" style="color:var(--text-muted); font-weight:700;"></span></div>
-            <button type="button" class="active-chip reset-chip" id="btnResetCookChecks" style="display:none;" onclick="resetActiveCookChecks()">Reset ✓</button>
+        <!-- TAB 2: 👨‍🍳 DIRECTIONS -->
+        <div id="evmPaneDirections" style="display:none;">
+          <div class="recipe-section-card" style="margin-bottom:0;">
+            <div class="recipe-section-head">
+              <div class="recipe-section-title">👨‍🍳 Directions</div>
+              <span style="font-size:0.68rem; color:var(--text-muted);">Tap step when done</span>
+            </div>
+            <div id="evmDirectionsList"></div>
           </div>
-          <div id="evmIngredientsList"></div>
         </div>
 
-        <!-- 👨‍🍳 DIRECTIONS (Numbered Step Cards + Tap to Check Off) -->
-        <div class="recipe-section-card">
-          <div class="recipe-section-head">
-            <div class="recipe-section-title">👨‍🍳 Directions</div>
-            <span style="font-size:0.68rem; color:var(--text-muted);">Tap step when done</span>
+        <!-- TAB 3: ⭐ RATINGS & PHOTOS -->
+        <div id="evmPaneRatings" style="display:none;">
+          <!-- Hero + Filmstrip Photo Gallery -->
+          <div class="recipe-section-card" style="padding:12px;">
+            <div class="recipe-section-head" style="margin-bottom:8px;">
+              <div class="recipe-section-title">📸 Dish Photos</div>
+              <span id="evmPhotoCountLbl" style="font-size:0.72rem; color:var(--text-muted);"></span>
+            </div>
+            <div class="evm-hero-wrap" id="evmHeroWrap"></div>
+            <div class="evm-filmstrip" id="evmFilmstrip"></div>
+            <input type="file" id="evmAddPhotoInput" accept="image/*" style="display:none;" onchange="handleEatInVersionPhotoUpload(this)">
           </div>
-          <div id="evmDirectionsList"></div>
-        </div>
 
-        <!-- 📝 Cook's Notes -->
-        <div id="evmNotesBox" style="display:none; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.3); border-radius:12px; padding:12px; margin-bottom:14px; font-size:0.84rem; color:#fde68a; line-height:1.45;"></div>
-
-        <!-- Made Tonight CTA -->
-        <div class="visit-cta-card" id="evmRatingsSection">
-          <div>
-            <div style="font-size:0.84rem; font-weight:900; color:#fff;" id="evmMadeTitle">Making this tonight?</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);" id="evmMadeSub">Log tonight to track your rotation</div>
+          <!-- Made Tonight CTA -->
+          <div class="visit-cta-card" id="evmRatingsSection">
+            <div>
+              <div style="font-size:0.84rem; font-weight:900; color:#fff;" id="evmMadeTitle">Making this tonight?</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" id="evmMadeSub">Log tonight to track your rotation</div>
+            </div>
+            <button type="button" class="visit-cta-btn" onclick="markActiveEatInMade()">🍳 Made Tonight</button>
           </div>
-          <button type="button" class="visit-cta-btn" onclick="markActiveEatInMade()">🍳 Made Tonight</button>
-        </div>
 
-        <!-- Full 1-10 Ratings for THIS Specific Option (Derek, Kianna, Finn, Grandma, Anyone!) -->
-        <div class="dk-rating-card">
-          <div style="font-size:0.8rem; font-weight:900; color:#fff; margin-bottom:10px;">⭐ Ratings for This Recipe (1–10)</div>
+          <!-- Full 1-10 Ratings for THIS Specific Option (Derek, Kianna, Finn, Grandma, Anyone!) -->
+          <div class="dk-rating-card">
+            <div style="font-size:0.8rem; font-weight:900; color:#fff; margin-bottom:10px;">⭐ Ratings for This Recipe (1–10)</div>
 
-          <div class="rate-row-head">
-            <span style="color:var(--derek);">Derek</span>
-            <span id="evmDRateVal" style="color:var(--derek);">Not rated</span>
-          </div>
-          <div class="rate-strip" id="evmDRateStrip"></div>
+            <div class="rate-row-head">
+              <span style="color:var(--derek);">Derek</span>
+              <span id="evmDRateVal" style="color:var(--derek);">Not rated</span>
+            </div>
+            <div class="rate-strip" id="evmDRateStrip"></div>
 
-          <div class="rate-row-head">
-            <span style="color:var(--kianna);">Kianna</span>
-            <span id="evmKRateVal" style="color:var(--kianna);">Not rated</span>
-          </div>
-          <div class="rate-strip" id="evmKRateStrip"></div>
+            <div class="rate-row-head">
+              <span style="color:var(--kianna);">Kianna</span>
+              <span id="evmKRateVal" style="color:var(--kianna);">Not rated</span>
+            </div>
+            <div class="rate-strip" id="evmKRateStrip"></div>
 
-          <!-- Custom People (Finn, Grandma, etc.) -->
-          <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:10px;">
-            <div style="font-size:0.72rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">👥 Kids &amp; Guests</div>
-            <div id="evmOtherRatingsWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
-            <div id="evmKnownPeopleChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="evmCustomPersonName" class="form-input" placeholder="Name (e.g. Finn, Grandma)" style="flex:1.4; min-height:42px; padding:8px 10px;">
-              <input type="number" id="evmCustomPersonScore" class="form-input" min="1" max="10" step="0.5" placeholder="1–10" style="flex:0.7; min-height:42px; padding:8px 10px;">
-              <button type="button" class="dining-add-btn" style="min-height:42px; padding:8px 12px;" onclick="addCustomEatInRating('VERSION')">+ Rate</button>
+            <!-- Custom People (Finn, Grandma, etc.) -->
+            <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:10px;">
+              <div style="font-size:0.72rem; font-weight:900; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">👥 Kids &amp; Guests</div>
+              <div id="evmOtherRatingsWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+              <div id="evmKnownPeopleChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" id="evmCustomPersonName" class="form-input" placeholder="Name (e.g. Finn, Grandma)" style="flex:1.4; min-height:42px; padding:8px 10px;">
+                <input type="number" id="evmCustomPersonScore" class="form-input" min="1" max="10" step="0.5" placeholder="1–10" style="flex:0.7; min-height:42px; padding:8px 10px;">
+                <button type="button" class="dining-add-btn" style="min-height:42px; padding:8px 12px;" onclick="addCustomEatInRating('VERSION')">+ Rate</button>
+              </div>
             </div>
           </div>
+        </div>
+
+        <!-- Persistent Inline-Editable Notes Box (Visible at Bottom of ALL 3 Tabs) -->
+        <div class="evm-notes-card" id="evmNotesCard">
+          <div class="evm-notes-head">
+            <div class="evm-notes-title">📝 Cook's Notes</div>
+            <button type="button" class="evm-save-note-btn" id="btnSaveEvmNotes" onclick="saveActiveEatInVersionNotes()">💾 Save Note</button>
+          </div>
+          <textarea id="evmNotesInput" class="evm-notes-textarea" placeholder="Add tweaks, oven temps, kid-friendly swaps, or serving notes..."></textarea>
         </div>
       </div>
 
@@ -6120,10 +6317,8 @@
       if (!btn || !r) return;
       const who = (deviceUser && deviceUser.toLowerCase().startsWith('k')) ? 'kianna' : 'derek';
       const wished = isRestaurantWishedBy(r, who);
-      btn.style.background = wished ? 'rgba(99, 102, 241, 0.28)' : 'var(--surface-elevated)';
-      btn.style.borderColor = wished ? 'var(--accent)' : 'var(--border)';
-      btn.style.color = wished ? '#c7d2fe' : '#fff';
-      btn.textContent = wished ? '📌 Wished ✓' : '📌 Wish';
+      btn.classList.toggle('on-accent', wished);
+      btn.textContent = wished ? '📌 Wish List ✓' : '📌 Wish List';
     }
 
     function toggleDiningWishForActive() {
@@ -6140,6 +6335,7 @@
       }
       saveDiningWishSet(who, setObj);
       syncRestaurantWishBtnUI(activeRestaurant);
+      renderRestaurantModal();
       renderDining();
     }
 
@@ -6413,16 +6609,102 @@
       openRestaurantModal(pick);
     }
 
+    const RESTAURANT_FAMILY_MEMBERS = ['Derek', 'Kianna', 'Willow', 'Finn', 'Ruby', 'Daisy'];
+    let activeRestaurantView = 'INFO';
+    let activeRestaurantRateMember = 'Derek';
+
+    function getDefaultRestaurantRateMember() {
+      const low = String(deviceUser || '').trim().toLowerCase();
+      const match = RESTAURANT_FAMILY_MEMBERS.find(m => m.toLowerCase() === low || (low && m.toLowerCase().startsWith(low[0])));
+      return match || 'Derek';
+    }
+
+    function getRestaurantMemberRating(r, member) {
+      if (!r || !member) return 0;
+      if (member === 'Derek') return Number(r.derekRating) || 0;
+      if (member === 'Kianna') return Number(r.kiannaRating) || 0;
+      return Number((r.familyRatings && r.familyRatings[member]) || 0);
+    }
+
+    function switchRestaurantModalView(view) {
+      activeRestaurantView = (view === 'RATE') ? 'RATE' : 'INFO';
+      const isRate = activeRestaurantView === 'RATE';
+
+      const infoTop = document.getElementById('rmInfoTopbar');
+      const rateTop = document.getElementById('rmRateTopbar');
+      const infoBody = document.getElementById('rmInfoBody');
+      const rateBody = document.getElementById('rmRateBody');
+      const infoFoot = document.getElementById('rmInfoFooter');
+      const rateFoot = document.getElementById('rmRateFooter');
+
+      if (infoTop) infoTop.style.display = isRate ? 'none' : 'flex';
+      if (rateTop) rateTop.style.display = isRate ? 'flex' : 'none';
+      if (infoBody) infoBody.style.display = isRate ? 'none' : 'block';
+      if (rateBody) rateBody.style.display = isRate ? 'block' : 'none';
+      if (infoFoot) infoFoot.style.display = isRate ? 'none' : 'flex';
+      if (rateFoot) rateFoot.style.display = isRate ? 'flex' : 'none';
+
+      if (isRate) {
+        activeRestaurantRateMember = getDefaultRestaurantRateMember();
+        renderRestaurantRateView();
+        if (rateBody) rateBody.scrollTop = 0;
+      } else {
+        toggleDishForm(false);
+        toggleVisitForm(false);
+        renderRestaurantModal();
+        if (infoBody) infoBody.scrollTop = 0;
+      }
+    }
+
+    function selectRestaurantRateMember(member) {
+      activeRestaurantRateMember = member || 'Derek';
+      renderRestaurantRateView();
+    }
+
+    function setRestaurantMemberRating(member, score) {
+      if (!activeRestaurant || !member) return;
+      const current = getRestaurantMemberRating(activeRestaurant, member);
+      const nextScore = (current === score) ? 0 : score;
+
+      if (member === 'Derek') {
+        activeRestaurant.derekRating = nextScore;
+      } else if (member === 'Kianna') {
+        activeRestaurant.kiannaRating = nextScore;
+      } else {
+        if (!activeRestaurant.familyRatings || typeof activeRestaurant.familyRatings !== 'object') {
+          activeRestaurant.familyRatings = {};
+        }
+        if (nextScore > 0) {
+          activeRestaurant.familyRatings[member] = nextScore;
+        } else {
+          delete activeRestaurant.familyRatings[member];
+        }
+      }
+
+      if (nextScore > 0) activeRestaurant.visited = true;
+      saveRestaurantsCache();
+      renderRestaurantModal();
+      renderDining();
+
+      postRestaurantApi({ action: 'saveRestaurant', ...activeRestaurant }, () => {
+        showToast(nextScore > 0 ? `✅ ${member}: ★ ${nextScore}/10` : `Cleared ${member}'s rating`);
+      });
+    }
+
     function openRestaurantModal(r) {
       activeRestaurant = restaurants.find(x => x.id === r.id) || r;
+      activeRestaurantView = 'INFO';
+      activeRestaurantRateMember = getDefaultRestaurantRateMember();
       toggleDishForm(false);
       toggleVisitForm(false);
       renderRestaurantModal();
+      switchRestaurantModalView('INFO');
       document.getElementById('restaurantModal').classList.add('open');
     }
 
     function closeRestaurantModal() {
       document.getElementById('restaurantModal').classList.remove('open');
+      activeRestaurantView = 'INFO';
     }
 
     function renderRestaurantModal() {
@@ -6433,60 +6715,45 @@
       const heroPhoto = r.photoUrl || ((r.dishes || []).find(d => d.photoUrl) || {}).photoUrl || '';
       const thumbEl = document.getElementById('rmThumb');
       thumbEl.innerHTML = heroPhoto
-        ? `<img src="${heroPhoto}" style="cursor:pointer;" onclick="openPhotoLightbox('${heroPhoto}')" referrerpolicy="no-referrer">`
+        ? `<img src="${escapeHtml(heroPhoto)}" style="cursor:pointer;" onclick="openPhotoLightbox('${escapeHtml(heroPhoto).replace(/'/g, "\\'")}')" referrerpolicy="no-referrer">`
         : `<div class="rest-emoji-cover">${getDiningIcon(r.category)}</div><div class="rest-cat-mini">${escapeHtml(r.category)}</div>`;
 
       document.getElementById('rmTopTitle').textContent = r.name || 'Restaurant';
       document.getElementById('rmName').textContent = r.name || '';
-      const metaParts = [r.category, r.location, sc.mins !== null ? (sc.mins + ' min from Haslet') : ''].filter(Boolean);
+      const driveText = sc.mins !== null ? (sc.mins + ' min ' + (userGpsPos ? 'from you (GPS)' : 'from Haslet')) : '';
+      const metaParts = [r.category, r.location, driveText].filter(Boolean);
       document.getElementById('rmMeta').textContent = metaParts.join(' • ');
 
-      // Prominent Visit CTA & Optional Rate & Details Flow
-      const ctaTitle = document.getElementById('rmVisitCtaTitle');
-      const ctaSub = document.getElementById('rmVisitCtaSub');
-      const ctaBtn = document.getElementById('rmVisitCtaBtn');
-      const dkCard = document.getElementById('rmDkRatingCard');
-
-      if (r.visited) {
+      // Read-only Info Badges: Visited status/count, family ratings, Google rating, active tags
+      const flagsWrap = document.getElementById('rmFlagsWrap');
+      if (flagsWrap) {
+        const badges = [];
         const vCount = (r.visits || []).length;
-        const lastStr = vCount ? ('Last visited ' + r.visits[0].date) : 'Marked as visited';
-        ctaTitle.textContent = '✅ Visited' + (vCount > 0 ? ` (${vCount}x)` : '');
-        ctaSub.textContent = lastStr + ' • Tap to log another visit';
-        ctaBtn.textContent = '+ Log Visit';
-        ctaBtn.classList.add('secondary');
-        dkCard.style.display = 'block';
-      } else {
-        ctaTitle.textContent = '📌 Want to Try';
-        ctaSub.textContent = 'Mark visited to unlock quick D & K ratings & details';
-        ctaBtn.textContent = '✅ Mark Visited';
-        ctaBtn.classList.remove('secondary');
-        dkCard.style.display = 'none';
-      }
+        if (r.visited) {
+          badges.push(`<span class="rest-tag-pill rest-tag-family">✅ Visited${vCount > 0 ? ` (${vCount}x)` : ''}</span>`);
+        } else {
+          badges.push('<span class="rest-tag-pill">📌 Want to Try</span>');
+        }
 
-      // Render Derek & Kianna 1-10 Quick-Tap Rating Strips
-      const dVal = Number(r.derekRating) || 0;
-      const kVal = Number(r.kiannaRating) || 0;
-      document.getElementById('rmDRateVal').textContent = dVal > 0 ? `★ ${dVal}/10 • ${getRatingLabel(dVal)}` : 'Tap 1–10';
-      document.getElementById('rmKRateVal').textContent = kVal > 0 ? `★ ${kVal}/10 • ${getRatingLabel(kVal)}` : 'Tap 1–10';
+        RESTAURANT_FAMILY_MEMBERS.forEach(m => {
+          const val = getRestaurantMemberRating(r, m);
+          if (val > 0) {
+            const cls = m === 'Derek' ? 'color:var(--derek); border-color:rgba(56,189,248,0.4);'
+              : (m === 'Kianna' ? 'color:var(--kianna); border-color:rgba(244,114,182,0.4);'
+              : 'color:#fde68a; border-color:rgba(251,191,36,0.35);');
+            badges.push(`<span class="rest-tag-pill" style="${cls}">${m}: ★ ${val}</span>`);
+          }
+        });
 
-      const dStrip = document.getElementById('rmDRateStrip');
-      const kStrip = document.getElementById('rmKRateStrip');
-      dStrip.innerHTML = '';
-      kStrip.innerHTML = '';
-      for (let n = 1; n <= 10; n++) {
-        const db = document.createElement('button');
-        db.type = 'button';
-        db.className = 'rate-pill' + (dVal === n ? ' active-d' : '');
-        db.textContent = n;
-        db.onclick = () => setRestaurantQuickRating('derekRating', n);
-        dStrip.appendChild(db);
-
-        const kb = document.createElement('button');
-        kb.type = 'button';
-        kb.className = 'rate-pill' + (kVal === n ? ' active-k' : '');
-        kb.textContent = n;
-        kb.onclick = () => setRestaurantQuickRating('kiannaRating', n);
-        kStrip.appendChild(kb);
+        if (r.googleRating) {
+          const revStr = r.googleReviews ? ` (${Number(r.googleReviews).toLocaleString()})` : '';
+          badges.push(`<span class="rest-tag-pill">G ★ ${Number(r.googleRating).toFixed(1)}${revStr}</span>`);
+        }
+        if (r.familyFriendly) badges.push('<span class="rest-tag-pill rest-tag-family">👨‍👩‍👧‍👦 Family</span>');
+        if (r.dateNight) badges.push('<span class="rest-tag-pill rest-tag-date">🥂 Date Night</span>');
+        const who = (deviceUser && deviceUser.toLowerCase().startsWith('k')) ? 'kianna' : 'derek';
+        if (isRestaurantWishedBy(r, who)) badges.push('<span class="rest-tag-pill" style="color:#c7d2fe; border-color:rgba(99,102,241,0.5);">📌 Wish</span>');
+        flagsWrap.innerHTML = badges.join('');
       }
 
       const badge = document.getElementById('rmScoreBadge');
@@ -6496,7 +6763,7 @@
       document.getElementById('rmFoodPts').textContent = sc.avgFood !== null ? (sc.foodPts + ' / 60') : '--';
       document.getElementById('rmFoodSub').textContent = sc.foodSource === 'DK'
         ? ('D & K Avg ★ ' + sc.avgFood.toFixed(1) + '/10')
-        : (sc.foodSource === 'DISH' ? ('Dish Avg ★ ' + sc.avgFood.toFixed(1) + '/10') : 'Rate above');
+        : (sc.foodSource === 'DISH' ? ('Dish Avg ★ ' + sc.avgFood.toFixed(1) + '/10') : 'Tap Rate below');
       document.getElementById('rmCostPts').textContent = sc.totalCost !== null ? (sc.costPts + ' / 20') : '--';
       document.getElementById('rmCostSub').textContent = sc.costLabel;
       document.getElementById('rmDistPts').textContent = sc.mins !== null ? (sc.distPts + ' / 20') : '--';
@@ -6509,10 +6776,6 @@
       document.getElementById('rmCostBreakdown').innerHTML = costBits.length
         ? '💵 ' + costBits.join(' &nbsp;•&nbsp; ')
         : '💵 No cost entered yet — tap <strong>Edit</strong> to add Adult / Kid / Total costs.';
-
-      styleToggleBtn(document.getElementById('btnRmFamilyToggle'), !!r.familyFriendly, 'var(--emerald)');
-      styleToggleBtn(document.getElementById('btnRmDateToggle'), !!r.dateNight, 'var(--kianna)');
-      syncRestaurantWishBtnUI(r);
 
       const kidsBox = document.getElementById('rmKidsNotesBox');
       if (r.kidsNotes) {
@@ -6532,40 +6795,18 @@
 
       document.getElementById('rmMapsBtn').href = r.googleMapsUrl || '#';
 
-      // Visit Log
-      const visits = r.visits || [];
-      document.getElementById('rmVisitHeader').textContent = `🗓️ Visit Log (${visits.length})`;
-      const visitWrap = document.getElementById('rmVisitList');
-      if (!visits.length) {
-        visitWrap.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:4px;">No visits logged yet. Tap <strong>+ Log Visit</strong> when you eat here!</div>';
-      } else {
-        visitWrap.innerHTML = '';
-        visits.forEach(v => {
-          const vItem = document.createElement('div');
-          vItem.className = 'dish-item';
-          vItem.innerHTML = `
-            <div class="dish-info">
-              <div class="dish-name">📅 ${escapeHtml(v.date || '')} <span style="font-size:0.7rem; font-weight:700; color:#34d399; margin-left:6px;">${escapeHtml(v.companions || 'Family')}</span></div>
-              ${v.notes ? `<div class="dish-meta">${escapeHtml(v.notes)}</div>` : ''}
-            </div>
-            <button type="button" class="dish-del-btn" title="Delete visit" onclick="deleteVisitItem('${v.id}')">✕</button>
-          `;
-          visitWrap.appendChild(vItem);
-        });
-      }
-
-      // Dishes list (Order Guide: sorted highest-to-lowest!)
+      // Read-Only What We Ate (Order Guide) in Info View
       const dishWrap = document.getElementById('rmDishList');
       const dishes = [...(r.dishes || [])].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
       if (!dishes.length) {
-        dishWrap.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); padding:10px 4px;">No dishes logged yet. Tap <strong>+ Log Dish</strong> to track what to order again vs. skip!</div>';
+        dishWrap.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 4px;">No dishes logged yet. Tap <strong>⭐ Rate</strong> below to add dishes!</div>';
       } else {
         dishWrap.innerHTML = '';
         dishes.forEach(d => {
           const item = document.createElement('div');
           item.className = 'dish-item';
           const imgHtml = d.photoUrl
-            ? `<img class="dish-thumb" src="${d.photoUrl}" referrerpolicy="no-referrer" onclick="openPhotoLightbox('${d.photoUrl}')" alt="${escapeHtml(d.name)}">`
+            ? `<img class="dish-thumb" src="${escapeHtml(d.photoUrl)}" referrerpolicy="no-referrer" onclick="openPhotoLightbox('${escapeHtml(d.photoUrl).replace(/'/g, "\\'")}')" alt="${escapeHtml(d.name)}">`
             : '';
           const ratingNum = Number(d.rating) || 0;
           const verdictHtml = ratingNum > 0
@@ -6581,11 +6822,139 @@
               <div class="dish-meta">${escapeHtml(d.orderedBy || 'Shared')}${d.dateLogged ? ' • ' + d.dateLogged : ''}${d.notes ? ' • ' + escapeHtml(d.notes) : ''}</div>
             </div>
             ${ratingBadgeHtml}
-            <button type="button" class="dish-del-btn" title="Edit dish" style="color:#94a3b8;" onclick="editDishItem('${d.id}')">✏️</button>
-            <button type="button" class="dish-del-btn" title="Delete dish" onclick="deleteDishItem('${d.id}')">✕</button>
           `;
           dishWrap.appendChild(item);
         });
+      }
+
+      // Read-Only Visit History in Info View
+      const visits = r.visits || [];
+      document.getElementById('rmVisitHeader').textContent = `🗓️ Visit History (${visits.length})`;
+      const visitWrap = document.getElementById('rmVisitList');
+      if (!visits.length) {
+        visitWrap.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:4px;">No visits logged yet.</div>';
+      } else {
+        visitWrap.innerHTML = '';
+        visits.forEach(v => {
+          const vItem = document.createElement('div');
+          vItem.className = 'dish-item';
+          vItem.innerHTML = `
+            <div class="dish-info">
+              <div class="dish-name">📅 ${escapeHtml(v.date || '')} <span style="font-size:0.7rem; font-weight:700; color:#34d399; margin-left:6px;">${escapeHtml(v.companions || 'Family')}</span></div>
+              ${v.notes ? `<div class="dish-meta">${escapeHtml(v.notes)}</div>` : ''}
+            </div>
+          `;
+          visitWrap.appendChild(vItem);
+        });
+      }
+
+      // Also keep Rate view in sync
+      renderRestaurantRateView();
+    }
+
+    function renderRestaurantRateView() {
+      const r = activeRestaurant;
+      if (!r) return;
+
+      const rateTitle = document.getElementById('rmRateTopTitle');
+      if (rateTitle) rateTitle.textContent = `Rate ${r.name || 'Restaurant'}`;
+
+      // 1. Family Member Tab Strip
+      const tabsWrap = document.getElementById('rmFamilyMemberTabs');
+      if (tabsWrap) {
+        tabsWrap.innerHTML = RESTAURANT_FAMILY_MEMBERS.map(m => {
+          const score = getRestaurantMemberRating(r, m);
+          const isAct = m === activeRestaurantRateMember;
+          const actCls = isAct ? (m === 'Derek' ? ' active-d' : (m === 'Kianna' ? ' active-k' : ' active')) : '';
+          return `
+            <button type="button" class="ro-member-tab${actCls}" onclick="selectRestaurantRateMember('${m}')">
+              <span>${m}</span>
+              ${score > 0 ? `<span class="ro-member-score-chip">★${score}</span>` : ''}
+            </button>`;
+        }).join('');
+      }
+
+      // 2. Live Readout & 2x5 Big Star Tile Grid for Active Member
+      const curMember = activeRestaurantRateMember || 'Derek';
+      const curScore = getRestaurantMemberRating(r, curMember);
+      const readoutEl = document.getElementById('rmActiveMemberReadout');
+      if (readoutEl) {
+        if (curScore > 0) {
+          const lbl = getRatingLabel(curScore);
+          readoutEl.textContent = `${curMember}: ★ ${curScore}/10${lbl ? ' — ' + lbl : ''}`;
+        } else {
+          readoutEl.textContent = `${curMember}: Tap 1–10`;
+        }
+      }
+
+      const gridEl = document.getElementById('rmStarTileGrid');
+      if (gridEl) {
+        gridEl.innerHTML = '';
+        for (let n = 1; n <= 10; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isMatch = curScore === n;
+          const actCls = isMatch ? (curMember === 'Derek' ? ' active-d' : (curMember === 'Kianna' ? ' active-k' : ' active')) : '';
+          btn.className = 'ro-star-tile' + actCls;
+          btn.textContent = `★ ${n}`;
+          btn.onclick = () => setRestaurantMemberRating(curMember, n);
+          gridEl.appendChild(btn);
+        }
+      }
+
+      // 3. Big Action Toggles
+      const vBtn = document.getElementById('btnRmVisitedAction');
+      if (vBtn) {
+        const vCount = (r.visits || []).length;
+        vBtn.classList.toggle('on-emerald', !!r.visited);
+        vBtn.textContent = r.visited ? `✅ Visited${vCount > 0 ? ` (${vCount})` : ''} • + Log` : '✅ Mark Visited';
+      }
+      const famBtn = document.getElementById('btnRmFamilyToggle');
+      if (famBtn) {
+        famBtn.classList.toggle('on-emerald', !!r.familyFriendly);
+        famBtn.textContent = r.familyFriendly ? '👨‍👩‍👧‍👦 Family Friendly ✓' : '👨‍👩‍👧‍👦 Family Friendly';
+      }
+      const dateBtn = document.getElementById('btnRmDateToggle');
+      if (dateBtn) {
+        dateBtn.classList.toggle('on-kianna', !!r.dateNight);
+        dateBtn.textContent = r.dateNight ? '🥂 Date Night ✓' : '🥂 Date Night';
+      }
+      syncRestaurantWishBtnUI(r);
+
+      // 4. Editable/Deletable Dish List in Rate View
+      const rateDishWrap = document.getElementById('rmRateDishList');
+      if (rateDishWrap) {
+        const dishes = [...(r.dishes || [])].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+        if (!dishes.length) {
+          rateDishWrap.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 4px; text-align:center;">No dishes logged yet.</div>';
+        } else {
+          rateDishWrap.innerHTML = '';
+          dishes.forEach(d => {
+            const item = document.createElement('div');
+            item.className = 'dish-item';
+            const imgHtml = d.photoUrl
+              ? `<img class="dish-thumb" src="${escapeHtml(d.photoUrl)}" referrerpolicy="no-referrer" onclick="openPhotoLightbox('${escapeHtml(d.photoUrl).replace(/'/g, "\\'")}')" alt="${escapeHtml(d.name)}">`
+              : '';
+            const ratingNum = Number(d.rating) || 0;
+            const verdictHtml = ratingNum > 0
+              ? (ratingNum >= 8
+                  ? '<span class="dish-verdict verdict-must">🔥 Must Order</span>'
+                  : (ratingNum >= 6 ? '<span class="dish-verdict verdict-solid">👍 Solid</span>' : '<span class="dish-verdict verdict-skip">⚠️ Skip</span>'))
+              : '';
+            const ratingBadgeHtml = ratingNum > 0 ? `<span class="dish-rating-badge">★ ${d.rating}/10</span>` : '';
+            item.innerHTML = `
+              ${imgHtml}
+              <div class="dish-info">
+                <div class="dish-name">${escapeHtml(d.name)}${verdictHtml}</div>
+                <div class="dish-meta">${escapeHtml(d.orderedBy || 'Shared')}${d.dateLogged ? ' • ' + d.dateLogged : ''}${d.notes ? ' • ' + escapeHtml(d.notes) : ''}</div>
+              </div>
+              ${ratingBadgeHtml}
+              <button type="button" class="dish-del-btn" title="Edit dish" style="color:#94a3b8;" onclick="editDishItem('${d.id}')">✏️</button>
+              <button type="button" class="dish-del-btn" title="Delete dish" onclick="deleteDishItem('${d.id}')">✕</button>
+            `;
+            rateDishWrap.appendChild(item);
+          });
+        }
       }
     }
 
@@ -7626,35 +7995,27 @@
     }
 
     let activeEatInVersion = null;
-    let eatInSkippedVariants = false;
 
-    function openEatInModal(meal, forceShowVariants) {
+    function openEatInModal(meal) {
+      const hasSides = (eatInMeals || []).some(m => m.category === 'Sides');
+      if (meal && meal.category !== 'Sides' && (meal.configSchema || (meal.versions && meal.versions.length > 1) || hasSides)) {
+        openMealConfigurator(meal);
+        return;
+      }
+      openEatInRawModal(meal);
+    }
+
+    function openEatInRawModal(meal) {
       activeEatInMeal = meal;
       activeEatInVersion = null;
       toggleEatInVersionForm(false);
       renderEatInModal();
-      const versions = (meal && meal.versions) ? meal.versions : [];
-      if (!forceShowVariants && versions.length === 1) {
-        eatInSkippedVariants = true;
-        openEatInVersionModal(versions[0].id);
-        return;
-      }
-      eatInSkippedVariants = false;
       document.getElementById('eatInModal').classList.add('open');
     }
 
     function closeEatInModal() {
       document.getElementById('eatInModal').classList.remove('open');
       toggleEatInVersionForm(false);
-    }
-
-    function addAnotherVariantFromVersionModal() {
-      if (!activeEatInMeal) return;
-      eatInSkippedVariants = false;
-      closeEatInVersionModal();
-      renderEatInModal();
-      document.getElementById('eatInModal').classList.add('open');
-      toggleEatInVersionForm(true);
     }
 
     // =========================================================================
@@ -7942,13 +8303,148 @@
       }
     }
 
+    let activeEatInVersionTab = 'INGREDIENTS';
+    let activeEatInHeroPhotoIdx = 0;
+
+    function getEatInVersionPhotos(v, m) {
+      if (v && Array.isArray(v.photos) && v.photos.length) {
+        return v.photos.filter(Boolean);
+      }
+      if (v && v.photoUrl) return [v.photoUrl];
+      if (m && m.photoUrl) return [m.photoUrl];
+      return [];
+    }
+
+    function switchEatInVersionTab(tab) {
+      activeEatInVersionTab = tab || 'INGREDIENTS';
+      const map = {
+        INGREDIENTS: ['evmTabIngredients', 'evmPaneIngredients'],
+        DIRECTIONS: ['evmTabDirections', 'evmPaneDirections'],
+        RATINGS: ['evmTabRatings', 'evmPaneRatings']
+      };
+      Object.entries(map).forEach(([key, [btnId, paneId]]) => {
+        const btn = document.getElementById(btnId);
+        const pane = document.getElementById(paneId);
+        const isOn = key === activeEatInVersionTab;
+        if (btn) btn.classList.toggle('active', isOn);
+        if (pane) pane.style.display = isOn ? 'block' : 'none';
+      });
+    }
+
+    function selectEatInHeroPhoto(idx) {
+      activeEatInHeroPhotoIdx = Math.max(0, Number(idx) || 0);
+      if (activeEatInVersion && activeEatInMeal) {
+        renderEatInVersionPhotoGallery(activeEatInVersion, activeEatInMeal);
+      }
+    }
+
+    function renderEatInVersionPhotoGallery(v, m) {
+      const photos = getEatInVersionPhotos(v, m);
+      if (activeEatInHeroPhotoIdx >= photos.length) activeEatInHeroPhotoIdx = Math.max(0, photos.length - 1);
+
+      const countLbl = document.getElementById('evmPhotoCountLbl');
+      if (countLbl) countLbl.textContent = photos.length ? `${photos.length} photo${photos.length === 1 ? '' : 's'}` : 'No photos yet';
+
+      const heroWrap = document.getElementById('evmHeroWrap');
+      if (heroWrap) {
+        if (photos.length) {
+          const heroUrl = photos[activeEatInHeroPhotoIdx];
+          const safeHero = escapeHtml(heroUrl).replace(/'/g, "\\'");
+          heroWrap.innerHTML = `<img src="${escapeHtml(heroUrl)}" onclick="openPhotoLightbox('${safeHero}')" referrerpolicy="no-referrer" alt="${escapeHtml(v.name || 'Dish photo')}">`;
+        } else {
+          heroWrap.innerHTML = `
+            <div class="evm-hero-empty" onclick="document.getElementById('evmAddPhotoInput').click()">
+              <div style="font-size:2rem;">${getEatInIcon(m.category)}</div>
+              <div>Tap to add your first photo</div>
+            </div>`;
+        }
+      }
+
+      const strip = document.getElementById('evmFilmstrip');
+      if (strip) {
+        const thumbsHtml = photos.map((url, idx) => `
+          <button type="button" class="evm-thumb-tile ${idx === activeEatInHeroPhotoIdx ? 'active' : ''}" onclick="selectEatInHeroPhoto(${idx})" title="View photo ${idx + 1}">
+            <img src="${escapeHtml(url)}" referrerpolicy="no-referrer" alt="Photo ${idx + 1}">
+          </button>
+        `).join('');
+        strip.innerHTML = thumbsHtml + `
+          <button type="button" class="evm-add-photo-tile" id="btnEvmAddPhotoTile" onclick="document.getElementById('evmAddPhotoInput').click()">
+            <span style="font-size:1.1rem; line-height:1;">＋</span>
+            <span>Add Photo</span>
+          </button>
+        `;
+      }
+    }
+
+    async function handleEatInVersionPhotoUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file || !activeEatInVersion || !activeEatInMeal) return;
+      inputEl.value = '';
+      const addTile = document.getElementById('btnEvmAddPhotoTile');
+      if (addTile) { addTile.disabled = true; addTile.innerHTML = '<span>⏳</span><span>Uploading</span>'; }
+      showToast('📸 Uploading photo...');
+      try {
+        const compressed = await compressImageToBase64(file, 1000, 0.8);
+        const v = activeEatInVersion;
+        const m = activeEatInMeal;
+        postEatInApi({
+          action: 'addEatInVersionPhoto',
+          id: v.id,
+          mealId: m.id,
+          name: v.name || m.name || 'recipe',
+          photoBase64: compressed.base64,
+          photoMimeType: compressed.mimeType
+        }, (res) => {
+          if (res && res.success && res.photoUrl) {
+            v.photos = Array.isArray(res.photos) && res.photos.length ? res.photos : [...(v.photos || []), res.photoUrl];
+            v.photoUrl = v.photos[0] || res.photoUrl;
+            if (!m.photoUrl) m.photoUrl = res.photoUrl;
+            activeEatInHeroPhotoIdx = Math.max(0, v.photos.indexOf(res.photoUrl));
+            saveEatInCache();
+            renderEatInVersionModal();
+            renderEatInModal();
+            renderEatIn();
+            showToast('📸 Photo added!');
+          } else {
+            renderEatInVersionPhotoGallery(v, m);
+            showToast('❌ ' + ((res && res.error) || 'Upload failed'));
+          }
+        });
+      } catch (err) {
+        if (activeEatInVersion && activeEatInMeal) renderEatInVersionPhotoGallery(activeEatInVersion, activeEatInMeal);
+        showToast('❌ Could not process photo');
+      }
+    }
+
+    function saveActiveEatInVersionNotes() {
+      if (!activeEatInVersion) return;
+      const input = document.getElementById('evmNotesInput');
+      const btn = document.getElementById('btnSaveEvmNotes');
+      if (!input) return;
+      const notes = input.value.trim();
+      activeEatInVersion.notes = notes;
+      saveEatInCache();
+      renderEatInModal();
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      postEatInApi({ action: 'saveEatInVersionNotes', id: activeEatInVersion.id, notes }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save Note'; }
+        if (res && res.success) {
+          showToast('📝 Note saved!');
+        } else {
+          showToast('❌ ' + ((res && res.error) || 'Could not save note'));
+        }
+      });
+    }
+
     function openEatInVersionModal(verId) {
       if (!activeEatInMeal) return;
       const v = (activeEatInMeal.versions || []).find(x => x.id === verId);
       if (!v) return;
       activeEatInVersion = v;
-      const backBtn = document.getElementById('evmBackBtn');
-      if (backBtn) backBtn.textContent = eatInSkippedVariants ? '← Back' : '← Options';
+      activeEatInVersionTab = 'INGREDIENTS';
+      activeEatInHeroPhotoIdx = 0;
+      const notesInput = document.getElementById('evmNotesInput');
+      if (notesInput) notesInput.dataset.verId = '';
       renderEatInVersionModal();
       document.getElementById('eatInVersionModal').classList.add('open');
       const body = document.querySelector('#eatInVersionModal .fp-body');
@@ -7959,9 +8455,7 @@
       releaseCookWakeLock();
       document.getElementById('eatInVersionModal').classList.remove('open');
       activeEatInVersion = null;
-      if (!eatInSkippedVariants) {
-        renderEatInModal();
-      }
+      renderEatInModal();
     }
 
     function renderEatInVersionModal() {
@@ -8065,22 +8559,27 @@
       } else {
         dirWrap.innerHTML = parsed.directions.map((step, idx) => {
           const isDone = stepDone.has(idx);
+          const displayStep = String(step || '').replace(/\{\{SHAPE_STEP\}\}/g, 'Split dough: roll half into 6–8 ropes and twist; wrap other half around filling and pinch seams shut.');
           return `
             <div class="recipe-step-card ${isDone ? 'done' : ''}" onclick="toggleCookStep('${v.id}', ${idx})">
               <div class="recipe-step-num">${isDone ? '✓' : (idx + 1)}</div>
-              <div class="recipe-step-text">${escapeHtml(step)}</div>
+              <div class="recipe-step-text">${escapeHtml(displayStep)}</div>
             </div>`;
         }).join('');
       }
 
-      // Cook's Notes
-      const notesBox = document.getElementById('evmNotesBox');
-      if (v.notes) {
-        notesBox.style.display = 'block';
-        notesBox.textContent = '📝 Cook\'s Note: ' + v.notes;
-      } else {
-        notesBox.style.display = 'none';
+      // Cook's Notes (Persistent inline-editable textarea at bottom of all 3 tabs)
+      const notesInput = document.getElementById('evmNotesInput');
+      if (notesInput && (notesInput.dataset.verId !== v.id || document.activeElement !== notesInput)) {
+        notesInput.value = v.notes || '';
+        notesInput.dataset.verId = v.id;
       }
+
+      // Hero + Filmstrip Photo Gallery in Tab 3
+      renderEatInVersionPhotoGallery(v, m);
+
+      // Apply Active Tab
+      switchEatInVersionTab(activeEatInVersionTab);
 
       document.getElementById('evmMadeTitle').textContent = m.lastMade ? `Last made ${m.lastMade}` : 'Making this tonight?';
       document.getElementById('evmMadeSub').textContent = m.timesMade > 0 ? `Cooked ${m.timesMade} time${m.timesMade === 1 ? '' : 's'} at home` : 'Log tonight to track your meal rotation';
@@ -8128,8 +8627,6 @@
       if (!activeEatInVersion) return;
       const verId = activeEatInVersion.id;
       closeEatInVersionModal();
-      renderEatInModal();
-      document.getElementById('eatInModal').classList.add('open');
       editEatInVersion(verId);
     }
 
@@ -8215,8 +8712,6 @@
       if (!activeEatInVersion) return;
       const verId = activeEatInVersion.id;
       closeEatInVersionModal();
-      renderEatInModal();
-      document.getElementById('eatInModal').classList.add('open');
       editEatInVersion(verId);
       setTimeout(() => {
         if (mode === 'CAMERA') {
@@ -8817,10 +9312,20 @@
         : (mealPlanItems || []);
       const items = [];
       const seen = new Set();
+      const giantProduceSeen = new Set();
 
       source.forEach(plan => {
-        const parsed = parseStructuredRecipe(plan.recipe || '', plan.loe);
-        const ingList = (parsed.ingredients || []).filter(s => s.length >= 2 && s.length <= 80);
+        let ingList = [];
+        if (Array.isArray(plan.mergedIngredients) && plan.mergedIngredients.length > 0) {
+          ingList = plan.mergedIngredients.map(s => String(s || '').trim()).filter(s => s.length >= 2 && s.length <= 100);
+        } else {
+          const parsed = parseStructuredRecipe(plan.recipe || '', plan.loe);
+          ingList = (parsed.ingredients || []).filter(s => s.length >= 2 && s.length <= 80);
+        }
+
+        // Sub-Recipe Guard: filter out placeholder strings starting with "homemade" or "scratch"
+        ingList = ingList.filter(s => !/^(homemade|scratch)\b/i.test(s.trim()));
+
         if (!ingList.length) {
           const fallback = `${plan.title} ingredients`;
           if (!seen.has(fallback.toLowerCase())) {
@@ -8830,9 +9335,15 @@
           return;
         }
         ingList.forEach(part => {
-          const key = part.toLowerCase();
-          if (!seen.has(key)) {
-            seen.add(key);
+          const lower = part.toLowerCase();
+          // Giant Produce Deduplication: merge kale / green cabbage produce lines across 2 meals
+          if (/\b(kale|green cabbage|cabbage)\b/.test(lower)) {
+            const giantKey = lower.includes('kale') ? 'giant_kale' : 'giant_cabbage';
+            if (giantProduceSeen.has(giantKey)) return;
+            giantProduceSeen.add(giantKey);
+          }
+          if (!seen.has(lower)) {
+            seen.add(lower);
             items.push({ text: part, from: plan.title, isExtra: false });
           }
         });
@@ -9201,6 +9712,437 @@
 
     initDeviceUser();
     initData();
+  </script>
+
+  <!-- Unified Tap-a-Meal Configurator Modal -->
+  <div class="modal-overlay fullscreen-modal" id="mealConfigModal" onclick="if(event.target===this) closeMealConfigurator()">
+    <div class="modal-content" style="max-width:600px; display:flex; flex-direction:column; max-height:92vh;">
+      <div class="fp-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+        <button type="button" class="fp-back-btn" onclick="closeMealConfigurator()">← Back</button>
+        <div style="flex:1; text-align:center; font-weight:800; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="mcMealTitle">Configure Meal</div>
+        <button type="button" class="header-filter-btn" style="font-size:0.75rem; padding:5px 10px;" onclick="openRawFromConfigurator()">Versions / Edit</button>
+      </div>
+
+      <div id="mcBody" style="flex:1; overflow-y:auto; padding:14px 2px; display:flex; flex-direction:column; gap:16px;">
+        <div id="mcVersionSection" style="display:none;">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Dough / Version</div>
+          <div id="mcVersionPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <div id="mcStyleSection" style="display:none;">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Style / Type</div>
+          <div id="mcStylePills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <div id="mcProteinSection" style="display:none;">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Meat / Protein</div>
+          <div id="mcProteinPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <div id="mcMakeVsBuySection" style="display:none;">
+          <div id="mcMakeVsBuyLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Make vs. Buy</div>
+          <div id="mcMakeVsBuyPills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </div>
+
+        <div id="mcSidesSection">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Smart Veggie Side</span>
+            <span id="mcSeasonBadge" style="font-size:0.72rem; color:var(--emerald); font-weight:700;"></span>
+          </div>
+          <div id="mcSidesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <div style="padding-top:12px; border-top:1px solid var(--border-subtle); display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn-act" style="background:var(--surface-elevated); border:1px solid var(--border-subtle); font-weight:800;" onclick="viewConfiguredRecipe()">👨‍🍳 View Combined Recipe</button>
+        <button type="button" class="btn-act" id="btnMcAddWeek" style="background:var(--emerald); color:#000; font-weight:900;" onclick="addConfiguredMealToWeek()">📅 + Add to This Week</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mcState = {
+      meal: null,
+      version: null,
+      styleKey: null,
+      proteinKey: null,
+      makeVsBuyMode: 'buy',
+      sideMeal: null
+    };
+
+    function getCurrentSeason_() {
+      const m = new Date().getMonth() + 1;
+      if (m >= 3 && m <= 5) return 'Spring';
+      if (m >= 6 && m <= 8) return 'Summer';
+      if (m >= 9 && m <= 11) return 'Fall';
+      return 'Winter';
+    }
+
+    function getSideWeeklyUsage_(side) {
+      const sideId = side.id;
+      const sideNameLower = (side.name || '').toLowerCase();
+      let count = 0;
+      (mealPlanItems || []).forEach(p => {
+        if (p.sideMealId && p.sideMealId === sideId) count++;
+        else if (p.sideMealName && p.sideMealName.toLowerCase() === sideNameLower) count++;
+        else if (p.configSummary && p.configSummary.toLowerCase().includes(sideNameLower)) count++;
+      });
+      return count;
+    }
+
+    function openMealConfigurator(meal) {
+      const schema = meal.configSchema || {};
+      const versions = Array.isArray(meal.versions) ? meal.versions : [];
+      const styleKeys = schema.styles ? Object.keys(schema.styles) : [];
+      const proteinKeys = schema.proteins ? Object.keys(schema.proteins) : [];
+
+      mcState = {
+        meal,
+        version: versions.length ? versions[0] : null,
+        styleKey: styleKeys.length ? styleKeys[0] : null,
+        proteinKey: proteinKeys.length ? proteinKeys[0] : null,
+        makeVsBuyMode: 'buy',
+        sideMeal: null
+      };
+
+      document.getElementById('mcMealTitle').textContent = meal.name || 'Configure Meal';
+      renderMealConfigurator();
+      document.getElementById('mealConfigModal').classList.add('open');
+    }
+
+    function closeMealConfigurator() {
+      document.getElementById('mealConfigModal').classList.remove('open');
+    }
+
+    function openRawFromConfigurator() {
+      const m = mcState.meal;
+      closeMealConfigurator();
+      if (m) openEatInRawModal(m);
+    }
+
+    function renderMealConfigurator() {
+      const m = mcState.meal;
+      if (!m) return;
+      const schema = m.configSchema || {};
+      const versions = Array.isArray(m.versions) ? m.versions : [];
+
+      // 1. Versions / Dough
+      const verSec = document.getElementById('mcVersionSection');
+      const verWrap = document.getElementById('mcVersionPills');
+      if (versions.length > 1) {
+        verSec.style.display = 'block';
+        verWrap.innerHTML = '';
+        versions.forEach(v => {
+          const active = mcState.version && mcState.version.id === v.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (active ? ' active' : '');
+          btn.textContent = v.name;
+          btn.onclick = () => { mcState.version = v; renderMealConfigurator(); };
+          verWrap.appendChild(btn);
+        });
+      } else {
+        verSec.style.display = 'none';
+      }
+
+      // 2. Styles
+      const styleSec = document.getElementById('mcStyleSection');
+      const styleWrap = document.getElementById('mcStylePills');
+      const styleKeys = schema.styles ? Object.keys(schema.styles) : [];
+      if (styleKeys.length) {
+        styleSec.style.display = 'block';
+        styleWrap.innerHTML = '';
+        styleKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (mcState.styleKey === k ? ' active' : '');
+          btn.textContent = k;
+          btn.onclick = () => { mcState.styleKey = k; renderMealConfigurator(); };
+          styleWrap.appendChild(btn);
+        });
+      } else {
+        styleSec.style.display = 'none';
+      }
+
+      // 3. Proteins
+      const protSec = document.getElementById('mcProteinSection');
+      const protWrap = document.getElementById('mcProteinPills');
+      const protKeys = schema.proteins ? Object.keys(schema.proteins) : [];
+      if (protKeys.length) {
+        protSec.style.display = 'block';
+        protWrap.innerHTML = '';
+        protKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (mcState.proteinKey === k ? ' active' : '');
+          btn.textContent = k;
+          btn.onclick = () => { mcState.proteinKey = k; renderMealConfigurator(); };
+          protWrap.appendChild(btn);
+        });
+      } else {
+        protSec.style.display = 'none';
+      }
+
+      // 4. Make vs Buy
+      const mvbSec = document.getElementById('mcMakeVsBuySection');
+      const mvbWrap = document.getElementById('mcMakeVsBuyPills');
+      if (schema.makeVsBuy) {
+        mvbSec.style.display = 'block';
+        const lbl = schema.makeVsBuy.label || 'Item';
+        document.getElementById('mcMakeVsBuyLabel').textContent = `Make vs. Buy (${lbl})`;
+        mvbWrap.innerHTML = '';
+        [
+          { mode: 'buy', text: `🛒 Buy ${lbl}` },
+          { mode: 'make', text: `👩‍🍳 Make Scratch` }
+        ].forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (mcState.makeVsBuyMode === opt.mode ? ' active' : '');
+          btn.textContent = opt.text;
+          btn.onclick = () => { mcState.makeVsBuyMode = opt.mode; renderMealConfigurator(); };
+          mvbWrap.appendChild(btn);
+        });
+      } else {
+        mvbSec.style.display = 'none';
+      }
+
+      // 5. Smart Veggie Side Picker
+      const season = getCurrentSeason_();
+      document.getElementById('mcSeasonBadge').textContent = `☀️ ${season} Season`;
+      const sidesWrap = document.getElementById('mcSidesList');
+      sidesWrap.innerHTML = '';
+
+      const sides = (eatInMeals || []).filter(x => x.category === 'Sides');
+      const mealCat = (m.category || '').toLowerCase();
+
+      const scoredSides = sides.map(s => {
+        const pairs = (s.pairsWith || '').toLowerCase();
+        const peak = (s.peakSeason || 'Year-Round').toLowerCase();
+        const isPairMatch = pairs.includes('universal') || (mealCat && pairs.includes(mealCat));
+        const isInSeason = peak.includes('year-round') || peak.includes(season.toLowerCase());
+        const isGiant = Boolean(s.isGiantProduce) || /\b(kale|cabbage)\b/i.test(s.name || '');
+        const usage = getSideWeeklyUsage_(s);
+        const maxUses = isGiant ? 2 : 1;
+        const locked = usage >= maxUses;
+
+        let score = 0;
+        if (isPairMatch && isInSeason) score = 3;
+        else if (isPairMatch) score = 2;
+        else if (isInSeason) score = 1;
+
+        return { side: s, isPairMatch, isInSeason, isGiant, usage, maxUses, locked, score };
+      }).sort((a, b) => {
+        if (a.locked !== b.locked) return a.locked ? 1 : -1;
+        if (b.score !== a.score) return b.score - a.score;
+        return a.side.name.localeCompare(b.side.name);
+      });
+
+      // None option
+      const noneBtn = document.createElement('button');
+      noneBtn.type = 'button';
+      noneBtn.className = 'toggle-pill' + (!mcState.sideMeal ? ' active' : '');
+      noneBtn.style.textAlign = 'left';
+      noneBtn.textContent = 'No Side (Entree Only)';
+      noneBtn.onclick = () => { mcState.sideMeal = null; renderMealConfigurator(); };
+      sidesWrap.appendChild(noneBtn);
+
+      scoredSides.forEach(item => {
+        const s = item.side;
+        const active = mcState.sideMeal && mcState.sideMeal.id === s.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toggle-pill' + (active ? ' active' : '');
+        btn.disabled = item.locked;
+        btn.style.cssText = 'text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;' + (item.locked ? 'opacity:0.45; cursor:not-allowed;' : '');
+
+        let badge = '';
+        if (item.locked) {
+          badge = item.isGiant ? `🥬 2/2 used` : `✓ Used this week`;
+        } else if (item.isGiant && item.usage === 1) {
+          badge = `🥬 1/2 used (2-meal giant produce)`;
+        } else if (item.isPairMatch && item.isInSeason) {
+          badge = `⭐ Great Pairing • ☀️ In Season`;
+        } else if (item.isPairMatch) {
+          badge = `⭐ Great Pairing`;
+        } else if (item.isInSeason) {
+          badge = `☀️ In Season`;
+        }
+
+        btn.innerHTML = `<span style="font-weight:700;">${escapeHtml(s.name)}</span><span style="font-size:0.72rem; opacity:0.85; white-space:nowrap;">${badge}</span>`;
+        btn.onclick = () => {
+          if (item.locked) return;
+          mcState.sideMeal = s;
+          renderMealConfigurator();
+        };
+        sidesWrap.appendChild(btn);
+      });
+    }
+
+    function buildConfiguredMealPayload_() {
+      const m = mcState.meal;
+      const v = mcState.version;
+      const schema = m.configSchema || {};
+      const baseRaw = (v && v.recipe) ? v.recipe : (m.recipe || '');
+      const parsedBase = parseStructuredRecipe(baseRaw, (v && v.loe) || m.loe);
+      const baseIngs = (parsedBase.ingredients && parsedBase.ingredients.length)
+        ? parsedBase.ingredients
+        : baseRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      const merged = [...baseIngs];
+      const summaryParts = [];
+      if (v && v.name) summaryParts.push(v.name);
+      if (mcState.styleKey && schema.styles && schema.styles[mcState.styleKey]) {
+        summaryParts.push(mcState.styleKey);
+        merged.push(...schema.styles[mcState.styleKey]);
+      }
+      if (mcState.proteinKey && schema.proteins && schema.proteins[mcState.proteinKey]) {
+        summaryParts.push(mcState.proteinKey);
+        merged.push(...schema.proteins[mcState.proteinKey]);
+      }
+      if (schema.makeVsBuy) {
+        const list = mcState.makeVsBuyMode === 'make' ? schema.makeVsBuy.make : schema.makeVsBuy.buy;
+        if (Array.isArray(list)) merged.push(...list);
+        summaryParts.push((mcState.makeVsBuyMode === 'make' ? 'Scratch ' : 'Buy ') + (schema.makeVsBuy.label || ''));
+      }
+      if (mcState.sideMeal) {
+        const sRaw = mcState.sideMeal.recipe || '';
+        const sParsed = parseStructuredRecipe(sRaw, mcState.sideMeal.loe);
+        const sIngs = (sParsed.ingredients && sParsed.ingredients.length)
+          ? sParsed.ingredients
+          : sRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        merged.push(...sIngs);
+        summaryParts.push('+ ' + mcState.sideMeal.name);
+      }
+
+      const configSummary = summaryParts.join(' • ');
+      const title = configSummary ? `${m.name} (${configSummary})` : m.name;
+      const isGiant = mcState.sideMeal
+        ? (Boolean(mcState.sideMeal.isGiantProduce) || /\b(kale|cabbage)\b/i.test(mcState.sideMeal.name || ''))
+        : false;
+
+      // Smart Direction Merging: preserve prep/cook/servings & inject dynamic proteinDirections / styleDirections / makeSteps
+      let finalDirs = [...(parsedBase.directions || [])];
+      const pDir = (mcState.proteinKey && schema.proteinDirections) ? schema.proteinDirections[mcState.proteinKey] : null;
+      const sDir = (mcState.styleKey && schema.styleDirections) ? schema.styleDirections[mcState.styleKey] : null;
+      const defaultShapeStep = 'Split dough: roll half into 6–8 ropes and twist; wrap other half around filling and pinch seams shut.';
+      const shapeStepText = (pDir && pDir.shapeStep) ? pDir.shapeStep : defaultShapeStep;
+
+      finalDirs = finalDirs
+        .map(d => String(d || '')
+          .replace(/\{\{PROTEIN_STEP\}\}/g, (pDir && pDir.proteinStep) ? pDir.proteinStep : '')
+          .replace(/\{\{STYLE_STEP\}\}/g, (sDir && sDir.styleStep) ? sDir.styleStep : '')
+          .replace(/\{\{SHAPE_STEP\}\}/g, shapeStepText)
+          .replace(/\{\{DOUGH_STEP\}\}/g, 'Prepare dough according to selected version.')
+          .trim())
+        .filter(Boolean);
+
+      if (pDir && pDir.prepStep) {
+        const shapeIdx = finalDirs.findIndex(d => d === shapeStepText || /split dough|roll all dough/i.test(d));
+        if (shapeIdx !== -1) {
+          finalDirs.splice(shapeIdx, 0, pDir.prepStep);
+        } else {
+          finalDirs.push(pDir.prepStep);
+        }
+      }
+      if (sDir && sDir.earlyStep) {
+        finalDirs.unshift(sDir.earlyStep);
+      }
+      if (pDir && pDir.earlyStep) {
+        finalDirs.unshift(pDir.earlyStep);
+      }
+      if (schema.makeVsBuy && mcState.makeVsBuyMode === 'make' && Array.isArray(schema.makeVsBuy.makeSteps) && schema.makeVsBuy.makeSteps.length) {
+        finalDirs.unshift(...schema.makeVsBuy.makeSteps);
+      }
+
+      const formattedRecipe = formatStructuredRecipe({
+        prepMin: parsedBase.isEstimated ? '' : parsedBase.prepMin,
+        cookMin: parsedBase.isEstimated ? '' : parsedBase.cookMin,
+        servings: parsedBase.servings,
+        ingredientsText: merged.join('\n'),
+        directionsText: finalDirs.join('\n')
+      });
+
+      return {
+        mealId: m.id,
+        versionId: v ? v.id : '',
+        title,
+        mealName: m.name,
+        category: m.category || 'Other',
+        loe: (v && v.loe) || m.loe || 'Easy',
+        stability: (v && v.stability) || m.stability || 'Pantry',
+        recipe: formattedRecipe,
+        configSummary,
+        mergedIngredients: merged,
+        sideMealId: mcState.sideMeal ? mcState.sideMeal.id : '',
+        sideMealName: mcState.sideMeal ? mcState.sideMeal.name : '',
+        isGiantProduce: isGiant
+      };
+    }
+
+    function viewConfiguredRecipe() {
+      const payload = buildConfiguredMealPayload_();
+      const m = mcState.meal;
+      closeMealConfigurator();
+      activeEatInMeal = m;
+      activeEatInVersion = {
+        id: payload.versionId || ('cfg_' + Date.now()),
+        mealId: m.id,
+        name: payload.title,
+        loe: payload.loe,
+        stability: payload.stability,
+        recipe: payload.recipe,
+        notes: m.notes || ''
+      };
+      if (typeof renderEatInVersionModal === 'function') {
+        activeEatInVersionTab = 'INGREDIENTS';
+        activeEatInHeroPhotoIdx = 0;
+        const notesInput = document.getElementById('evmNotesInput');
+        if (notesInput) notesInput.dataset.verId = '';
+        renderEatInVersionModal();
+        document.getElementById('eatInVersionModal').classList.add('open');
+      } else {
+        openEatInRawModal(m);
+      }
+    }
+
+    function addConfiguredMealToWeek() {
+      const btn = document.getElementById('btnMcAddWeek');
+      if (btn) { btn.disabled = true; btn.textContent = 'Adding...'; }
+      const payload = buildConfiguredMealPayload_();
+      payload.action = 'addToMealPlan';
+
+      postEatInApi(payload, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '📅 + Add to This Week'; }
+        if (res && res.success && res.item) {
+          if (!mealPlanItems.some(x => x.id === res.item.id)) {
+            mealPlanItems.push(res.item);
+            saveEatInCache();
+          }
+          renderEatIn();
+          closeMealConfigurator();
+          showToast(res.alreadyExists
+            ? `Already in This Week's list!`
+            : `📅 Added "${payload.title}" to This Week!`);
+        } else {
+          showToast('❌ Could not add to Meal Plan');
+        }
+      });
+    }
+
+    function runCleanupAndSeedEatInV2() {
+      const btn = document.getElementById('btnUpgradeEatInV2');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Upgrading...'; }
+      postEatInApi({ action: 'cleanupAndSeedEatInV2' }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Upgrade & Clean Up Recipes'; }
+        if (res && res.success) {
+          showToast(`✨ Upgraded ${res.mealsUpserted || 0} meals & ${res.sidesUpserted || 0} seasonal sides!`);
+          if (typeof fetchEatInData === 'function') fetchEatInData();
+          else if (typeof initData === 'function') initData();
+        } else {
+          showToast('❌ Upgrade failed: ' + (res && res.error ? res.error : 'Unknown error'));
+        }
+      });
+    }
   </script>
 </body>
 </html>
