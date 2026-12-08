@@ -1057,7 +1057,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge">v2.4</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge">v2.6</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -8092,7 +8092,9 @@
         // Legacy recipe text: split into clean ingredients (or directions if long sentences)
         const parts = text.split(/[\n,;+]+/).map(s => s.replace(/^[-•*\d.)\s]+/, '').trim()).filter(Boolean);
         parts.forEach(p => {
-          if (p.length > 70 || /\b(bake|boil|simmer|cook|roast|grill|preheat|stir|serve|fry|brown|mix|heat)\b/i.test(p)) {
+          const isIngredientNoun = /\b(brown sugar|brown rice|roast beef|baked beans|baking soda|baking powder|stir fry|cake mix|pancake mix|seasoning mix)\b/i.test(p);
+          const hasCookVerb = /\b(bake|boil|simmer|cook|roast|grill|preheat|stir|serve|fry|brown|mix|heat)\b/i.test(p);
+          if (p.length > 70 || (p.length > 22 && hasCookVerb && !isIngredientNoun)) {
             res.directions.push(p);
           } else {
             res.ingredients.push(p);
