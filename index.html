@@ -1057,7 +1057,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge">v2.6</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge">v2.7</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -10166,8 +10166,11 @@
         if (btn) { btn.disabled = false; btn.textContent = '✨ Upgrade & Clean Up Recipes'; }
         if (res && res.success) {
           showToast(`✨ Upgraded ${res.mealsUpserted || 0} meals & ${res.sidesUpserted || 0} seasonal sides!`);
-          if (typeof fetchEatInData === 'function') fetchEatInData();
-          else if (typeof initData === 'function') initData();
+          try {
+            localStorage.removeItem('chaptertwo_eatin_cache');
+            localStorage.removeItem('chaptertwo_mealplan_cache');
+          } catch (e) {}
+          loadEatInData(true);
         } else {
           showToast('❌ Upgrade failed: ' + (res && res.error ? res.error : 'Unknown error'));
         }
