@@ -1088,7 +1088,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge">v2.8</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge">v2.9</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -8704,9 +8704,12 @@
 
     function saveEatInQuickRating(targetType, id, person, rating) {
       if (!activeEatInMeal) return;
-      const targetObj = targetType === 'VERSION'
+      const realVersion = targetType === 'VERSION'
         ? (activeEatInMeal.versions || []).find(v => v.id === id)
-        : activeEatInMeal;
+        : null;
+      const effectiveType = realVersion ? 'VERSION' : 'MEAL';
+      const effectiveId = realVersion ? realVersion.id : activeEatInMeal.id;
+      const targetObj = realVersion || activeEatInMeal;
       if (!targetObj) return;
       if (!targetObj.ratings) targetObj.ratings = {};
       if (rating === '' || rating === null || Number(rating) <= 0) {
@@ -8714,12 +8717,15 @@
       } else {
         targetObj.ratings[person] = Number(rating);
       }
+      if (activeEatInVersion && activeEatInVersion !== targetObj) {
+        activeEatInVersion.ratings = { ...(targetObj.ratings || {}) };
+      }
       saveEatInCache();
       populateEatInPeopleFilter();
       renderEatInModal();
       if (activeEatInVersion) renderEatInVersionModal();
       renderEatIn();
-      postEatInApi({ action: 'saveEatInRating', targetType, id, person, rating }, () => {
+      postEatInApi({ action: 'saveEatInRating', targetType: effectiveType, id: effectiveId, person, rating }, () => {
         showToast(rating ? `⭐ Saved ${person}'s ${rating}/10` : `Removed ${person}'s rating`);
       });
     }
