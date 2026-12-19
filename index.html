@@ -889,13 +889,74 @@
       background: rgba(148, 163, 184, 0.22); border-color: rgba(148, 163, 184, 0.65); color: #e2e8f0;
     }
 
-    /* v2.1 Header Version Badge */
+    /* v2.5 Header Version Badge */
     .version-badge {
       display: inline-flex; align-items: center;
       font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px;
-      color: var(--text-muted); background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border); border-radius: 999px;
+      color: #a5b4fc; background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.45); border-radius: 999px;
       padding: 2px 7px; margin-left: 6px; vertical-align: middle;
+    }
+
+    /* v2.5 Decluttered Shelf More Insights Accordion */
+    .shelf-more-insights {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .shelf-more-summary {
+      list-style: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 14px;
+      cursor: pointer;
+      font-size: 0.86rem; font-weight: 900; color: #fff;
+      user-select: none;
+    }
+    .shelf-more-summary::-webkit-details-marker { display: none; }
+    .shelf-more-summary::after {
+      content: '▾';
+      font-size: 0.9rem; color: var(--text-muted);
+      transition: transform 0.18s ease;
+    }
+    .shelf-more-insights[open] .shelf-more-summary::after {
+      transform: rotate(180deg);
+    }
+    .shelf-more-meta {
+      font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+      margin-left: auto; margin-right: 4px;
+    }
+    .shelf-more-body {
+      padding: 0 12px 14px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* v2.5 Eat In 3-Mode Switcher & Research Workspace */
+    .eatin-mode-bar {
+      background: var(--surface);
+      margin-bottom: 0;
+    }
+    .eatin-sub-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px 0 14px;
+      scrollbar-width: none;
+    }
+    .eatin-sub-bar::-webkit-scrollbar { display: none; }
+    .eatin-research-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .mc-slot-preview {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.45;
     }
 
     /* Eat In Tabbed Recipe View, Hero + Filmstrip & Persistent Notes */
@@ -1088,7 +1149,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge">v2.0.0</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.5</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -1565,39 +1626,48 @@
         </div>
       </div>
 
-      <!-- The Battleground: Biggest Taste Disagreements -->
-      <h3 class="dash-heading">
-        <span>⚔️ The Battleground (Taste Clashes)</span>
-        <span style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">Tap to view</span>
-      </h3>
-      <div class="clash-card-list" id="clashListContainer">
-        <div style="font-size:0.75rem; color:var(--text-muted); padding:8px;">Analyzing agreement...</div>
-      </div>
+      <!-- Collapsed-by-default More Insights (Clashes, Crowns, Top Lists, History) -->
+      <details class="shelf-more-insights" id="shelfMoreInsights">
+        <summary class="shelf-more-summary">
+          <span>✨ More Insights</span>
+          <span class="shelf-more-meta">Clashes • Crowns • Top Lists • History</span>
+        </summary>
+        <div class="shelf-more-body">
+          <!-- The Battleground: Biggest Taste Disagreements -->
+          <h3 class="dash-heading">
+            <span>⚔️ The Battleground (Taste Clashes)</span>
+            <span style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">Tap to view</span>
+          </h3>
+          <div class="clash-card-list" id="clashListContainer">
+            <div style="font-size:0.75rem; color:var(--text-muted); padding:8px;">Analyzing agreement...</div>
+          </div>
 
-      <!-- Crown Favorites: Mutual Perfection -->
-      <h3 class="dash-heading">
-        <span>👑 Mutual Crown Favorites</span>
-        <span style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">Both Loved</span>
-      </h3>
-      <div class="clash-card-list" id="crownListContainer">
-        <div style="font-size:0.75rem; color:var(--text-muted); padding:8px;">Finding top shared gems...</div>
-      </div>
+          <!-- Crown Favorites: Mutual Perfection -->
+          <h3 class="dash-heading">
+            <span>👑 Mutual Crown Favorites</span>
+            <span style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">Both Loved</span>
+          </h3>
+          <div class="clash-card-list" id="crownListContainer">
+            <div style="font-size:0.75rem; color:var(--text-muted); padding:8px;">Finding top shared gems...</div>
+          </div>
 
-      <!-- Top Genres/Categories & Creators/Areas -->
-      <div class="top-list-grid">
-        <div class="top-list-card">
-          <div class="shelf-stat-title" style="margin-bottom:8px;" id="topGenreTitle">🏷️ Top Genres</div>
-          <div id="topGenresContainer"></div>
+          <!-- Top Genres/Categories & Creators/Areas -->
+          <div class="top-list-grid">
+            <div class="top-list-card">
+              <div class="shelf-stat-title" style="margin-bottom:8px;" id="topGenreTitle">🏷️ Top Genres</div>
+              <div id="topGenresContainer"></div>
+            </div>
+            <div class="top-list-card">
+              <div class="shelf-stat-title" style="margin-bottom:8px;" id="topCreatorTitle">✍️ Top Authors</div>
+              <div id="topCreatorsContainer"></div>
+            </div>
+          </div>
+
+          <!-- YoY / Decade / Recent Visits Section -->
+          <h3 class="dash-heading" id="yoyHeading">Year-Over-Year History</h3>
+          <div class="yoy-grid" id="yoyGrid"></div>
         </div>
-        <div class="top-list-card">
-          <div class="shelf-stat-title" style="margin-bottom:8px;" id="topCreatorTitle">✍️ Top Authors</div>
-          <div id="topCreatorsContainer"></div>
-        </div>
-      </div>
-
-      <!-- YoY / Decade / Recent Visits Section -->
-      <h3 class="dash-heading" id="yoyHeading">Year-Over-Year History</h3>
-      <div class="yoy-grid" id="yoyGrid"></div>
+      </details>
     </div>
   </main>
 
@@ -1689,8 +1759,13 @@
   <!-- TAB 5: Eat In (Home Meals & Recipes) -->
   <main id="tabEatIn" class="tab-content">
     <div class="sticky-tab-top">
-      <div class="quick-pill-row" id="eatInQuickRow">
-        <button type="button" class="header-filter-btn has-active" style="white-space:nowrap;" data-equick="THIS_WEEK" onclick="setEatInQuickPreset('THIS_WEEK')">📅 This Week (<span id="mealPlanBtnCount">0</span>)</button>
+      <div class="segmented-3 eatin-mode-bar" id="eatInModeBar">
+        <button type="button" class="seg-btn active" data-emode="PLAN" onclick="setEatInTopMode('PLAN')">📅 Plan (<span id="mealPlanBtnCount">0</span>)</button>
+        <button type="button" class="seg-btn" data-emode="COOK" onclick="setEatInTopMode('COOK')">👨‍🍳 Cook</button>
+        <button type="button" class="seg-btn" data-emode="RESEARCH" onclick="setEatInTopMode('RESEARCH')">🔬 Research / Add</button>
+      </div>
+      <div class="eatin-sub-bar" id="eatInQuickRow">
+        <button type="button" class="header-filter-btn has-active" style="white-space:nowrap;" data-equick="THIS_WEEK" onclick="setEatInQuickPreset('THIS_WEEK')">📅 This Week</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="SHOP" onclick="openMealPlanModal('SHOP')">🛒 Grocery List</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="CATEGORIES" onclick="setEatInQuickPreset('CATEGORIES')">📂 All Meals</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="FAVS" onclick="setEatInQuickPreset('FAVS')">🏆 Favs</button>
@@ -2105,9 +2180,6 @@
         </div>
         <div class="feed-list" id="telemetryFeedContainer">
           <div style="font-size:0.75rem; color:var(--text-muted); padding:10px;">No recent events recorded.</div>
-        </div>
-        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-          <button type="button" class="header-filter-btn" id="btnUpgradeEatInV2" style="width:100%; justify-content:center; border-color:rgba(16,185,129,0.45); color:#34d399;" onclick="runCleanupAndSeedEatInV2()">✨ Upgrade &amp; Clean Up Recipes</button>
         </div>
       </div>
     </div>
@@ -7614,9 +7686,12 @@
     let mealPlanItems = [];
     let eatInLoaded = false;
     let activeEatInMeal = null;
+    let eatInTopMode = 'PLAN';        // 'PLAN' | 'COOK' | 'RESEARCH'
     let eatInBrowseMode = 'THIS_WEEK'; // 'THIS_WEEK' | 'CATEGORIES' | 'LIST'
     let eatInStabilityFilter = 'ALL'; // 'ALL' | 'Pantry' | 'Fresh'
     let eatInLoeFilter = 'ALL';       // 'ALL' | 'Easy' | 'Medium' | 'Project'
+    let eatInLastAuditResult = null;
+    let eatInLastBackfillResult = null;
 
     const EATIN_ICONS = {
       'Pasta': '🍝', 'Mexican': '🌮', 'Chicken': '🍗', 'Beef / Pork': '🥩', 'Seafood': '🍤',
@@ -7743,7 +7818,17 @@
       renderEatIn();
     }
 
+    function setEatInTopMode(mode) {
+      eatInTopMode = ['PLAN', 'COOK', 'RESEARCH'].includes(mode) ? mode : 'PLAN';
+      if (eatInTopMode === 'PLAN' && !['THIS_WEEK', 'CATEGORIES', 'LIST'].includes(eatInBrowseMode)) {
+        eatInBrowseMode = 'THIS_WEEK';
+      }
+      syncEatInQuickUI();
+      renderEatIn();
+    }
+
     function setEatInQuickPreset(preset) {
+      eatInTopMode = 'PLAN';
       const sortEl = document.getElementById('eatInSortPicker');
       const catEl = document.getElementById('eatInCategoryPicker');
       eatInStabilityFilter = 'ALL';
@@ -7772,6 +7857,7 @@
     }
 
     function selectEatInCategoryCard(cat) {
+      eatInTopMode = 'PLAN';
       eatInBrowseMode = 'LIST';
       const catEl = document.getElementById('eatInCategoryPicker');
       if (catEl) catEl.value = cat;
@@ -7779,6 +7865,12 @@
     }
 
     function syncEatInQuickUI() {
+      document.querySelectorAll('#eatInModeBar .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.emode === eatInTopMode);
+      });
+      const subRow = document.getElementById('eatInQuickRow');
+      if (subRow) subRow.style.display = (eatInTopMode === 'PLAN') ? 'flex' : 'none';
+
       const catVal = (document.getElementById('eatInCategoryPicker') || {}).value || 'ALL';
       const perVal = (document.getElementById('eatInPersonPicker') || {}).value || 'ALL';
       let active = '';
@@ -7882,6 +7974,122 @@
       }
 
       grid.innerHTML = '';
+
+      // MODE 2: COOK MODE HUB
+      if (eatInTopMode === 'COOK' && !searchQuery) {
+        const items = mealPlanItems || [];
+        const ordered = [
+          ...items.filter(x => x.stability !== 'Pantry'),
+          ...items.filter(x => x.stability === 'Pantry')
+        ];
+        const wrap = document.createElement('div');
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;';
+        head.innerHTML = `<div style="font-size:0.92rem; font-weight:900; color:#fff;">👨‍🍳 Ready to Cook</div><span style="font-size:0.74rem; color:var(--text-muted);">${ordered.length} queued</span>`;
+        wrap.appendChild(head);
+
+        if (!ordered.length) {
+          wrap.innerHTML += `
+            <div class="eatin-research-card" style="text-align:center; padding:24px 16px;">
+              <div style="font-size:2rem; margin-bottom:8px;">🍳</div>
+              <div style="font-size:0.94rem; font-weight:900; color:#fff; margin-bottom:6px;">No meals queued for this week</div>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;">Pick a meal from Plan mode or roll a random dinner to start Cook Mode.</div>
+              <div style="display:flex; gap:8px; justify-content:center;">
+                <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:800; padding:10px 14px;" onclick="setEatInQuickPreset('CATEGORIES')">📂 Browse Meals</button>
+                <button type="button" class="btn-act" style="background:var(--surface); border:1px solid var(--border); color:#fff; font-weight:800; padding:10px 14px;" onclick="pickRandomEatInMeal()">🎲 Pick Dinner</button>
+              </div>
+            </div>`;
+        } else {
+          ordered.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.style.cssText = 'background:var(--surface-elevated); border:1px solid ' + (idx === 0 ? 'rgba(99,102,241,0.55)' : 'var(--border)') + '; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; margin-bottom:10px;';
+            const loeIcon = item.loe === 'Easy' ? '⚡ Easy' : (item.loe === 'Project' ? '🔥 Project' : '🍳 Med');
+            const stabBadge = item.stability === 'Pantry' ? '🥫 Pantry' : '🥬 Fresh';
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  ${idx === 0 ? '<div style="font-size:0.66rem; font-weight:900; color:#a5b4fc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px;">Up Next</div>' : ''}
+                  <div style="font-size:1rem; font-weight:900; color:#fff;">${escapeHtml(item.title)}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${stabBadge} • ${loeIcon}${item.sideMealName ? ' • + ' + escapeHtml(item.sideMealName) : ''}</div>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; min-height:42px;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}', 'INGREDIENTS')">👨‍🍳 Cook Now</button>
+                <button type="button" class="visit-cta-btn" style="min-height:42px;" onclick="completeMealPlanItem('${item.id}')">✅ Made It &amp; Rate</button>
+              </div>`;
+            wrap.appendChild(card);
+          });
+        }
+        grid.appendChild(wrap);
+        return;
+      }
+
+      // MODE 3: RESEARCH / ADD WORKSPACE
+      if (eatInTopMode === 'RESEARCH' && !searchQuery) {
+        const wrap = document.createElement('div');
+        const audit = eatInLastAuditResult;
+        const backfill = eatInLastBackfillResult;
+
+        let auditHtml = '<div style="font-size:0.76rem; color:var(--text-muted); margin-top:10px;">Run an audit to check meals &amp; versions for missing ingredients, directions, burger anchors, or placeholder blurbs.</div>';
+        if (audit && audit.success && audit.summary) {
+          const s = audit.summary;
+          const flaggedList = (audit.flagged || []).slice(0, 12).map(f => {
+            const reasons = (f.reasons || []).join(', ');
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,0.06); font-size:0.74rem;">
+              <div style="min-width:0;">
+                <div style="font-weight:800; color:#fde68a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)} <span style="opacity:0.7; font-weight:600;">(${escapeHtml(f.targetType)})</span></div>
+                <div style="color:var(--text-muted); font-size:0.7rem;">${escapeHtml(reasons)}</div>
+              </div>
+              <span style="font-size:0.66rem; font-weight:800; color:#fca5a5; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); padding:2px 7px; border-radius:999px; white-space:nowrap;">NEEDS_REVIEW</span>
+            </div>`;
+          }).join('');
+          auditHtml = `
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px;">
+                <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">VERIFIED</div>
+                <div style="font-size:1rem; font-weight:900; color:#34d399;">${s.verifiedMeals} meals • ${s.verifiedVersions} vers</div>
+              </div>
+              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px;">
+                <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">FLAGGED</div>
+                <div style="font-size:1rem; font-weight:900; color:${s.totalFlagged ? '#fbbf24' : '#34d399'};">${s.totalFlagged} total</div>
+              </div>
+            </div>
+            ${flaggedList ? `<div style="margin-top:8px;">${flaggedList}</div>` : '<div style="margin-top:8px; font-size:0.76rem; color:#34d399; font-weight:700;">✅ All recipes &amp; versions passed completeness checks!</div>'}
+          `;
+        }
+
+        let backfillHtml = '';
+        if (backfill && backfill.success) {
+          backfillHtml = `<div style="margin-top:10px; padding:9px 10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:10px; font-size:0.75rem; color:#a7f3d0;">
+            🪄 Backfill complete: <b>${backfill.verified || 0} VERIFIED</b>, <b>${backfill.needsReview || 0} NEEDS_REVIEW</b> (${backfill.remaining || 0} remaining).
+          </div>`;
+        }
+
+        wrap.innerHTML = `
+          <div class="eatin-research-card">
+            <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">➕ Add or Import a Recipe</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Add a family meal manually, import from a recipe URL, or scan a cookbook photo.</div>
+            <button type="button" class="btn-act" style="width:100%; background:var(--accent); color:#fff; font-weight:900; min-height:44px; border-radius:11px;" onclick="openEatInFormModal()">+ Add / Scan / Import Meal</button>
+          </div>
+
+          <div class="eatin-research-card">
+            <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">🛠️ Recipe Health &amp; Maintenance</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Upgrade core meals &amp; slot schemas, audit missing anchors, or auto-backfill incomplete entries.</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="header-filter-btn" id="btnUpgradeEatInV2" style="width:100%; justify-content:center; min-height:42px; border-color:rgba(16,185,129,0.45); color:#34d399;" onclick="runCleanupAndSeedEatInV2()">✨ Upgrade &amp; Clean Up Recipes</button>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="header-filter-btn" id="btnAuditEatIn" style="justify-content:center; min-height:42px; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="runAuditEatInCompleteness()">🔎 Audit Recipes</button>
+                <button type="button" class="header-filter-btn" id="btnBackfillEatIn" style="justify-content:center; min-height:42px; border-color:rgba(99,102,241,0.5); color:#a5b4fc;" onclick="runBackfillEatInRecipes(5)">🪄 Backfill (5)</button>
+              </div>
+            </div>
+            ${backfillHtml}
+            <div id="eatInAuditResults">${auditHtml}</div>
+          </div>
+        `;
+        grid.appendChild(wrap);
+        return;
+      }
+
       if (showThisWeek) {
         const items = mealPlanItems || [];
         const freshItems = items.filter(x => x.stability !== 'Pantry');
@@ -9385,6 +9593,45 @@
       renderShoppingList();
     }
 
+    const BURGER_PROTEIN_RE_ = /\b(beef|patt(?:y|ies)|bison|turkey|chicken|pork|veggie burger|black bean burger|impossible|beyond|80\/20)\b/i;
+    const BURGER_BUN_RE_ = /\b(buns?|rolls?|brioche|whole wheat buns?|hamburger buns?|lettuce wrap|butter lettuce|iceberg lettuce|tortillas?|wrap|bread)\b/i;
+
+    function isBurgerMealItem_(item) {
+      if (!item) return false;
+      const schema = item.configSchema || {};
+      if (Array.isArray(schema.requiredSlots) && schema.requiredSlots.includes('protein') && schema.requiredSlots.includes('bun')) {
+        return true;
+      }
+      const txt = `${item.name || ''} ${item.title || ''} ${item.mealName || ''}`;
+      return /\bburgers?\b/i.test(txt);
+    }
+
+    function getCanonicalVersionIngredients_(mealId, versionId, fallbackRecipe, fallbackLoe) {
+      const parent = (eatInMeals || []).find(m => m.id === mealId) || null;
+      const ver = (parent && versionId && Array.isArray(parent.versions))
+        ? parent.versions.find(v => v.id === versionId)
+        : (parent && Array.isArray(parent.versions) && parent.versions.length ? parent.versions[0] : null);
+      const rawCandidates = [
+        ver && ver.recipe ? ver.recipe : '',
+        parent && parent.recipe ? parent.recipe : '',
+        fallbackRecipe || ''
+      ].filter(Boolean);
+      for (let i = 0; i < rawCandidates.length; i++) {
+        const parsed = parseStructuredRecipe(rawCandidates[i], (ver && ver.loe) || (parent && parent.loe) || fallbackLoe);
+        const list = (parsed.ingredients || []).map(s => String(s || '').trim()).filter(s => s.length >= 2 && s.length <= 100);
+        if (list.length) return { ingredients: list, parent, ver };
+      }
+      return { ingredients: [], parent, ver };
+    }
+
+    function checkBurgerCompleteness_(ingList) {
+      const joined = (ingList || []).join('\n');
+      return {
+        hasProtein: BURGER_PROTEIN_RE_.test(joined),
+        hasBun: BURGER_BUN_RE_.test(joined)
+      };
+    }
+
     function getParsedShoppingItems() {
       const source = shopListScope === 'FRESH'
         ? (mealPlanItems || []).filter(x => x.stability === 'Fresh')
@@ -9398,12 +9645,29 @@
         if (Array.isArray(plan.mergedIngredients) && plan.mergedIngredients.length > 0) {
           ingList = plan.mergedIngredients.map(s => String(s || '').trim()).filter(s => s.length >= 2 && s.length <= 100);
         } else {
-          const parsed = parseStructuredRecipe(plan.recipe || '', plan.loe);
-          ingList = (parsed.ingredients || []).filter(s => s.length >= 2 && s.length <= 80);
+          const canon = getCanonicalVersionIngredients_(plan.mealId, plan.versionId, plan.recipe || '', plan.loe);
+          ingList = canon.ingredients;
         }
 
         // Sub-Recipe Guard: filter out placeholder strings starting with "homemade" or "scratch"
         ingList = ingList.filter(s => !/^(homemade|scratch)\b/i.test(s.trim()));
+
+        // Burger Pre-Cart Completeness Guard: ensure both protein and bun/wrap exist by falling back to canonical version ingredients
+        if (isBurgerMealItem_(plan)) {
+          const chk = checkBurgerCompleteness_(ingList);
+          if (!chk.hasProtein || !chk.hasBun) {
+            const canon = getCanonicalVersionIngredients_(plan.mealId, plan.versionId, plan.recipe || '', plan.loe);
+            const canonIngs = (canon.ingredients || []).filter(s => !/^(homemade|scratch)\b/i.test(s.trim()));
+            if (!chk.hasProtein) {
+              const pLine = canonIngs.find(l => BURGER_PROTEIN_RE_.test(l));
+              if (pLine) ingList.unshift(pLine);
+            }
+            if (!chk.hasBun) {
+              const bLine = canonIngs.find(l => BURGER_BUN_RE_.test(l));
+              if (bLine) ingList.push(bLine);
+            }
+          }
+        }
 
         if (!ingList.length) {
           const fallback = `${plan.title} ingredients`;
@@ -9804,8 +10068,15 @@
 
       <div id="mcBody" style="flex:1; overflow-y:auto; padding:14px 2px; display:flex; flex-direction:column; gap:16px;">
         <div id="mcVersionSection" style="display:none;">
-          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Dough / Version</div>
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Version / Variation</div>
           <div id="mcVersionPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <div id="mcSlotsContainer" style="display:none; flex-direction:column; gap:14px;"></div>
+
+        <div id="mcAddonsSection" style="display:none;">
+          <div id="mcAddonsLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Optional Add-Ons</div>
+          <div id="mcAddonsPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
         </div>
 
         <div id="mcStyleSection" style="display:none;">
@@ -9821,6 +10092,11 @@
         <div id="mcMakeVsBuySection" style="display:none;">
           <div id="mcMakeVsBuyLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Make vs. Buy</div>
           <div id="mcMakeVsBuyPills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </div>
+
+        <div id="mcLivePreviewWrap" style="display:none;">
+          <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Live Cart Preview</div>
+          <div id="mcLivePreview" class="mc-slot-preview"></div>
         </div>
 
         <div id="mcSidesSection">
@@ -9846,8 +10122,36 @@
       styleKey: null,
       proteinKey: null,
       makeVsBuyMode: 'buy',
+      slotValues: {},
+      addons: new Set(),
       sideMeal: null
     };
+
+    function applyVersionSlotDefaults_(schema, version) {
+      const slotValues = {};
+      const slots = (schema && schema.slots) ? schema.slots : {};
+      Object.keys(slots).forEach(slotKey => {
+        const sDef = slots[slotKey] || {};
+        const optKeys = sDef.options ? Object.keys(sDef.options) : [];
+        slotValues[slotKey] = (sDef.default && sDef.options && sDef.options[sDef.default]) ? sDef.default : (optKeys[0] || '');
+      });
+      const addons = new Set();
+      if (version && version.name && schema && schema.versionDefaults) {
+        const vNorm = String(version.name).toLowerCase().replace(/[^a-z0-9]/g, '');
+        const vDef = schema.versionDefaults[vNorm];
+        if (vDef) {
+          Object.keys(slots).forEach(slotKey => {
+            if (vDef[slotKey] && slots[slotKey].options && slots[slotKey].options[vDef[slotKey]]) {
+              slotValues[slotKey] = vDef[slotKey];
+            }
+          });
+          if (Array.isArray(vDef.addons)) {
+            vDef.addons.forEach(a => addons.add(a));
+          }
+        }
+      }
+      return { slotValues, addons };
+    }
 
     function getCurrentSeason_() {
       const m = new Date().getMonth() + 1;
@@ -9874,13 +10178,17 @@
       const versions = Array.isArray(meal.versions) ? meal.versions : [];
       const styleKeys = schema.styles ? Object.keys(schema.styles) : [];
       const proteinKeys = schema.proteins ? Object.keys(schema.proteins) : [];
+      const firstVer = versions.length ? versions[0] : null;
+      const slotInit = applyVersionSlotDefaults_(schema, firstVer);
 
       mcState = {
         meal,
-        version: versions.length ? versions[0] : null,
+        version: firstVer,
         styleKey: styleKeys.length ? styleKeys[0] : null,
         proteinKey: proteinKeys.length ? proteinKeys[0] : null,
         makeVsBuyMode: 'buy',
+        slotValues: slotInit.slotValues,
+        addons: slotInit.addons,
         sideMeal: null
       };
 
@@ -9905,7 +10213,7 @@
       const schema = m.configSchema || {};
       const versions = Array.isArray(m.versions) ? m.versions : [];
 
-      // 1. Versions / Dough
+      // 1. Versions / Variations
       const verSec = document.getElementById('mcVersionSection');
       const verWrap = document.getElementById('mcVersionPills');
       if (versions.length > 1) {
@@ -9917,11 +10225,86 @@
           btn.type = 'button';
           btn.className = 'toggle-pill' + (active ? ' active' : '');
           btn.textContent = v.name;
-          btn.onclick = () => { mcState.version = v; renderMealConfigurator(); };
+          btn.onclick = () => {
+            mcState.version = v;
+            if (schema.slots) {
+              const slotInit = applyVersionSlotDefaults_(schema, v);
+              mcState.slotValues = slotInit.slotValues;
+              mcState.addons = slotInit.addons;
+            }
+            renderMealConfigurator();
+          };
           verWrap.appendChild(btn);
         });
       } else {
         verSec.style.display = 'none';
+      }
+
+      // 1b. Named Ingredient Slots (replaces prior slot values instead of stacking duplicates)
+      const slotsContainer = document.getElementById('mcSlotsContainer');
+      const slotKeys = schema.slots ? Object.keys(schema.slots) : [];
+      if (slotKeys.length && slotsContainer) {
+        slotsContainer.style.display = 'flex';
+        slotsContainer.innerHTML = '';
+        slotKeys.forEach(slotKey => {
+          const sDef = schema.slots[slotKey] || {};
+          const opts = sDef.options || {};
+          const optKeys = Object.keys(opts);
+          if (!optKeys.length) return;
+          const group = document.createElement('div');
+          const lbl = document.createElement('div');
+          lbl.style.cssText = 'font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;';
+          lbl.textContent = sDef.label || slotKey;
+          const pillRow = document.createElement('div');
+          pillRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
+          optKeys.forEach(optKey => {
+            const opt = opts[optKey] || {};
+            const active = mcState.slotValues[slotKey] === optKey;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'toggle-pill' + (active ? ' active' : '');
+            btn.textContent = opt.label || optKey;
+            btn.onclick = () => {
+              mcState.slotValues[slotKey] = optKey;
+              renderMealConfigurator();
+            };
+            pillRow.appendChild(btn);
+          });
+          group.appendChild(lbl);
+          group.appendChild(pillRow);
+          slotsContainer.appendChild(group);
+        });
+      } else if (slotsContainer) {
+        slotsContainer.style.display = 'none';
+      }
+
+      // 1c. Optional Add-Ons
+      const addonsSec = document.getElementById('mcAddonsSection');
+      const addonsWrap = document.getElementById('mcAddonsPills');
+      const addonOpts = (schema.addons && schema.addons.options) ? schema.addons.options : null;
+      const addonKeys = addonOpts ? Object.keys(addonOpts) : [];
+      if (addonKeys.length && addonsSec && addonsWrap) {
+        addonsSec.style.display = 'block';
+        const lblEl = document.getElementById('mcAddonsLabel');
+        if (lblEl) lblEl.textContent = schema.addons.label || 'Optional Add-Ons';
+        addonsWrap.innerHTML = '';
+        addonKeys.forEach(aKey => {
+          const aDef = addonOpts[aKey] || {};
+          const active = mcState.addons && mcState.addons.has(aKey);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (active ? ' active' : '');
+          btn.textContent = (active ? '✓ ' : '+ ') + (aDef.label || aKey);
+          btn.onclick = () => {
+            if (!mcState.addons) mcState.addons = new Set();
+            if (mcState.addons.has(aKey)) mcState.addons.delete(aKey);
+            else mcState.addons.add(aKey);
+            renderMealConfigurator();
+          };
+          addonsWrap.appendChild(btn);
+        });
+      } else if (addonsSec) {
+        addonsSec.style.display = 'none';
       }
 
       // 2. Styles
@@ -9983,6 +10366,18 @@
         });
       } else {
         mvbSec.style.display = 'none';
+      }
+
+      // 4b. Live Cart Preview (for slot-based meals)
+      const prevWrap = document.getElementById('mcLivePreviewWrap');
+      const prevEl = document.getElementById('mcLivePreview');
+      if (prevWrap && prevEl && slotKeys.length) {
+        const previewPayload = buildConfiguredMealPayload_();
+        prevWrap.style.display = 'block';
+        prevEl.innerHTML = `<div style="font-weight:800; color:#fff; margin-bottom:4px;">${escapeHtml(previewPayload.configSummary || m.name)}</div>` +
+          `<div>${previewPayload.mergedIngredients.map(x => escapeHtml(x)).join(' • ')}</div>`;
+      } else if (prevWrap) {
+        prevWrap.style.display = 'none';
       }
 
       // 5. Smart Veggie Side Picker
@@ -10063,24 +10458,86 @@
       const schema = m.configSchema || {};
       const baseRaw = (v && v.recipe) ? v.recipe : (m.recipe || '');
       const parsedBase = parseStructuredRecipe(baseRaw, (v && v.loe) || m.loe);
-      const baseIngs = (parsedBase.ingredients && parsedBase.ingredients.length)
-        ? parsedBase.ingredients
+      let baseIngs = (parsedBase.ingredients && parsedBase.ingredients.length)
+        ? [...parsedBase.ingredients]
         : baseRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
-      const merged = [...baseIngs];
       const summaryParts = [];
       if (v && v.name) summaryParts.push(v.name);
+
+      // Slot-based resolution: replace prior slot ingredients instead of stacking duplicates
+      const slotIngredients = [];
+      const slotDirectionTokens = {};
+      if (schema.slots) {
+        const slotKeys = Object.keys(schema.slots);
+        slotKeys.forEach(slotKey => {
+          const sDef = schema.slots[slotKey] || {};
+          const opts = sDef.options || {};
+          const allSlotIngLower = new Set();
+          Object.values(opts).forEach(opt => {
+            (opt.ingredients || []).forEach(line => allSlotIngLower.add(String(line || '').trim().toLowerCase()));
+          });
+          let replaceRe = null;
+          if (sDef.replacePattern) {
+            try { replaceRe = new RegExp(sDef.replacePattern, 'i'); } catch (e) { replaceRe = null; }
+          }
+          baseIngs = baseIngs.filter(line => {
+            const lower = String(line || '').trim().toLowerCase();
+            if (allSlotIngLower.has(lower)) return false;
+            if (replaceRe && replaceRe.test(line)) return false;
+            return true;
+          });
+
+          const chosenKey = (mcState.slotValues && mcState.slotValues[slotKey]) || sDef.default;
+          const chosenOpt = opts[chosenKey];
+          if (chosenOpt) {
+            if (Array.isArray(chosenOpt.ingredients) && chosenOpt.ingredients.length) {
+              slotIngredients.push(...chosenOpt.ingredients);
+            }
+            if (chosenOpt.label && chosenKey !== 'none') summaryParts.push(chosenOpt.label);
+            const upperSlot = slotKey.toUpperCase();
+            slotDirectionTokens[`SLOT_${upperSlot}_LABEL`] = chosenOpt.label || chosenKey;
+            slotDirectionTokens[`SLOT_${upperSlot}_STEP`] = chosenOpt.step || '';
+          }
+        });
+      }
+
+      // Optional Add-Ons resolution (strip unselected add-on lines from base so swaps stay clean)
+      const addonIngredients = [];
+      const addonSteps = [];
+      if (schema.addons && schema.addons.options) {
+        const allAddons = schema.addons.options;
+        const selectedAddons = mcState.addons instanceof Set ? mcState.addons : new Set();
+        const unselectedAddonIngs = new Set();
+        Object.keys(allAddons).forEach(aKey => {
+          if (!selectedAddons.has(aKey)) {
+            ((allAddons[aKey] || {}).ingredients || []).forEach(line => {
+              unselectedAddonIngs.add(String(line || '').trim().toLowerCase());
+            });
+          }
+        });
+        baseIngs = baseIngs.filter(line => !unselectedAddonIngs.has(String(line || '').trim().toLowerCase()));
+        selectedAddons.forEach(aKey => {
+          const aDef = allAddons[aKey];
+          if (!aDef) return;
+          if (Array.isArray(aDef.ingredients)) addonIngredients.push(...aDef.ingredients);
+          if (aDef.label) summaryParts.push('+ ' + aDef.label);
+          if (aDef.step) addonSteps.push(aDef.step);
+        });
+      }
+
+      const rawMerged = [...slotIngredients, ...baseIngs, ...addonIngredients];
       if (mcState.styleKey && schema.styles && schema.styles[mcState.styleKey]) {
         summaryParts.push(mcState.styleKey);
-        merged.push(...schema.styles[mcState.styleKey]);
+        rawMerged.push(...schema.styles[mcState.styleKey]);
       }
       if (mcState.proteinKey && schema.proteins && schema.proteins[mcState.proteinKey]) {
         summaryParts.push(mcState.proteinKey);
-        merged.push(...schema.proteins[mcState.proteinKey]);
+        rawMerged.push(...schema.proteins[mcState.proteinKey]);
       }
       if (schema.makeVsBuy) {
         const list = mcState.makeVsBuyMode === 'make' ? schema.makeVsBuy.make : schema.makeVsBuy.buy;
-        if (Array.isArray(list)) merged.push(...list);
+        if (Array.isArray(list)) rawMerged.push(...list);
         summaryParts.push((mcState.makeVsBuyMode === 'make' ? 'Scratch ' : 'Buy ') + (schema.makeVsBuy.label || ''));
       }
       if (mcState.sideMeal) {
@@ -10089,9 +10546,22 @@
         const sIngs = (sParsed.ingredients && sParsed.ingredients.length)
           ? sParsed.ingredients
           : sRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        merged.push(...sIngs);
+        rawMerged.push(...sIngs);
         summaryParts.push('+ ' + mcState.sideMeal.name);
       }
+
+      // Deduplicate merged ingredients case-insensitively
+      const merged = [];
+      const seenIng = new Set();
+      rawMerged.forEach(line => {
+        const clean = String(line || '').trim();
+        if (!clean) return;
+        const k = clean.toLowerCase();
+        if (!seenIng.has(k)) {
+          seenIng.add(k);
+          merged.push(clean);
+        }
+      });
 
       const configSummary = summaryParts.join(' • ');
       const title = configSummary ? `${m.name} (${configSummary})` : m.name;
@@ -10099,7 +10569,7 @@
         ? (Boolean(mcState.sideMeal.isGiantProduce) || /\b(kale|cabbage)\b/i.test(mcState.sideMeal.name || ''))
         : false;
 
-      // Smart Direction Merging: preserve prep/cook/servings & inject dynamic proteinDirections / styleDirections / makeSteps
+      // Smart Direction Merging: preserve prep/cook/servings & inject dynamic slot/protein/style/makeSteps
       let finalDirs = [...(parsedBase.directions || [])];
       const pDir = (mcState.proteinKey && schema.proteinDirections) ? schema.proteinDirections[mcState.proteinKey] : null;
       const sDir = (mcState.styleKey && schema.styleDirections) ? schema.styleDirections[mcState.styleKey] : null;
@@ -10107,13 +10577,25 @@
       const shapeStepText = (pDir && pDir.shapeStep) ? pDir.shapeStep : defaultShapeStep;
 
       finalDirs = finalDirs
-        .map(d => String(d || '')
-          .replace(/\{\{PROTEIN_STEP\}\}/g, (pDir && pDir.proteinStep) ? pDir.proteinStep : '')
-          .replace(/\{\{STYLE_STEP\}\}/g, (sDir && sDir.styleStep) ? sDir.styleStep : '')
-          .replace(/\{\{SHAPE_STEP\}\}/g, shapeStepText)
-          .replace(/\{\{DOUGH_STEP\}\}/g, 'Prepare dough according to selected version.')
-          .trim())
+        .map(d => {
+          let line = String(d || '')
+            .replace(/\{\{PROTEIN_STEP\}\}/g, (pDir && pDir.proteinStep) ? pDir.proteinStep : (slotDirectionTokens.SLOT_PROTEIN_STEP || ''))
+            .replace(/\{\{STYLE_STEP\}\}/g, (sDir && sDir.styleStep) ? sDir.styleStep : '')
+            .replace(/\{\{SHAPE_STEP\}\}/g, shapeStepText)
+            .replace(/\{\{DOUGH_STEP\}\}/g, 'Prepare dough according to selected version.');
+          Object.keys(slotDirectionTokens).forEach(tok => {
+            line = line.replace(new RegExp('\\{\\{' + tok + '\\}\\}', 'g'), slotDirectionTokens[tok] || '');
+          });
+          return line.trim();
+        })
         .filter(Boolean);
+
+      addonSteps.forEach(step => {
+        const lowerStep = step.toLowerCase().slice(0, 28);
+        if (!finalDirs.some(d => d.toLowerCase().includes(lowerStep))) {
+          finalDirs.unshift(step);
+        }
+      });
 
       if (pDir && pDir.prepStep) {
         const shapeIdx = finalDirs.findIndex(d => d === shapeStepText || /split dough|roll all dough/i.test(d));
@@ -10186,8 +10668,27 @@
 
     function addConfiguredMealToWeek() {
       const btn = document.getElementById('btnMcAddWeek');
-      if (btn) { btn.disabled = true; btn.textContent = 'Adding...'; }
       const payload = buildConfiguredMealPayload_();
+
+      // Fallback to canonical version ingredients if mergedIngredients is empty
+      if (!Array.isArray(payload.mergedIngredients) || !payload.mergedIngredients.length) {
+        const canon = getCanonicalVersionIngredients_(payload.mealId, payload.versionId, payload.recipe, payload.loe);
+        if (canon.ingredients.length) payload.mergedIngredients = canon.ingredients;
+      }
+
+      // Pre-cart completeness check for Burgers: require both protein and bun/wrap
+      if (isBurgerMealItem_(mcState.meal || payload)) {
+        const chk = checkBurgerCompleteness_(payload.mergedIngredients || []);
+        if (!chk.hasProtein || !chk.hasBun) {
+          const missing = [];
+          if (!chk.hasProtein) missing.push('a protein/patty');
+          if (!chk.hasBun) missing.push('a bun or wrap');
+          showToast(`⚠️ Burgers require ${missing.join(' and ')} before adding to This Week.`);
+          return;
+        }
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Adding...'; }
       payload.action = 'addToMealPlan';
 
       postEatInApi(payload, (res) => {
@@ -10222,6 +10723,43 @@
           loadEatInData(true);
         } else {
           showToast('❌ Upgrade failed: ' + (res && res.error ? res.error : 'Unknown error'));
+        }
+      });
+    }
+
+    function runAuditEatInCompleteness() {
+      const btn = document.getElementById('btnAuditEatIn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Auditing...'; }
+      postEatInApi({ action: 'auditEatInCompleteness' }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '🔎 Audit Recipes'; }
+        if (res && res.success) {
+          eatInLastAuditResult = res;
+          const cnt = (res.summary && res.summary.totalFlagged) || 0;
+          showToast(cnt ? `🔎 Audit found ${cnt} item${cnt === 1 ? '' : 's'} needing review` : '✅ All recipes passed completeness audit!');
+          renderEatIn();
+        } else {
+          showToast('❌ Audit failed: ' + (res && res.error ? res.error : 'Unknown error'));
+        }
+      });
+    }
+
+    function runBackfillEatInRecipes(limit) {
+      const btn = document.getElementById('btnBackfillEatIn');
+      const batch = limit || 5;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Backfilling...'; }
+      postEatInApi({ action: 'backfillEatInRecipes', limit: batch }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = `🪄 Backfill (${batch})`; }
+        if (res && res.success) {
+          eatInLastBackfillResult = res;
+          showToast(`🪄 Backfilled ${res.verified || 0} verified, ${res.needsReview || 0} needs review`);
+          try {
+            localStorage.removeItem('chaptertwo_eatin_cache');
+            localStorage.removeItem('chaptertwo_mealplan_cache');
+          } catch (e) {}
+          loadEatInData(true);
+          runAuditEatInCompleteness();
+        } else {
+          showToast('❌ Backfill failed: ' + (res && res.error ? res.error : 'Unknown error'));
         }
       });
     }
