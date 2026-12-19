@@ -959,7 +959,7 @@
       line-height: 1.45;
     }
 
-    /* v2.9 3-Step Meal Configurator */
+    /* v2.9.1 3-Step Meal Configurator */
     .mc-progress-wrap {
       padding: 10px 2px 6px 2px;
     }
@@ -1223,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.9</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.9.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -8784,8 +8784,11 @@
         ${m.lastMade ? `<span class="rest-tag-pill">🍳 Last: ${m.lastMade}</span>` : ''}
       `;
 
-      // Parse structured recipe (Prep, Cook, Total, Servings, Ingredients, Directions)
-      const parsed = parseStructuredRecipe(v.recipe || m.recipe || '', v.loe || m.loe);
+      // Parse structured recipe (Prep, Cook, Total, Servings, Ingredients, Directions) with slot token resolution
+      const resolvedRawRecipe = (typeof resolveRecipeSlotTokens === 'function')
+        ? resolveRecipeSlotTokens(v.recipe || m.recipe || '', { meal: m, version: v })
+        : (v.recipe || m.recipe || '');
+      const parsed = parseStructuredRecipe(resolvedRawRecipe, v.loe || m.loe);
       const estPrefix = parsed.isEstimated ? '~' : '';
       document.getElementById('evmPrepVal').textContent = estPrefix + formatMins(parsed.prepMin);
       document.getElementById('evmCookVal').textContent = estPrefix + formatMins(parsed.cookMin);
@@ -10086,7 +10089,7 @@
     initData();
   </script>
 
-  <!-- Unified 3-Step Meal Configurator Modal (v2.9) -->
+  <!-- Unified 3-Step Meal Configurator Modal (v2.9.1) -->
   <div class="modal-overlay fullscreen-modal" id="mealConfigModal" onclick="if(event.target===this) closeMealConfigurator()">
     <div class="modal-content" style="max-width:600px; display:flex; flex-direction:column; max-height:92vh;">
       <div class="fp-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--border-subtle);">
@@ -10291,6 +10294,142 @@
       }
     ];
 
+    const DEFAULT_SIDE_VARIATIONS_ = {
+      frenchfries: {
+        label: 'Cut / Style',
+        default: 'frozenRegularFries',
+        variations: {
+          freshPotatoes: {
+            label: 'Fresh Potatoes',
+            ingredients: ['2 lbs russet potatoes', '2 tbsp vegetable oil', '1 tsp kosher salt']
+          },
+          frozenSteakFries: {
+            label: 'Frozen Steak Fries',
+            ingredients: ['1 bag frozen steak fries']
+          },
+          frozenRegularFries: {
+            label: 'Frozen Regular Fries',
+            ingredients: ['1 bag frozen shoestring/crinkle fries']
+          },
+          frozenWaffleFries: {
+            label: 'Frozen Waffle Fries',
+            ingredients: ['1 bag frozen waffle fries']
+          }
+        }
+      }
+    };
+
+    const FALLBACK_FRENCH_FRIES_SIDE_ = {
+      id: 'side_local_frenchfries',
+      name: 'French Fries',
+      category: 'Sides',
+      loe: 'Easy',
+      stability: 'Pantry',
+      pairsWith: 'Burgers & Sandwiches, BBQ, Chicken, Beef / Pork',
+      peakSeason: 'Year-Round',
+      isGiantProduce: false,
+      recipe: 'PREP: 5 min\nCOOK: 20 min\nSERVINGS: 6\n---INGREDIENTS---\n1 bag frozen shoestring/crinkle fries\n---DIRECTIONS---\n1. Bake or air-fry fries until crisp and golden; season with salt.',
+      configSchema: { sideSchema: DEFAULT_SIDE_VARIATIONS_.frenchfries }
+    };
+
+    function getSavedSideVariationPrefs_() {
+      try { return JSON.parse(localStorage.getItem('chaptertwo_side_var_prefs') || '{}'); }
+      catch (e) { return {}; }
+    }
+
+    function saveSideVariationPref_(sideKey, varKey) {
+      try {
+        const prefs = getSavedSideVariationPrefs_();
+        prefs[sideKey] = varKey;
+        localStorage.setItem('chaptertwo_side_var_prefs', JSON.stringify(prefs));
+      } catch (e) {}
+    }
+
+    function getSideVariationSchema_(side) {
+      if (!side) return null;
+      const cs = side.configSchema || {};
+      if (cs.sideSchema && cs.sideSchema.variations) return cs.sideSchema;
+      if (cs.variations && typeof cs.variations === 'object') {
+        return { label: cs.label || 'Style', default: cs.default || Object.keys(cs.variations)[0], variations: cs.variations };
+      }
+      const normName = String(side.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      return DEFAULT_SIDE_VARIATIONS_[normName] || null;
+    }
+
+    function getSelectedSideVariationKey_(side) {
+      const sSchema = getSideVariationSchema_(side);
+      if (!sSchema || !sSchema.variations) return '';
+      const keys = Object.keys(sSchema.variations);
+      if (!keys.length) return '';
+      const sideKey = side.id || String(side.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (mcState.sideVariations && mcState.sideVariations[sideKey] && sSchema.variations[mcState.sideVariations[sideKey]]) {
+        return mcState.sideVariations[sideKey];
+      }
+      const saved = getSavedSideVariationPrefs_()[sideKey];
+      if (saved && sSchema.variations[saved]) return saved;
+      if (sSchema.default && sSchema.variations[sSchema.default]) return sSchema.default;
+      return keys[0];
+    }
+
+    function resolveRecipeSlotTokens(text, ctx) {
+      const raw = String(text || '');
+      if (!raw || !raw.includes('{{')) return raw;
+
+      const c = ctx || {};
+      const meal = c.meal || mcState.meal || null;
+      const version = c.version || mcState.version || null;
+      const schema = c.schema || (meal ? getEffectiveConfigSchema_(meal) : {}) || {};
+      const defaultInit = applyVersionSlotDefaults_(schema, version);
+      const slotValues = (c.slotValues && Object.keys(c.slotValues).length)
+        ? c.slotValues
+        : (mcState.meal && meal && mcState.meal.id === meal.id && mcState.slotValues && Object.keys(mcState.slotValues).length
+            ? mcState.slotValues
+            : defaultInit.slotValues);
+
+      const tokens = {};
+      if (schema.slots) {
+        Object.keys(schema.slots).forEach(slotKey => {
+          const sDef = schema.slots[slotKey] || {};
+          const opts = sDef.options || {};
+          const chosenKey = (slotValues && slotValues[slotKey]) || sDef.default || Object.keys(opts)[0];
+          const chosenOpt = opts[chosenKey] || {};
+          const upper = slotKey.toUpperCase();
+          tokens[`SLOT_${upper}_LABEL`] = chosenKey === 'none'
+            ? (slotKey === 'cheese' ? 'optional cheese' : '')
+            : (chosenOpt.label || chosenKey || '');
+          tokens[`SLOT_${upper}_STEP`] = chosenOpt.step || '';
+        });
+      }
+
+      const styleKey = c.styleKey || (mcState.meal && meal && mcState.meal.id === meal.id ? mcState.styleKey : null) || (schema.styles ? Object.keys(schema.styles)[0] : null);
+      const proteinKey = c.proteinKey || (mcState.meal && meal && mcState.meal.id === meal.id ? mcState.proteinKey : null) || (schema.proteins ? Object.keys(schema.proteins)[0] : null);
+      const pDir = (proteinKey && schema.proteinDirections) ? schema.proteinDirections[proteinKey] : null;
+      const sDir = (styleKey && schema.styleDirections) ? schema.styleDirections[styleKey] : null;
+
+      // Safe defaults for common tokens
+      const fallbacks = {
+        SLOT_PROTEIN_STEP: tokens.SLOT_PROTEIN_STEP || 'Season beef patties with salt and pepper and sear 3–4 min per side until cooked through.',
+        SLOT_CHEESE_LABEL: tokens.SLOT_CHEESE_LABEL || 'sliced cheese',
+        SLOT_BUN_LABEL: tokens.SLOT_BUN_LABEL || 'toasted buns',
+        PROTEIN_STEP: (pDir && pDir.proteinStep) || tokens.SLOT_PROTEIN_STEP || 'Cook and season the selected protein until cooked through.',
+        STYLE_STEP: (sDir && sDir.styleStep) || 'Combine with selected sauce and toppings according to taste.',
+        SHAPE_STEP: (pDir && pDir.shapeStep) || 'Shape dough and add selected filling, pinching seams shut.',
+        DOUGH_STEP: 'Prepare dough according to selected version.'
+      };
+
+      const mergedTokens = Object.assign({}, fallbacks, tokens);
+      let out = raw;
+      Object.keys(mergedTokens).forEach(tok => {
+        if (mergedTokens[tok] !== undefined) {
+          out = out.replace(new RegExp('\\{\\{' + tok + '\\}\\}', 'g'), String(mergedTokens[tok]));
+        }
+      });
+
+      // Final regex guard: strip any remaining raw {{...}} tokens so they never surface in UI or MealPlan
+      out = out.replace(/\{\{[^}]*\}\}/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n[ \t]+/g, '\n');
+      return out.trim();
+    }
+
     let mcState = {
       step: 1,
       meal: null,
@@ -10302,7 +10441,8 @@
       makeVsBuyMode: 'buy',
       slotValues: {},
       addons: new Set(),
-      sideMeals: []
+      sideMeals: [],
+      sideVariations: {}
     };
 
     function getEffectiveConfigSchema_(meal) {
@@ -10433,7 +10573,8 @@
         makeVsBuyMode: 'buy',
         slotValues: slotInit.slotValues,
         addons: slotInit.addons,
-        sideMeals: []
+        sideMeals: [],
+        sideVariations: {}
       };
 
       document.getElementById('mcMealTitle').textContent = meal.name || 'Configure Meal';
@@ -10695,7 +10836,9 @@
       const sidesWrap = document.getElementById('mcSidesList');
       if (sidesWrap) {
         sidesWrap.innerHTML = '';
-        const sides = (eatInMeals || []).filter(x => x.category === 'Sides');
+        const rawSides = (eatInMeals || []).filter(x => x.category === 'Sides');
+        const hasFries = rawSides.some(x => String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') === 'frenchfries');
+        const sides = hasFries ? rawSides : [FALLBACK_FRENCH_FRIES_SIDE_, ...rawSides];
         const mealCat = (m.category || '').toLowerCase();
 
         const scoredSides = sides.map(s => {
@@ -10762,10 +10905,42 @@
                 return;
               }
               mcState.sideMeals = [...selectedSides, s];
+              const sSchema = getSideVariationSchema_(s);
+              if (sSchema) {
+                const sideKey = s.id || String(s.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (!mcState.sideVariations) mcState.sideVariations = {};
+                mcState.sideVariations[sideKey] = getSelectedSideVariationKey_(s);
+              }
             }
             renderMealConfigurator();
           };
           sidesWrap.appendChild(btn);
+
+          // Compact inline variation selector when this side is chosen and has variations
+          const sSchema = isSelected ? getSideVariationSchema_(s) : null;
+          if (sSchema && sSchema.variations) {
+            const sideKey = s.id || String(s.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const activeVarKey = getSelectedSideVariationKey_(s);
+            const varWrap = document.createElement('div');
+            varWrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; padding:6px 8px 8px 14px; margin-top:-4px; margin-bottom:4px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.28); border-top:none; border-radius:0 0 10px 10px;';
+            Object.keys(sSchema.variations).forEach(vKey => {
+              const vDef = sSchema.variations[vKey] || {};
+              const vBtn = document.createElement('button');
+              vBtn.type = 'button';
+              vBtn.className = 'toggle-pill' + (activeVarKey === vKey ? ' active' : '');
+              vBtn.style.cssText = 'padding:6px 10px; font-size:0.74rem; min-height:34px;';
+              vBtn.textContent = vDef.label || vKey;
+              vBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (!mcState.sideVariations) mcState.sideVariations = {};
+                mcState.sideVariations[sideKey] = vKey;
+                saveSideVariationPref_(sideKey, vKey);
+                renderMealConfigurator();
+              };
+              varWrap.appendChild(vBtn);
+            });
+            sidesWrap.appendChild(varWrap);
+          }
         });
       }
 
@@ -10879,9 +11054,19 @@
         summaryParts.push((mcState.makeVsBuyMode === 'make' ? 'Scratch ' : 'Buy ') + (schema.makeVsBuy.label || ''));
       }
 
-      // Up to 3 selected sides/veggies
+      // Up to 3 selected sides/veggies (with side variation support)
       const selectedSides = Array.isArray(mcState.sideMeals) ? mcState.sideMeals.slice(0, 3) : [];
       selectedSides.forEach(side => {
+        const sSchema = getSideVariationSchema_(side);
+        if (sSchema && sSchema.variations) {
+          const vKey = getSelectedSideVariationKey_(side);
+          const vDef = sSchema.variations[vKey];
+          if (vDef && Array.isArray(vDef.ingredients) && vDef.ingredients.length) {
+            rawMerged.push(...vDef.ingredients);
+            summaryParts.push(`+ ${side.name} (${vDef.label || vKey})`);
+            return;
+          }
+        }
         const sRaw = side.recipe || '';
         const sParsed = parseStructuredRecipe(sRaw, side.loe);
         const sIngs = (sParsed.ingredients && sParsed.ingredients.length)
@@ -10891,11 +11076,20 @@
         summaryParts.push('+ ' + side.name);
       });
 
-      // Deduplicate merged ingredients case-insensitively
+      const tokenCtx = {
+        meal: m,
+        version: v,
+        schema,
+        slotValues: mcState.slotValues,
+        styleKey: mcState.styleKey,
+        proteinKey: mcState.proteinKey
+      };
+
+      // Deduplicate merged ingredients case-insensitively and strip any raw {{...}} tokens
       const merged = [];
       const seenIng = new Set();
       rawMerged.forEach(line => {
-        const clean = String(line || '').trim();
+        const clean = resolveRecipeSlotTokens(String(line || '').trim(), tokenCtx);
         if (!clean) return;
         const k = clean.toLowerCase();
         if (!seenIng.has(k)) {
@@ -10925,7 +11119,7 @@
           Object.keys(slotDirectionTokens).forEach(tok => {
             line = line.replace(new RegExp('\\{\\{' + tok + '\\}\\}', 'g'), slotDirectionTokens[tok] || '');
           });
-          return line.trim();
+          return resolveRecipeSlotTokens(line.trim(), tokenCtx);
         })
         .filter(Boolean);
 
