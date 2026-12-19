@@ -959,7 +959,7 @@
       line-height: 1.45;
     }
 
-    /* v2.9.1 3-Step Meal Configurator */
+    /* v3.0 3-Step Meal Configurator */
     .mc-progress-wrap {
       padding: 10px 2px 6px 2px;
     }
@@ -1223,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.9.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.0</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -7766,6 +7766,8 @@
     let eatInLoeFilter = 'ALL';       // 'ALL' | 'Easy' | 'Medium' | 'Project'
     let eatInAiFixStatusText = 'Ready — upgrades core meals & fills any missing recipe details in one click.';
     let eatInAiFixRunning = false;
+    let eatInReviewedIds = new Set();
+    let eatInReviewBusy = false;
 
     const EATIN_ICONS = {
       'Pasta': '🍝', 'Mexican': '🌮', 'Chicken': '🍗', 'Beef / Pork': '🥩', 'Seafood': '🍤',
@@ -8098,10 +8100,48 @@
         return;
       }
 
-      // MODE 3: RESEARCH / ADD WORKSPACE
+      // MODE 3: RESEARCH / ADD WORKSPACE (v3.0 Clean Review Deck + One-Click AI Fixer)
       if (eatInTopMode === 'RESEARCH' && !searchQuery) {
         const wrap = document.createElement('div');
+        const reviewQueue = getEatInReviewQueue_();
+        const currentReview = reviewQueue.length ? reviewQueue[0] : null;
+
+        let reviewCardHtml = `
+          <div class="eatin-research-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div style="font-size:0.9rem; font-weight:900; color:#fff;">🗂️ Review Next</div>
+              <span style="font-size:0.7rem; font-weight:800; color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:2px 8px; border-radius:999px;">All Caught Up</span>
+            </div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Every recipe in your library has been reviewed!</div>
+          </div>`;
+
+        if (currentReview) {
+          const parsedRev = parseStructuredRecipe(currentReview.recipe || '', currentReview.loe);
+          const ingPreview = (parsedRev.ingredients || []).slice(0, 4).join(' • ') || 'No structured ingredients yet';
+          const needsFix = !/---INGREDIENTS---/i.test(currentReview.recipe || '') || !/---DIRECTIONS---/i.test(currentReview.recipe || '') || /\{\{|\}\}/.test(currentReview.recipe || '');
+          reviewCardHtml = `
+            <div class="eatin-research-card" style="border-color:${needsFix ? 'rgba(251,191,36,0.4)' : 'var(--border)'};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <div style="font-size:0.9rem; font-weight:900; color:#fff;">🗂️ Review Next</div>
+                <span style="font-size:0.7rem; font-weight:800; color:#fde68a; background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.35); padding:2px 8px; border-radius:999px;">1 of ${reviewQueue.length}</span>
+              </div>
+              <div style="font-size:0.96rem; font-weight:900; color:#fff; line-height:1.25;">${escapeHtml(currentReview.name)}</div>
+              <div style="font-size:0.73rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(currentReview.mealName)}${currentReview.targetType === 'VERSION' ? ' • Variation' : ''} • ${escapeHtml(currentReview.category || 'Other')}</div>
+              <div style="margin-top:8px; padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-size:0.74rem; color:#cbd5e1; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                ${escapeHtml(ingPreview)}
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+                <button type="button" class="btn-act" style="min-height:40px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#34d399; font-weight:800; font-size:0.78rem;" ${eatInReviewBusy ? 'disabled' : ''} onclick="reviewDeckLooksGood()">✓ Looks Good</button>
+                <button type="button" class="btn-act" style="min-height:40px; background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.5); color:#a5b4fc; font-weight:800; font-size:0.78rem;" ${eatInReviewBusy ? 'disabled' : ''} onclick="reviewDeckAiRewrite()">${eatInReviewBusy ? '⏳ Rewriting...' : '✨ AI Rewrite'}</button>
+                <button type="button" class="btn-act" style="min-height:40px; background:var(--surface); border:1px solid var(--border); color:#e2e8f0; font-weight:800; font-size:0.78rem;" onclick="reviewDeckQuickEdit()">✏️ Quick Edit</button>
+                <button type="button" class="btn-act" style="min-height:40px; background:var(--surface); border:1px solid var(--border); color:#e2e8f0; font-weight:800; font-size:0.78rem;" onclick="reviewDeckCloneVariation()">📋 Clone Variation</button>
+              </div>
+            </div>`;
+        }
+
         wrap.innerHTML = `
+          ${reviewCardHtml}
+
           <div class="eatin-research-card">
             <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">➕ Add or Import a Recipe</div>
             <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Add a family meal manually, import from a recipe URL, or scan a cookbook photo.</div>
@@ -8110,7 +8150,7 @@
 
           <div class="eatin-research-card">
             <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">✨ One-Click Recipe Maintenance</div>
-            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Upgrades core meal schemas (including all 5 Burger variations) and auto-fixes any incomplete recipes in the background.</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Upgrades core meal schemas and auto-fixes incomplete recipes in the background.</div>
             <button type="button" class="header-filter-btn" id="btnAiFixAllRecipes" style="width:100%; justify-content:center; min-height:46px; font-size:0.86rem; font-weight:900; border-color:rgba(16,185,129,0.55); background:rgba(16,185,129,0.12); color:#34d399;" ${eatInAiFixRunning ? 'disabled' : ''} onclick="runAiFixAllRecipes()">${eatInAiFixRunning ? '⏳ Fixing Recipes...' : '✨ AI Fix All Recipes'}</button>
             <div id="eatInAiFixStatus" style="margin-top:10px; font-size:0.76rem; color:#cbd5e1; line-height:1.4;">${escapeHtml(eatInAiFixStatusText)}</div>
           </div>
@@ -10089,7 +10129,7 @@
     initData();
   </script>
 
-  <!-- Unified 3-Step Meal Configurator Modal (v2.9.1) -->
+  <!-- Unified 3-Step Meal Configurator Modal (v3.0) -->
   <div class="modal-overlay fullscreen-modal" id="mealConfigModal" onclick="if(event.target===this) closeMealConfigurator()">
     <div class="modal-content" style="max-width:600px; display:flex; flex-direction:column; max-height:92vh;">
       <div class="fp-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--border-subtle);">
@@ -10110,13 +10150,46 @@
       </div>
 
       <div id="mcBody" style="flex:1; overflow-y:auto; padding:10px 2px 14px 2px; display:flex; flex-direction:column; gap:16px;">
-        <!-- STEP 1: Variation -->
+        <!-- STEP 1: Variation + Persistent In-Flow Add / Import -->
         <div id="mcStep1Pane" style="display:flex; flex-direction:column; gap:12px;">
           <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Choose Your Variation</div>
           <div id="mcVariationCards" class="mc-var-grid"></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+            <button type="button" class="header-filter-btn" style="justify-content:center; min-height:42px; font-size:0.78rem; border-color:rgba(99,102,241,0.5); color:#a5b4fc;" onclick="toggleMcInlineVarForm('ADD')">+ Add Variation</button>
+            <button type="button" class="header-filter-btn" style="justify-content:center; min-height:42px; font-size:0.78rem; border-color:rgba(16,185,129,0.5); color:#6ee7b7;" onclick="toggleMcInlineVarForm('IMPORT')">+ Import / Book Recipe</button>
+          </div>
+
+          <!-- Inline Persistent Variation / Import Form -->
+          <div id="mcInlineVarPanel" style="display:none; background:var(--surface-elevated); border:1px solid rgba(99,102,241,0.45); border-radius:14px; padding:12px; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span id="mcInlineVarTitle" style="font-size:0.84rem; font-weight:900; color:#fff;">+ New Variation</span>
+              <button type="button" style="background:none; border:none; color:var(--text-muted); font-size:0.9rem; cursor:pointer;" onclick="closeMcInlineVarForm()">✕</button>
+            </div>
+
+            <div id="mcImportToolsRow" style="display:none; flex-direction:column; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+              <div style="display:flex; gap:6px;">
+                <input type="url" id="mcImportUrlInput" class="form-input" placeholder="Paste recipe URL (https://...)" style="flex:1; min-height:40px; font-size:0.8rem;">
+                <button type="button" id="btnMcFetchUrl" class="btn-act" style="flex:0 0 auto; padding:0 12px; min-height:40px; background:var(--accent); color:#fff; font-weight:800; font-size:0.78rem;" onclick="mcImportVariationFromUrl()">🔗 Fetch</button>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <label class="header-filter-btn" style="flex:1; justify-content:center; min-height:38px; cursor:pointer; font-size:0.76rem; color:#fde68a; border-color:rgba(251,191,36,0.4);">
+                  📸 Scan Photo / Cookbook Page
+                  <input type="file" id="mcImportPhotoInput" accept="image/*" style="display:none;" onchange="mcImportVariationFromPhoto(this)">
+                </label>
+              </div>
+              <div id="mcImportStatusMsg" style="font-size:0.72rem; color:#94a3b8;"></div>
+            </div>
+
+            <input type="text" id="mcNewVarName" class="form-input" placeholder="Variation name (e.g. Garlic Butter Smash)" style="min-height:40px; font-size:0.84rem;">
+            <input type="text" id="mcNewVarSource" class="form-input" placeholder="Book / Source / URL (optional)" style="min-height:38px; font-size:0.8rem;">
+            <textarea id="mcNewVarIngs" class="form-input" rows="4" placeholder="Ingredients (one per line, e.g.&#10;1.5 lbs ground beef&#10;1 pack brioche buns)" style="font-size:0.8rem; line-height:1.4;"></textarea>
+            <textarea id="mcNewVarDirs" class="form-input" rows="3" placeholder="Directions (one step per line)" style="font-size:0.8rem; line-height:1.4;"></textarea>
+            <button type="button" id="btnMcSaveVar" class="btn-act" style="width:100%; min-height:42px; background:var(--emerald); color:#000; font-weight:900;" onclick="mcSaveInlineVariation()">💾 Save Variation to Sheet</button>
+          </div>
         </div>
 
-        <!-- STEP 2: Pre-Filled Swaps & Add-Ons -->
+        <!-- STEP 2: Pre-Filled Swaps & Add-Ons + Persistent Custom Item -->
         <div id="mcStep2Pane" style="display:none; flex-direction:column; gap:16px;">
           <div id="mcSlotsContainer" style="display:none; flex-direction:column; gap:14px;"></div>
 
@@ -10140,8 +10213,19 @@
             <div id="mcMakeVsBuyPills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
           </div>
 
+          <!-- Persistent + Custom Item Control -->
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <button type="button" class="header-filter-btn" style="width:100%; justify-content:center; min-height:42px; font-size:0.8rem; border-color:rgba(99,102,241,0.45); color:#a5b4fc;" onclick="toggleMcCustomItemPanel()">+ Custom Item (Saves to Meal)</button>
+            <div id="mcCustomItemPanel" style="display:none; margin-top:10px; background:var(--surface-elevated); border:1px solid var(--border); border-radius:12px; padding:12px; flex-direction:column; gap:8px;">
+              <input type="text" id="mcCustomItemLabel" class="form-input" placeholder="Short label (e.g. Sourdough Bread or Jalapeños)" style="min-height:40px; font-size:0.82rem;">
+              <input type="text" id="mcCustomItemIng" class="form-input" placeholder="Grocery line (e.g. 1 loaf sourdough bread)" style="min-height:40px; font-size:0.82rem;">
+              <select id="mcCustomItemTarget" class="form-input" style="min-height:40px; font-size:0.8rem;"></select>
+              <button type="button" id="btnMcSaveCustomItem" class="btn-act" style="width:100%; min-height:40px; background:var(--emerald); color:#000; font-weight:900;" onclick="mcSaveCustomItemToSchema()">💾 Save &amp; Apply Custom Item</button>
+            </div>
+          </div>
+
           <div id="mcNoSwapsNote" style="display:none; font-size:0.82rem; color:var(--text-muted); background:var(--surface-elevated); border:1px solid var(--border); border-radius:12px; padding:14px;">
-            No extra swaps needed for this meal — tap <b>Next</b> to pick up to 3 sides and lock it in.
+            No default swaps for this meal — add a <b>+ Custom Item</b> above or tap <b>Next</b> for sides.
           </div>
         </div>
 
@@ -10223,8 +10307,8 @@
         label: 'Optional Add-Ons',
         options: {
           sauteedMushrooms: {
-            label: 'Sautéed Mushrooms',
-            ingredients: ['8 oz sliced cremini mushrooms', '1 tbsp butter', '1 tsp Worcestershire sauce'],
+            label: 'Mushrooms',
+            ingredients: ['8 oz sliced mushrooms', '1 tbsp butter', '1 tsp Worcestershire sauce'],
             step: 'Sauté 8 oz sliced mushrooms in 1 tbsp butter and 1 tsp Worcestershire 5–6 min until golden; pile on patties before melting cheese.'
           },
           crispyBacon: {
@@ -10268,8 +10352,8 @@
         key: 'mushroomswissburger',
         name: 'Mushroom Swiss Burger',
         icon: '🍄',
-        sub: 'Swiss cheese • Sautéed Mushrooms • Brioche',
-        recipe: 'PREP: 10 min\nCOOK: 15 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack brioche hamburger buns (6-8 ct)\n6 slices Swiss cheese\n8 oz sliced cremini mushrooms\n2 tbsp unsalted butter\n1 tsp Worcestershire sauce\n1 tsp kosher salt\n0.5 tsp black pepper\n---DIRECTIONS---\n1. Sauté 8 oz sliced mushrooms in 1 tbsp butter and 1 tsp Worcestershire 5–6 min until browned.\n2. {{SLOT_PROTEIN_STEP}}\n3. Pile sautéed mushrooms onto patties and top with {{SLOT_CHEESE_LABEL}} to melt.\n4. Toast {{SLOT_BUN_LABEL}} with butter and assemble hot.'
+        sub: 'Swiss cheese • Mushrooms • Brioche',
+        recipe: 'PREP: 10 min\nCOOK: 15 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack brioche hamburger buns (6-8 ct)\n6 slices Swiss cheese\n8 oz sliced mushrooms\n2 tbsp unsalted butter\n1 tsp Worcestershire sauce\n1 tsp kosher salt\n0.5 tsp black pepper\n---DIRECTIONS---\n1. Sauté 8 oz sliced mushrooms in 1 tbsp butter and 1 tsp Worcestershire 5–6 min until browned.\n2. {{SLOT_PROTEIN_STEP}}\n3. Pile sautéed mushrooms onto patties and top with {{SLOT_CHEESE_LABEL}} to melt.\n4. Toast {{SLOT_BUN_LABEL}} with butter and assemble hot.'
       },
       {
         key: 'baconcheeseburger',
@@ -10445,6 +10529,214 @@
       sideVariations: {}
     };
 
+    const DEFAULT_CORE_MEAL_SCHEMAS_ = {
+      pizza: {
+        slots: {
+          panStyle: {
+            label: 'Pan & Topping Style (Default 2 Pizzas)',
+            default: 'pepperoni2',
+            replacePattern: '\\b(pepperoni|canadian bacon|pineapple|italian sausage)\\b',
+            options: {
+              pepperoni2: { label: '2 Pizzas • Pepperoni', ingredients: ['6 oz sliced pepperoni'] },
+              hawaiian2: { label: '2 Pizzas • Hawaiian', ingredients: ['6 oz Canadian bacon', '1 can pineapple tidbits'] },
+              cheese2: { label: '2 Pizzas • Extra Cheese', ingredients: ['1 cup extra shredded mozzarella', '0.25 cup grated parmesan'] },
+              deepDishMeat: { label: '1 Deep Dish • Meat Lovers', ingredients: ['4 oz sliced pepperoni', '0.5 lb Italian sausage', '4 strips bacon', '1 cup extra shredded mozzarella'] },
+              stuffed1: { label: '1 Stuffed Pizza', ingredients: ['6 oz sliced pepperoni', '0.5 lb Italian sausage', '1.5 cups extra shredded mozzarella'] }
+            }
+          }
+        },
+        addons: {
+          label: 'Optional Toppings',
+          options: {
+            mushrooms: { label: 'Mushrooms', ingredients: ['8 oz sliced mushrooms'] },
+            blackOlives: { label: 'Black Olives', ingredients: ['1 can sliced black olives'] },
+            extraCheese: { label: 'Extra Mozzarella', ingredients: ['1 cup shredded mozzarella'] }
+          }
+        }
+      },
+      bubbakoos: {
+        slots: {
+          protein: {
+            label: 'Protein (Mild Default)',
+            default: 'crispyChicken',
+            replacePattern: '\\b(chicken breast tenders|chuck roast|pork shoulder|ground beef|taco seasoning)\\b',
+            options: {
+              crispyChicken: { label: 'Crispy Chicken', ingredients: ['1 lb chicken breast tenders'], step: 'Air-fry or bake 1 lb chicken tenders until crisp, then chop.' },
+              seasonedBeef: { label: 'Seasoned Ground Beef', ingredients: ['1 lb ground beef', '1 packet mild taco seasoning'], step: 'Brown 1 lb ground beef, drain, and simmer with mild taco seasoning.' },
+              barbacoaBeef: { label: 'Mild Barbacoa Beef', ingredients: ['1 lb beef chuck roast', '1 cup beef broth'], step: 'Braise or pressure-cook 1 lb chuck roast in beef broth until shreddable.' },
+              carnitas: { label: 'Carnitas', ingredients: ['1 lb pork shoulder'], step: 'Cook 1 lb pork shoulder until tender, shred, and crisp in skillet.' }
+            }
+          },
+          cheese: {
+            label: 'Cheese',
+            default: 'montereyJack',
+            replacePattern: '\\b(monterey jack|shredded cheddar|mexican blend)\\b',
+            options: {
+              montereyJack: { label: 'Monterey Jack', ingredients: ['1.5 cups shredded Monterey Jack cheese'] },
+              cheddar: { label: 'Cheddar', ingredients: ['1.5 cups shredded cheddar cheese'] },
+              mexicanBlend: { label: 'Mexican Blend', ingredients: ['1.5 cups shredded Mexican blend cheese'] }
+            }
+          },
+          onion: {
+            label: 'Onions',
+            default: 'noOnions',
+            replacePattern: '\\b(yellow onion|red onion|diced onion)\\b',
+            options: {
+              noOnions: { label: 'No Onions (Mild)', ingredients: [] },
+              sauteedOnion: { label: 'Sautéed Yellow Onion', ingredients: ['1 yellow onion'] },
+              redOnion: { label: 'Diced Red Onion', ingredients: ['1 red onion'] }
+            }
+          }
+        },
+        addons: {
+          label: 'Optional Add-Ons',
+          options: {
+            avocado: { label: 'Sliced Avocado', ingredients: ['2 ripe avocados'] },
+            sweetCorn: { label: 'Sweet Corn', ingredients: ['1 can sweet corn'] },
+            blackBeans: { label: 'Black Beans', ingredients: ['1 can black beans'] }
+          }
+        }
+      },
+      softpretzels: {
+        slots: {
+          filling: {
+            label: 'Twists & Stuffed Filling',
+            default: 'litlSmokies',
+            replacePattern: '\\b(lit.l smokies|chicken breast|sliced pepperoni|strips bacon|shredded cheddar|shredded mozzarella)\\b',
+            options: {
+              litlSmokies: { label: "Lit'l Smokies + Cheddar", ingredients: ["1 pack Lit'l Smokies", '1 cup shredded cheddar'] },
+              baconCheese: { label: 'Bacon & Cheddar', ingredients: ['6 strips bacon', '1.5 cups shredded cheddar'] },
+              chickenBaconCheese: { label: 'Chicken Bacon Cheese', ingredients: ['1 lb chicken breast', '6 strips bacon', '1.5 cups shredded cheddar'] },
+              pepperoniMozz: { label: 'Pepperoni & Mozzarella', ingredients: ['4 oz sliced pepperoni', '1.5 cups shredded mozzarella'] },
+              twistsOnly: { label: 'Twisted Pretzels Only', ingredients: [] }
+            }
+          }
+        },
+        addons: {
+          label: 'Optional Add-Ons',
+          options: {
+            extraBacon: { label: 'Extra Bacon', ingredients: ['6 strips bacon'] },
+            extraSmokies: { label: "Extra Lit'l Smokies", ingredients: ["1 pack Lit'l Smokies"] },
+            beerCheese: { label: 'Cheese Dip', ingredients: ['1 jar nacho or beer cheese dip'] }
+          }
+        }
+      },
+      fajitas: {
+        slots: {
+          protein: {
+            label: 'Meat / Protein',
+            default: 'chicken',
+            replacePattern: '\\b(flank.*steak|skirt steak|chicken breast|peeled shrimp)\\b',
+            options: {
+              chicken: { label: 'Chicken', ingredients: ['1 lb chicken breast'], step: 'Cook 1 lb sliced chicken breast in hot skillet 5–6 min until cooked through.' },
+              steak: { label: 'Steak', ingredients: ['1 lb flank or skirt steak'], step: 'Sear 1 lb sliced steak in hot skillet 3–4 min until browned.' },
+              shrimp: { label: 'Shrimp', ingredients: ['1 lb peeled shrimp'], step: 'Sauté 1 lb shrimp in hot skillet 2–3 min until pink.' },
+              combo: { label: 'Steak & Chicken Combo', ingredients: ['0.5 lb flank steak', '0.5 lb chicken breast'], step: 'Sear 0.5 lb steak and 0.5 lb chicken in hot skillet until cooked through.' }
+            }
+          },
+          tortillas: {
+            label: 'Tortillas',
+            default: 'buyFlour',
+            replacePattern: '\\b(flour tortillas|corn tortillas)\\b',
+            options: {
+              buyFlour: { label: 'Store-Bought Flour Tortillas', ingredients: ['1 pack flour tortillas'] },
+              cornTortillas: { label: 'Corn Tortillas', ingredients: ['1 pack corn tortillas'] },
+              scratchTortillas: { label: 'Scratch Flour Tortillas', ingredients: ['3 cups all-purpose flour', '1 tsp baking powder', '5 tbsp butter'] }
+            }
+          }
+        },
+        addons: {
+          label: 'Optional Add-Ons',
+          options: {
+            avocado: { label: 'Sliced Avocado', ingredients: ['2 ripe avocados'] },
+            mildSalsa: { label: 'Mild Salsa', ingredients: ['1 jar mild salsa'] }
+          }
+        }
+      },
+      tacos: {
+        slots: {
+          protein: {
+            label: 'Meat / Protein',
+            default: 'groundBeef',
+            replacePattern: '\\b(ground beef|ground turkey|chicken breast)\\b',
+            options: {
+              groundBeef: { label: 'Ground Beef', ingredients: ['1.5 lbs ground beef', '1 packet mild taco seasoning'], step: 'Brown 1.5 lbs ground beef, drain, and simmer with mild taco seasoning.' },
+              salsaChicken: { label: 'Shredded Salsa Chicken', ingredients: ['1.5 lbs chicken breast', '1 jar mild salsa', '1 packet mild taco seasoning'], step: 'Cook chicken with mild salsa and taco seasoning on low 4–6 hrs, then shred.' },
+              groundTurkey: { label: 'Ground Turkey', ingredients: ['1.5 lbs ground turkey', '1 packet mild taco seasoning'], step: 'Brown 1.5 lbs ground turkey and simmer with mild taco seasoning.' }
+            }
+          },
+          shell: {
+            label: 'Shell / Tortilla',
+            default: 'softFlour',
+            replacePattern: '\\b(flour tortillas|taco shells|corn tortillas)\\b',
+            options: {
+              softFlour: { label: 'Soft Flour Tortillas', ingredients: ['1 pack flour tortillas (10 ct)'] },
+              crunchyShells: { label: 'Crunchy Taco Shells', ingredients: ['1 box crunchy taco shells (12 ct)'] },
+              bothShells: { label: 'Half Soft / Half Crunchy', ingredients: ['1 pack flour tortillas (8 ct)', '1 box crunchy taco shells (12 ct)'] }
+            }
+          },
+          cheese: {
+            label: 'Cheese',
+            default: 'cheddar',
+            replacePattern: '\\b(shredded cheddar|mexican blend|monterey jack)\\b',
+            options: {
+              cheddar: { label: 'Shredded Cheddar', ingredients: ['2 cups shredded cheddar cheese'] },
+              mexicanBlend: { label: 'Mexican Blend', ingredients: ['2 cups shredded Mexican blend cheese'] },
+              none: { label: 'No Cheese', ingredients: [] }
+            }
+          }
+        },
+        addons: {
+          label: 'Optional Add-Ons',
+          options: {
+            refriedBeans: { label: 'Refried Beans', ingredients: ['1 can refried beans'] },
+            avocado: { label: 'Sliced Avocado', ingredients: ['2 ripe avocados'] },
+            dicedTomatoes: { label: 'Diced Tomatoes', ingredients: ['2 Roma tomatoes'] }
+          }
+        }
+      },
+      sloppyjoes: {
+        slots: {
+          protein: {
+            label: 'Meat Format',
+            default: 'groundBeef',
+            replacePattern: '\\b(ground beef|ground turkey|80/20)\\b',
+            options: {
+              groundBeef: { label: 'Ground Beef 80/20', ingredients: ['1.5 lbs 80/20 ground beef'], step: 'Brown 1.5 lbs ground beef in a skillet and drain.' },
+              groundTurkey: { label: 'Ground Turkey', ingredients: ['1.5 lbs ground turkey'], step: 'Brown 1.5 lbs ground turkey in a skillet.' }
+            }
+          },
+          bun: {
+            label: 'Bun / Roll',
+            default: 'classicBuns',
+            replacePattern: '\\b(buns?|brioche|whole wheat buns?|hamburger buns?)\\b',
+            options: {
+              classicBuns: { label: 'Classic Hamburger Buns', ingredients: ['1 pack classic hamburger buns (8 ct)'] },
+              briocheBuns: { label: 'Brioche Buns', ingredients: ['1 pack brioche hamburger buns (6-8 ct)'] },
+              wholeWheatBuns: { label: 'Whole Wheat Buns', ingredients: ['1 pack Whole Wheat Buns (6-8 ct)'] }
+            }
+          },
+          cheese: {
+            label: 'Cheese',
+            default: 'none',
+            replacePattern: '\\b(slices? .*cheese|cheddar|american cheese)\\b',
+            options: {
+              none: { label: 'No Cheese', ingredients: [] },
+              cheddar: { label: 'Cheddar', ingredients: ['6 slices cheddar cheese'] },
+              american: { label: 'American', ingredients: ['6 slices American cheese'] }
+            }
+          }
+        },
+        addons: {
+          label: 'Optional Add-Ons',
+          options: {
+            pickles: { label: 'Dill Pickle Chips', ingredients: ['1 jar dill pickle chips'] },
+            chips: { label: 'Potato Chips', ingredients: ['1 bag classic potato chips'] }
+          }
+        }
+      }
+    };
+
     function getEffectiveConfigSchema_(meal) {
       const base = (meal && meal.configSchema) ? meal.configSchema : {};
       if (isBurgerMealItem_(meal)) {
@@ -10459,6 +10751,23 @@
           }
         };
       }
+      const normName = String((meal && meal.name) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      let fallback = null;
+      if (normName === 'pizza' || normName === 'homemadepizza') fallback = DEFAULT_CORE_MEAL_SCHEMAS_.pizza;
+      else if (normName.includes('bubbakoo') || normName.includes('chiwawa')) fallback = DEFAULT_CORE_MEAL_SCHEMAS_.bubbakoos;
+      else if (normName.includes('pretzel')) fallback = DEFAULT_CORE_MEAL_SCHEMAS_.softpretzels;
+      else if (normName.includes('fajita')) fallback = DEFAULT_CORE_MEAL_SCHEMAS_.fajitas;
+      else if (normName === 'tacos' || normName === 'taconight') fallback = DEFAULT_CORE_MEAL_SCHEMAS_.tacos;
+      else if (normName.includes('sloppyjoe')) fallback = DEFAULT_CORE_MEAL_SCHEMAS_.sloppyjoes;
+
+      if (fallback) {
+        return {
+          ...fallback,
+          ...base,
+          slots: (base && base.slots) ? base.slots : fallback.slots,
+          addons: (base && base.addons) ? base.addons : fallback.addons
+        };
+      }
       return base;
     }
 
@@ -10470,7 +10779,8 @@
           const k = String(v.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
           if (k) byNorm.set(k, v);
         });
-        return BURGER_VARIATION_CATALOG_.map(cat => {
+        const catalogKeys = new Set(BURGER_VARIATION_CATALOG_.map(c => c.key));
+        const baseList = BURGER_VARIATION_CATALOG_.map(cat => {
           const match = byNorm.get(cat.key);
           if (match) {
             return { ...match, _icon: cat.icon, _sub: cat.sub };
@@ -10486,6 +10796,18 @@
             _sub: cat.sub
           };
         });
+        // Also include any user-added persistent Burger variations from EatInVersions!
+        existing.forEach(v => {
+          const k = String(v.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (k && !catalogKeys.has(k)) {
+            baseList.push({
+              ...v,
+              _icon: '🍔',
+              _sub: v.source ? `Source: ${v.source}` : `${v.loe || 'Easy'} • ${v.stability || 'Fresh'}`
+            });
+          }
+        });
+        return baseList;
       }
       if (existing.length) {
         return existing.map(v => ({
@@ -11303,6 +11625,376 @@
 
         runNextBatch_();
       });
+    }
+
+    // =========================================================================
+    // v3.0 PERSISTENT IN-FLOW VARIATIONS, IMPORTS, CUSTOM ITEMS & REVIEW DECK
+    // =========================================================================
+
+    function toggleMcInlineVarForm(mode) {
+      const panel = document.getElementById('mcInlineVarPanel');
+      const importRow = document.getElementById('mcImportToolsRow');
+      const titleEl = document.getElementById('mcInlineVarTitle');
+      const statusEl = document.getElementById('mcImportStatusMsg');
+      if (!panel) return;
+      const isOpen = panel.style.display === 'flex';
+      const wantImport = mode === 'IMPORT';
+      if (isOpen && panel.dataset.mode === mode) {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.dataset.mode = mode;
+      panel.style.display = 'flex';
+      if (importRow) importRow.style.display = wantImport ? 'flex' : 'none';
+      if (titleEl) titleEl.textContent = wantImport ? '📥 Import URL / Photo / Book Recipe' : '+ New Variation (Saves to Sheet)';
+      if (statusEl) statusEl.textContent = '';
+    }
+
+    function closeMcInlineVarForm() {
+      const panel = document.getElementById('mcInlineVarPanel');
+      if (panel) panel.style.display = 'none';
+    }
+
+    function mcImportVariationFromUrl() {
+      const urlEl = document.getElementById('mcImportUrlInput');
+      const btn = document.getElementById('btnMcFetchUrl');
+      const statusEl = document.getElementById('mcImportStatusMsg');
+      const url = (urlEl && urlEl.value || '').trim();
+      if (!/^https?:\/\//i.test(url)) {
+        showToast('Enter a valid http(s) recipe URL');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+      if (statusEl) statusEl.textContent = 'Extracting recipe from URL...';
+      postEatInApi({ action: 'importRecipeUrl', url }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '🔗 Fetch'; }
+        if (res && res.success && res.recipe) {
+          const r = res.recipe;
+          if (r.name) document.getElementById('mcNewVarName').value = r.name;
+          document.getElementById('mcNewVarSource').value = r.source || url;
+          if (Array.isArray(r.ingredients) && r.ingredients.length) {
+            document.getElementById('mcNewVarIngs').value = r.ingredients.join('\n');
+          }
+          if (Array.isArray(r.directions) && r.directions.length) {
+            document.getElementById('mcNewVarDirs').value = r.directions.join('\n');
+          }
+          if (statusEl) statusEl.textContent = '✅ Extracted! Review fields below and tap Save Variation.';
+        } else {
+          if (statusEl) statusEl.textContent = '❌ ' + ((res && res.error) || 'Could not extract URL');
+        }
+      });
+    }
+
+    async function mcImportVariationFromPhoto(input) {
+      const file = input && input.files && input.files[0];
+      const statusEl = document.getElementById('mcImportStatusMsg');
+      if (!file) return;
+      if (statusEl) statusEl.textContent = '📸 Scanning recipe photo...';
+      try {
+        const compressed = await compressImageToBase64(file, 768, 0.78);
+        postEatInApi({
+          action: 'scanRecipePhoto',
+          imageBase64: compressed.base64,
+          mimeType: compressed.mimeType
+        }, (res) => {
+          input.value = '';
+          if (res && res.success && res.recipe) {
+            const r = res.recipe;
+            if (r.name) document.getElementById('mcNewVarName').value = r.name;
+            if (r.source) document.getElementById('mcNewVarSource').value = r.source;
+            if (Array.isArray(r.ingredients) && r.ingredients.length) {
+              document.getElementById('mcNewVarIngs').value = r.ingredients.join('\n');
+            }
+            if (Array.isArray(r.directions) && r.directions.length) {
+              document.getElementById('mcNewVarDirs').value = r.directions.join('\n');
+            }
+            if (statusEl) statusEl.textContent = '✅ Photo scanned! Review and tap Save Variation.';
+          } else {
+            if (statusEl) statusEl.textContent = '❌ ' + ((res && res.error) || 'Could not scan photo');
+          }
+        });
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '❌ Could not read image file';
+      }
+    }
+
+    function mcSaveInlineVariation() {
+      const m = mcState.meal;
+      if (!m) return;
+      const name = (document.getElementById('mcNewVarName').value || '').trim();
+      const source = (document.getElementById('mcNewVarSource').value || '').trim();
+      const ings = (document.getElementById('mcNewVarIngs').value || '').trim();
+      const dirs = (document.getElementById('mcNewVarDirs').value || '').trim();
+      if (!name) {
+        showToast('Enter a variation name');
+        return;
+      }
+      const recipe = formatStructuredRecipe({
+        prepMin: 10,
+        cookMin: 20,
+        servings: '6',
+        ingredientsText: ings,
+        directionsText: dirs
+      });
+      const btn = document.getElementById('btnMcSaveVar');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+      postEatInApi({
+        action: 'saveEatInVersion',
+        mealId: m.id,
+        name,
+        loe: m.loe || 'Easy',
+        stability: m.stability || 'Fresh',
+        source,
+        recipe,
+        notes: source ? `Source: ${source}` : ''
+      }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save Variation to Sheet'; }
+        if (res && res.success && res.version) {
+          const savedVer = res.version;
+          if (!Array.isArray(m.versions)) m.versions = [];
+          const exIdx = m.versions.findIndex(x => x.id === savedVer.id);
+          if (exIdx >= 0) m.versions[exIdx] = savedVer;
+          else m.versions.push(savedVer);
+          saveEatInCache();
+
+          mcState.variations = getEffectiveVariations_(m);
+          const matched = mcState.variations.find(x => x.id === savedVer.id || x.name === savedVer.name) || savedVer;
+          mcState.version = matched;
+          if (mcState.schema && mcState.schema.slots) {
+            const slotInit = applyVersionSlotDefaults_(mcState.schema, matched);
+            mcState.slotValues = slotInit.slotValues;
+            mcState.addons = slotInit.addons;
+          }
+          document.getElementById('mcNewVarName').value = '';
+          document.getElementById('mcNewVarSource').value = '';
+          document.getElementById('mcNewVarIngs').value = '';
+          document.getElementById('mcNewVarDirs').value = '';
+          closeMcInlineVarForm();
+          renderMealConfigurator();
+          showToast(`✅ Saved "${savedVer.name}" to sheet & selected!`);
+        } else {
+          showToast('❌ Could not save variation: ' + ((res && res.error) || 'Unknown error'));
+        }
+      });
+    }
+
+    function toggleMcCustomItemPanel() {
+      const panel = document.getElementById('mcCustomItemPanel');
+      const sel = document.getElementById('mcCustomItemTarget');
+      if (!panel || !sel) return;
+      const open = panel.style.display !== 'flex';
+      panel.style.display = open ? 'flex' : 'none';
+      if (open) {
+        const schema = mcState.schema || {};
+        const opts = ['<option value="ADDON">Add as Extra Add-On</option>'];
+        if (schema.slots) {
+          Object.keys(schema.slots).forEach(k => {
+            const lbl = (schema.slots[k] && schema.slots[k].label) || k;
+            opts.push(`<option value="SLOT:${escapeHtml(k)}">Swap into ${escapeHtml(lbl)}</option>`);
+          });
+        }
+        sel.innerHTML = opts.join('');
+      }
+    }
+
+    function mcSaveCustomItemToSchema() {
+      const m = mcState.meal;
+      if (!m) return;
+      const label = (document.getElementById('mcCustomItemLabel').value || '').trim();
+      const ing = (document.getElementById('mcCustomItemIng').value || '').trim() || label;
+      const target = (document.getElementById('mcCustomItemTarget').value || 'ADDON');
+      if (!label) {
+        showToast('Enter a label for the custom item');
+        return;
+      }
+
+      const schema = JSON.parse(JSON.stringify(mcState.schema || getEffectiveConfigSchema_(m) || {}));
+      const key = 'custom_' + label.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18) + '_' + (Date.now() % 10000);
+
+      if (target.startsWith('SLOT:')) {
+        const slotKey = target.slice(5);
+        if (!schema.slots) schema.slots = {};
+        if (!schema.slots[slotKey]) schema.slots[slotKey] = { label: slotKey, default: key, options: {} };
+        if (!schema.slots[slotKey].options) schema.slots[slotKey].options = {};
+        schema.slots[slotKey].options[key] = { label, ingredients: [ing] };
+        mcState.slotValues[slotKey] = key;
+      } else {
+        if (!schema.addons) schema.addons = { label: 'Optional Add-Ons', options: {} };
+        if (!schema.addons.options) schema.addons.options = {};
+        schema.addons.options[key] = { label, ingredients: [ing] };
+        if (!(mcState.addons instanceof Set)) mcState.addons = new Set();
+        mcState.addons.add(key);
+      }
+
+      const btn = document.getElementById('btnMcSaveCustomItem');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+      postEatInApi({
+        action: 'saveEatInMeal',
+        id: m.id,
+        name: m.name,
+        category: m.category || 'Other',
+        loe: m.loe || 'Easy',
+        stability: m.stability || 'Fresh',
+        source: m.source || '',
+        recipe: m.recipe || '',
+        notes: m.notes || '',
+        configSchema: schema
+      }, (res) => {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Apply Custom Item'; }
+        if (res && res.success) {
+          m.configSchema = schema;
+          mcState.schema = schema;
+          saveEatInCache();
+          document.getElementById('mcCustomItemLabel').value = '';
+          document.getElementById('mcCustomItemIng').value = '';
+          document.getElementById('mcCustomItemPanel').style.display = 'none';
+          renderMealConfigurator();
+          showToast(`✅ Saved "${label}" to ${m.name}!`);
+        } else {
+          showToast('❌ Could not save custom item: ' + ((res && res.error) || 'Unknown error'));
+        }
+      });
+    }
+
+    function getEatInReviewQueue_() {
+      const queue = [];
+      (eatInMeals || []).forEach(m => {
+        if (m.category === 'Sides') return;
+        const mKey = 'MEAL:' + m.id;
+        const mNotes = String(m.notes || '');
+        const mRec = String(m.recipe || '');
+        const mNeedsFix = !/---INGREDIENTS---/i.test(mRec) || !/---DIRECTIONS---/i.test(mRec) || /\{\{|\}\}/.test(mRec);
+        if (!eatInReviewedIds.has(mKey) && (!mNotes.includes('[VERIFIED]') || mNeedsFix)) {
+          queue.push({
+            key: mKey,
+            targetType: 'MEAL',
+            id: m.id,
+            mealId: m.id,
+            meal: m,
+            version: null,
+            name: m.name,
+            mealName: m.name,
+            category: m.category || 'Other',
+            loe: m.loe || 'Easy',
+            recipe: mRec,
+            priority: mNeedsFix ? 0 : 1
+          });
+        }
+        (m.versions || []).forEach(v => {
+          const vKey = 'VERSION:' + v.id;
+          const vNotes = String(v.notes || '');
+          const vRec = String(v.recipe || '');
+          const vNeedsFix = !/---INGREDIENTS---/i.test(vRec) || !/---DIRECTIONS---/i.test(vRec) || /\{\{|\}\}/.test(vRec);
+          if (!eatInReviewedIds.has(vKey) && (!vNotes.includes('[VERIFIED]') || vNeedsFix)) {
+            queue.push({
+              key: vKey,
+              targetType: 'VERSION',
+              id: v.id,
+              mealId: m.id,
+              meal: m,
+              version: v,
+              name: v.name,
+              mealName: m.name,
+              category: m.category || 'Other',
+              loe: v.loe || m.loe || 'Easy',
+              recipe: vRec,
+              priority: vNeedsFix ? 0 : 1
+            });
+          }
+        });
+      });
+      queue.sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name));
+      return queue;
+    }
+
+    function reviewDeckLooksGood() {
+      const q = getEatInReviewQueue_();
+      if (!q.length) return;
+      const item = q[0];
+      eatInReviewedIds.add(item.key);
+      if (item.targetType === 'VERSION' && item.version) {
+        const nextNotes = (String(item.version.notes || '').replace(/\s*\[(VERIFIED|NEEDS_REVIEW)\]\s*/g, ' ').trim() + ' [VERIFIED]').trim();
+        item.version.notes = nextNotes;
+        postEatInApi({ action: 'saveEatInVersionNotes', id: item.id, notes: nextNotes }, () => {});
+      } else if (item.meal) {
+        const nextNotes = (String(item.meal.notes || '').replace(/\s*\[(VERIFIED|NEEDS_REVIEW)\]\s*/g, ' ').trim() + ' [VERIFIED]').trim();
+        item.meal.notes = nextNotes;
+        postEatInApi({
+          action: 'saveEatInMeal',
+          id: item.meal.id,
+          name: item.meal.name,
+          category: item.meal.category || 'Other',
+          loe: item.meal.loe || 'Easy',
+          stability: item.meal.stability || 'Pantry',
+          source: item.meal.source || '',
+          recipe: item.meal.recipe || '',
+          notes: nextNotes
+        }, () => {});
+      }
+      saveEatInCache();
+      showToast(`✓ Marked "${item.name}" verified`);
+      renderEatIn();
+    }
+
+    function reviewDeckAiRewrite() {
+      const q = getEatInReviewQueue_();
+      if (!q.length || eatInReviewBusy) return;
+      const item = q[0];
+      eatInReviewBusy = true;
+      renderEatIn();
+      postEatInApi({
+        action: 'rewriteSingleEatInItem',
+        targetType: item.targetType,
+        id: item.id,
+        mealName: item.mealName,
+        category: item.category
+      }, (res) => {
+        eatInReviewBusy = false;
+        if (res && res.success && res.recipe) {
+          eatInReviewedIds.add(item.key);
+          if (item.targetType === 'VERSION' && item.version) {
+            item.version.recipe = res.recipe;
+            item.version.notes = (String(item.version.notes || '').replace(/\s*\[(VERIFIED|NEEDS_REVIEW)\]\s*/g, ' ').trim() + ' [VERIFIED]').trim();
+          } else if (item.meal) {
+            item.meal.recipe = res.recipe;
+            item.meal.notes = (String(item.meal.notes || '').replace(/\s*\[(VERIFIED|NEEDS_REVIEW)\]\s*/g, ' ').trim() + ' [VERIFIED]').trim();
+          }
+          saveEatInCache();
+          showToast(`✨ AI rewrote "${item.name}"!`);
+        } else {
+          showToast('❌ AI rewrite failed: ' + ((res && res.error) || 'Unknown error'));
+        }
+        renderEatIn();
+      });
+    }
+
+    function reviewDeckQuickEdit() {
+      const q = getEatInReviewQueue_();
+      if (!q.length) return;
+      const item = q[0];
+      if (item.meal) {
+        activeEatInMeal = item.meal;
+        if (item.targetType === 'VERSION' && item.version) {
+          openEatInVersionModal(item.version.id);
+        } else {
+          openEatInRawModal(item.meal);
+        }
+      }
+    }
+
+    function reviewDeckCloneVariation() {
+      const q = getEatInReviewQueue_();
+      if (!q.length) return;
+      const item = q[0];
+      if (!item.meal) return;
+      openMealConfigurator(item.meal);
+      toggleMcInlineVarForm('ADD');
+      const parsed = parseStructuredRecipe(item.recipe || '', item.loe);
+      document.getElementById('mcNewVarName').value = item.name + ' (Variation)';
+      document.getElementById('mcNewVarIngs').value = (parsed.ingredients || []).join('\n');
+      document.getElementById('mcNewVarDirs').value = (parsed.directions || []).join('\n');
     }
   </script>
 </body>
