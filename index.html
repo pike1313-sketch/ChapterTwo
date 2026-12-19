@@ -959,6 +959,80 @@
       line-height: 1.45;
     }
 
+    /* v2.8 3-Step Meal Configurator */
+    .mc-progress-wrap {
+      padding: 10px 2px 6px 2px;
+    }
+    .mc-progress-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; font-weight: 800; color: var(--text-muted);
+      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .mc-progress-track {
+      height: 5px; width: 100%; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); overflow: hidden;
+    }
+    .mc-progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      transition: width 0.2s ease;
+    }
+    .mc-var-grid {
+      display: grid; grid-template-columns: 1fr; gap: 10px;
+    }
+    .mc-var-card {
+      width: 100%; text-align: left; cursor: pointer;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .mc-var-card:active { transform: scale(0.99); }
+    .mc-var-card.active {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+    .mc-var-title {
+      font-size: 0.96rem; font-weight: 900; color: #fff; line-height: 1.25;
+    }
+    .mc-var-sub {
+      font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; line-height: 1.3;
+    }
+    .mc-swap-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .mc-swap-pill {
+      min-height: 46px; padding: 10px 14px; border-radius: 12px;
+      font-size: 0.84rem; font-weight: 800;
+      background: var(--surface-elevated); color: #e2e8f0;
+      border: 1.5px solid var(--border); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .mc-swap-pill.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .mc-summary-card {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    .mc-summary-details {
+      margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px;
+    }
+    .mc-summary-details summary {
+      cursor: pointer; font-size: 0.76rem; font-weight: 800; color: #a5b4fc;
+      user-select: none;
+    }
+    .mc-summary-ing-list {
+      margin: 8px 0 0 0; padding-left: 16px;
+      font-size: 0.75rem; color: #cbd5e1; line-height: 1.5;
+    }
+
     /* Eat In Tabbed Recipe View, Hero + Filmstrip & Persistent Notes */
     .evm-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
@@ -1149,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.5</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.8</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -7690,8 +7764,8 @@
     let eatInBrowseMode = 'THIS_WEEK'; // 'THIS_WEEK' | 'CATEGORIES' | 'LIST'
     let eatInStabilityFilter = 'ALL'; // 'ALL' | 'Pantry' | 'Fresh'
     let eatInLoeFilter = 'ALL';       // 'ALL' | 'Easy' | 'Medium' | 'Project'
-    let eatInLastAuditResult = null;
-    let eatInLastBackfillResult = null;
+    let eatInAiFixStatusText = 'Ready — upgrades core meals & fills any missing recipe details in one click.';
+    let eatInAiFixRunning = false;
 
     const EATIN_ICONS = {
       'Pasta': '🍝', 'Mexican': '🌮', 'Chicken': '🍗', 'Beef / Pork': '🥩', 'Seafood': '🍤',
@@ -8027,44 +8101,6 @@
       // MODE 3: RESEARCH / ADD WORKSPACE
       if (eatInTopMode === 'RESEARCH' && !searchQuery) {
         const wrap = document.createElement('div');
-        const audit = eatInLastAuditResult;
-        const backfill = eatInLastBackfillResult;
-
-        let auditHtml = '<div style="font-size:0.76rem; color:var(--text-muted); margin-top:10px;">Run an audit to check meals &amp; versions for missing ingredients, directions, burger anchors, or placeholder blurbs.</div>';
-        if (audit && audit.success && audit.summary) {
-          const s = audit.summary;
-          const flaggedList = (audit.flagged || []).slice(0, 12).map(f => {
-            const reasons = (f.reasons || []).join(', ');
-            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,0.06); font-size:0.74rem;">
-              <div style="min-width:0;">
-                <div style="font-weight:800; color:#fde68a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)} <span style="opacity:0.7; font-weight:600;">(${escapeHtml(f.targetType)})</span></div>
-                <div style="color:var(--text-muted); font-size:0.7rem;">${escapeHtml(reasons)}</div>
-              </div>
-              <span style="font-size:0.66rem; font-weight:800; color:#fca5a5; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); padding:2px 7px; border-radius:999px; white-space:nowrap;">NEEDS_REVIEW</span>
-            </div>`;
-          }).join('');
-          auditHtml = `
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px;">
-                <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">VERIFIED</div>
-                <div style="font-size:1rem; font-weight:900; color:#34d399;">${s.verifiedMeals} meals • ${s.verifiedVersions} vers</div>
-              </div>
-              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px;">
-                <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">FLAGGED</div>
-                <div style="font-size:1rem; font-weight:900; color:${s.totalFlagged ? '#fbbf24' : '#34d399'};">${s.totalFlagged} total</div>
-              </div>
-            </div>
-            ${flaggedList ? `<div style="margin-top:8px;">${flaggedList}</div>` : '<div style="margin-top:8px; font-size:0.76rem; color:#34d399; font-weight:700;">✅ All recipes &amp; versions passed completeness checks!</div>'}
-          `;
-        }
-
-        let backfillHtml = '';
-        if (backfill && backfill.success) {
-          backfillHtml = `<div style="margin-top:10px; padding:9px 10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:10px; font-size:0.75rem; color:#a7f3d0;">
-            🪄 Backfill complete: <b>${backfill.verified || 0} VERIFIED</b>, <b>${backfill.needsReview || 0} NEEDS_REVIEW</b> (${backfill.remaining || 0} remaining).
-          </div>`;
-        }
-
         wrap.innerHTML = `
           <div class="eatin-research-card">
             <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">➕ Add or Import a Recipe</div>
@@ -8073,17 +8109,10 @@
           </div>
 
           <div class="eatin-research-card">
-            <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">🛠️ Recipe Health &amp; Maintenance</div>
-            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Upgrade core meals &amp; slot schemas, audit missing anchors, or auto-backfill incomplete entries.</div>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <button type="button" class="header-filter-btn" id="btnUpgradeEatInV2" style="width:100%; justify-content:center; min-height:42px; border-color:rgba(16,185,129,0.45); color:#34d399;" onclick="runCleanupAndSeedEatInV2()">✨ Upgrade &amp; Clean Up Recipes</button>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <button type="button" class="header-filter-btn" id="btnAuditEatIn" style="justify-content:center; min-height:42px; border-color:rgba(251,191,36,0.45); color:#fde68a;" onclick="runAuditEatInCompleteness()">🔎 Audit Recipes</button>
-                <button type="button" class="header-filter-btn" id="btnBackfillEatIn" style="justify-content:center; min-height:42px; border-color:rgba(99,102,241,0.5); color:#a5b4fc;" onclick="runBackfillEatInRecipes(5)">🪄 Backfill (5)</button>
-              </div>
-            </div>
-            ${backfillHtml}
-            <div id="eatInAuditResults">${auditHtml}</div>
+            <div style="font-size:0.9rem; font-weight:900; color:#fff; margin-bottom:4px;">✨ One-Click Recipe Maintenance</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Upgrades core meal schemas (including all 5 Burger variations) and auto-fixes any incomplete recipes in the background.</div>
+            <button type="button" class="header-filter-btn" id="btnAiFixAllRecipes" style="width:100%; justify-content:center; min-height:46px; font-size:0.86rem; font-weight:900; border-color:rgba(16,185,129,0.55); background:rgba(16,185,129,0.12); color:#34d399;" ${eatInAiFixRunning ? 'disabled' : ''} onclick="runAiFixAllRecipes()">${eatInAiFixRunning ? '⏳ Fixing Recipes...' : '✨ AI Fix All Recipes'}</button>
+            <div id="eatInAiFixStatus" style="margin-top:10px; font-size:0.76rem; color:#cbd5e1; line-height:1.4;">${escapeHtml(eatInAiFixStatusText)}</div>
           </div>
         `;
         grid.appendChild(wrap);
@@ -10057,75 +10086,285 @@
     initData();
   </script>
 
-  <!-- Unified Tap-a-Meal Configurator Modal -->
+  <!-- Unified 3-Step Meal Configurator Modal (v2.8) -->
   <div class="modal-overlay fullscreen-modal" id="mealConfigModal" onclick="if(event.target===this) closeMealConfigurator()">
     <div class="modal-content" style="max-width:600px; display:flex; flex-direction:column; max-height:92vh;">
-      <div class="fp-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
-        <button type="button" class="fp-back-btn" onclick="closeMealConfigurator()">← Back</button>
+      <div class="fp-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--border-subtle);">
+        <button type="button" class="fp-back-btn" onclick="closeMealConfigurator()">✕ Close</button>
         <div style="flex:1; text-align:center; font-weight:800; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="mcMealTitle">Configure Meal</div>
-        <button type="button" class="header-filter-btn" style="font-size:0.75rem; padding:5px 10px;" onclick="openRawFromConfigurator()">Versions / Edit</button>
+        <button type="button" class="header-filter-btn" style="font-size:0.74rem; padding:5px 10px;" onclick="openRawFromConfigurator()">Edit</button>
       </div>
 
-      <div id="mcBody" style="flex:1; overflow-y:auto; padding:14px 2px; display:flex; flex-direction:column; gap:16px;">
-        <div id="mcVersionSection" style="display:none;">
-          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Version / Variation</div>
-          <div id="mcVersionPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      <!-- Slim 3-Step Progress Bar -->
+      <div class="mc-progress-wrap">
+        <div class="mc-progress-meta">
+          <span id="mcStepLabel">Step 1 of 3 • Variation</span>
+          <span id="mcStepCounter">1 / 3</span>
+        </div>
+        <div class="mc-progress-track">
+          <div class="mc-progress-fill" id="mcProgressFill" style="width:33.33%;"></div>
+        </div>
+      </div>
+
+      <div id="mcBody" style="flex:1; overflow-y:auto; padding:10px 2px 14px 2px; display:flex; flex-direction:column; gap:16px;">
+        <!-- STEP 1: Variation -->
+        <div id="mcStep1Pane" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Choose Your Variation</div>
+          <div id="mcVariationCards" class="mc-var-grid"></div>
         </div>
 
-        <div id="mcSlotsContainer" style="display:none; flex-direction:column; gap:14px;"></div>
+        <!-- STEP 2: Pre-Filled Swaps & Add-Ons -->
+        <div id="mcStep2Pane" style="display:none; flex-direction:column; gap:16px;">
+          <div id="mcSlotsContainer" style="display:none; flex-direction:column; gap:14px;"></div>
 
-        <div id="mcAddonsSection" style="display:none;">
-          <div id="mcAddonsLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Optional Add-Ons</div>
-          <div id="mcAddonsPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-        </div>
-
-        <div id="mcStyleSection" style="display:none;">
-          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Style / Type</div>
-          <div id="mcStylePills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-        </div>
-
-        <div id="mcProteinSection" style="display:none;">
-          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Meat / Protein</div>
-          <div id="mcProteinPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-        </div>
-
-        <div id="mcMakeVsBuySection" style="display:none;">
-          <div id="mcMakeVsBuyLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Make vs. Buy</div>
-          <div id="mcMakeVsBuyPills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
-        </div>
-
-        <div id="mcLivePreviewWrap" style="display:none;">
-          <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Live Cart Preview</div>
-          <div id="mcLivePreview" class="mc-slot-preview"></div>
-        </div>
-
-        <div id="mcSidesSection">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Smart Veggie Side</span>
-            <span id="mcSeasonBadge" style="font-size:0.72rem; color:var(--emerald); font-weight:700;"></span>
+          <div id="mcAddonsSection" style="display:none;">
+            <div id="mcAddonsLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Optional Add-Ons</div>
+            <div id="mcAddonsPills" class="mc-swap-grid"></div>
           </div>
-          <div id="mcSidesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+          <div id="mcStyleSection" style="display:none;">
+            <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Style / Type</div>
+            <div id="mcStylePills" class="mc-swap-grid"></div>
+          </div>
+
+          <div id="mcProteinSection" style="display:none;">
+            <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Meat / Protein</div>
+            <div id="mcProteinPills" class="mc-swap-grid"></div>
+          </div>
+
+          <div id="mcMakeVsBuySection" style="display:none;">
+            <div id="mcMakeVsBuyLabel" style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Make vs. Buy</div>
+            <div id="mcMakeVsBuyPills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+          </div>
+
+          <div id="mcNoSwapsNote" style="display:none; font-size:0.82rem; color:var(--text-muted); background:var(--surface-elevated); border:1px solid var(--border); border-radius:12px; padding:14px;">
+            No extra swaps needed for this meal — tap <b>Next</b> to pick up to 3 sides and lock it in.
+          </div>
+        </div>
+
+        <!-- STEP 3: Sides & Veggies (Up to 3) + Compact Summary -->
+        <div id="mcStep3Pane" style="display:none; flex-direction:column; gap:14px;">
+          <div id="mcSummaryBox" class="mc-summary-card"></div>
+
+          <div id="mcSidesSection">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:8px;">
+              <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Sides &amp; Veggies (<span id="mcSideCountBadge">0/3</span>)</span>
+              <span id="mcSeasonBadge" style="font-size:0.72rem; color:var(--emerald); font-weight:700;"></span>
+            </div>
+            <div id="mcSidesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
         </div>
       </div>
 
-      <div style="padding-top:12px; border-top:1px solid var(--border-subtle); display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <button type="button" class="btn-act" style="background:var(--surface-elevated); border:1px solid var(--border-subtle); font-weight:800;" onclick="viewConfiguredRecipe()">👨‍🍳 View Combined Recipe</button>
-        <button type="button" class="btn-act" id="btnMcAddWeek" style="background:var(--emerald); color:#000; font-weight:900;" onclick="addConfiguredMealToWeek()">📅 + Add to This Week</button>
+      <!-- Adaptive 3-Step Footer -->
+      <div id="mcFooter" style="padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn-act" id="btnMcStepBack" style="flex:0 0 auto; min-width:92px; min-height:46px; background:var(--surface-elevated); border:1px solid var(--border-subtle); color:#fff; font-weight:800;" onclick="mcPrevStep()">← Back</button>
+        <button type="button" class="btn-act" id="btnMcViewRecipe" style="display:none; flex:0 0 auto; min-height:46px; padding:0 12px; background:var(--surface-elevated); border:1px solid var(--border-subtle); color:#e2e8f0; font-weight:800;" onclick="viewConfiguredRecipe()">👨‍🍳 Recipe</button>
+        <button type="button" class="btn-act" id="btnMcStepNext" style="flex:1; min-height:46px; background:var(--accent); color:#fff; font-weight:900;" onclick="mcNextStep()">Next: Swaps →</button>
+        <button type="button" class="btn-act" id="btnMcAddWeek" style="display:none; flex:1; min-height:46px; background:var(--emerald); color:#000; font-weight:900;" onclick="addConfiguredMealToWeek()">📅 + Add to This Week</button>
       </div>
     </div>
   </div>
 
   <script>
+    const DEFAULT_BURGER_CONFIG_SCHEMA_ = {
+      requiredSlots: ['protein', 'bun'],
+      slots: {
+        protein: {
+          label: 'Meat Format',
+          default: 'groundBeef',
+          replacePattern: '\\b(ground beef|beef patties|burger patties|frozen patties|fresh patties|80/20)\\b',
+          options: {
+            groundBeef: {
+              label: 'Ground Beef 80/20',
+              ingredients: ['1.5 lbs 80/20 ground beef'],
+              step: 'Divide 1.5 lbs 80/20 ground beef into 6 loose balls, season with salt, pepper, and garlic powder, and sear/smash 3–4 min per side until browned.'
+            },
+            freshPatties: {
+              label: 'Fresh Patties',
+              ingredients: ['6 fresh beef burger patties'],
+              step: 'Season 6 fresh beef burger patties with salt, pepper, and garlic powder; grill or sear 3–4 min per side until 160°F.'
+            },
+            frozenPatties: {
+              label: 'Frozen Patties',
+              ingredients: ['6 frozen beef burger patties'],
+              step: 'Cook 6 frozen beef burger patties straight on medium-high skillet or grill 5–6 min per side, seasoning after the first flip, until 160°F.'
+            }
+          }
+        },
+        bun: {
+          label: 'Bun / Wrap',
+          default: 'briocheBuns',
+          replacePattern: '\\b(buns?|brioche|whole wheat buns?|hamburger buns?|lettuce wraps?)\\b',
+          options: {
+            briocheBuns: { label: 'Brioche Buns', ingredients: ['1 pack brioche hamburger buns (6-8 ct)'] },
+            wholeWheatBuns: { label: 'Whole Wheat Buns', ingredients: ['1 pack Whole Wheat Buns (6-8 ct)'] },
+            classicBuns: { label: 'Classic Hamburger Buns', ingredients: ['1 pack classic hamburger buns (8 ct)'] },
+            lettuceWrap: { label: 'Lettuce Wraps', ingredients: ['1 head butter or iceberg lettuce'] }
+          }
+        },
+        cheese: {
+          label: 'Cheese',
+          default: 'american',
+          replacePattern: '\\b(slices? .*cheese|cheddar|swiss|american cheese|pepper jack)\\b',
+          options: {
+            american: { label: 'American', ingredients: ['6 slices American cheese'] },
+            swiss: { label: 'Swiss', ingredients: ['6 slices Swiss cheese'] },
+            cheddar: { label: 'Cheddar', ingredients: ['6 slices cheddar cheese'] },
+            pepperJack: { label: 'Pepper Jack', ingredients: ['6 slices pepper jack cheese'] },
+            none: { label: 'No Cheese', ingredients: [] }
+          }
+        }
+      },
+      addons: {
+        label: 'Optional Add-Ons',
+        options: {
+          sauteedMushrooms: {
+            label: 'Sautéed Mushrooms',
+            ingredients: ['8 oz sliced cremini mushrooms', '1 tbsp butter', '1 tsp Worcestershire sauce'],
+            step: 'Sauté 8 oz sliced mushrooms in 1 tbsp butter and 1 tsp Worcestershire 5–6 min until golden; pile on patties before melting cheese.'
+          },
+          crispyBacon: {
+            label: 'Crispy Bacon',
+            ingredients: ['8 strips thick-cut bacon'],
+            step: 'Cook 8 strips thick-cut bacon until crisp, drain on paper towels, and layer onto burgers.'
+          },
+          caramelizedOnions: {
+            label: 'Caramelized Onions',
+            ingredients: ['1 large yellow onion'],
+            step: 'Slice 1 yellow onion and cook over medium-low heat 10–12 min until sweet and golden.'
+          },
+          avocado: {
+            label: 'Sliced Avocado',
+            ingredients: ['2 ripe avocados']
+          },
+          classicFixings: {
+            label: 'Lettuce, Tomato & Pickles',
+            ingredients: ['1 ripe tomato', '1 jar dill pickle chips', '1 head green leaf lettuce']
+          }
+        }
+      },
+      versionDefaults: {
+        classicsmashburger: { protein: 'groundBeef', bun: 'briocheBuns', cheese: 'american', addons: ['classicFixings'] },
+        mushroomswissburger: { protein: 'groundBeef', bun: 'briocheBuns', cheese: 'swiss', addons: ['sauteedMushrooms'] },
+        baconcheeseburger: { protein: 'groundBeef', bun: 'briocheBuns', cheese: 'cheddar', addons: ['crispyBacon'] },
+        pattymelt: { protein: 'groundBeef', bun: 'classicBuns', cheese: 'swiss', addons: ['caramelizedOnions'] },
+        bbqbaconburger: { protein: 'groundBeef', bun: 'briocheBuns', cheese: 'cheddar', addons: ['crispyBacon', 'caramelizedOnions'] }
+      }
+    };
+
+    const BURGER_VARIATION_CATALOG_ = [
+      {
+        key: 'classicsmashburger',
+        name: 'Classic Smash Burger',
+        icon: '🍔',
+        sub: 'American cheese • Lettuce, Tomato & Pickles • Brioche',
+        recipe: 'PREP: 10 min\nCOOK: 10 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack brioche hamburger buns (6-8 ct)\n6 slices American cheese\n1 ripe tomato\n1 jar dill pickle chips\n1 head green leaf lettuce\n1 tsp kosher salt\n0.5 tsp black pepper\n2 tbsp unsalted butter\n---DIRECTIONS---\n1. Heat cast-iron skillet or Blackstone over high heat.\n2. {{SLOT_PROTEIN_STEP}}\n3. Top patties with {{SLOT_CHEESE_LABEL}} for the last 45 sec to melt.\n4. Toast {{SLOT_BUN_LABEL}} with butter until golden; stack with patties and fixings.'
+      },
+      {
+        key: 'mushroomswissburger',
+        name: 'Mushroom Swiss Burger',
+        icon: '🍄',
+        sub: 'Swiss cheese • Sautéed Mushrooms • Brioche',
+        recipe: 'PREP: 10 min\nCOOK: 15 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack brioche hamburger buns (6-8 ct)\n6 slices Swiss cheese\n8 oz sliced cremini mushrooms\n2 tbsp unsalted butter\n1 tsp Worcestershire sauce\n1 tsp kosher salt\n0.5 tsp black pepper\n---DIRECTIONS---\n1. Sauté 8 oz sliced mushrooms in 1 tbsp butter and 1 tsp Worcestershire 5–6 min until browned.\n2. {{SLOT_PROTEIN_STEP}}\n3. Pile sautéed mushrooms onto patties and top with {{SLOT_CHEESE_LABEL}} to melt.\n4. Toast {{SLOT_BUN_LABEL}} with butter and assemble hot.'
+      },
+      {
+        key: 'baconcheeseburger',
+        name: 'Bacon Cheese Burger',
+        icon: '🥓',
+        sub: 'Cheddar cheese • Crispy Bacon • Brioche',
+        recipe: 'PREP: 10 min\nCOOK: 15 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack brioche hamburger buns (6-8 ct)\n6 slices cheddar cheese\n8 strips thick-cut bacon\n1 tsp kosher salt\n0.5 tsp black pepper\n2 tbsp unsalted butter\n---DIRECTIONS---\n1. Cook 8 strips thick-cut bacon until crisp; drain on paper towels.\n2. {{SLOT_PROTEIN_STEP}}\n3. Top each patty with {{SLOT_CHEESE_LABEL}} to melt, then stack with crispy bacon.\n4. Toast {{SLOT_BUN_LABEL}} with butter and serve hot.'
+      },
+      {
+        key: 'pattymelt',
+        name: 'Patty Melt',
+        icon: '🧀',
+        sub: 'Swiss cheese • Caramelized Onions • Griddled Classic',
+        recipe: 'PREP: 10 min\nCOOK: 18 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack classic hamburger buns (8 ct)\n6 slices Swiss cheese\n1 large yellow onion\n3 tbsp unsalted butter\n1 tsp kosher salt\n0.5 tsp black pepper\n---DIRECTIONS---\n1. Slice 1 yellow onion and sauté in 1 tbsp butter over medium-low heat 10–12 min until caramelized.\n2. {{SLOT_PROTEIN_STEP}}\n3. Top patties with caramelized onions and {{SLOT_CHEESE_LABEL}} until melted.\n4. Butter {{SLOT_BUN_LABEL}} and griddle assembled melts 2 min per side until golden.'
+      },
+      {
+        key: 'bbqbaconburger',
+        name: 'BBQ Bacon Burger',
+        icon: '🔥',
+        sub: 'Cheddar • Crispy Bacon • Caramelized Onions • BBQ Sauce',
+        recipe: 'PREP: 10 min\nCOOK: 15 min\nSERVINGS: 6\n---INGREDIENTS---\n1.5 lbs 80/20 ground beef\n1 pack brioche hamburger buns (6-8 ct)\n6 slices cheddar cheese\n8 strips thick-cut bacon\n1 large yellow onion\n0.5 cup smoky BBQ sauce\n1 tsp kosher salt\n0.5 tsp black pepper\n2 tbsp unsalted butter\n---DIRECTIONS---\n1. Cook 8 strips bacon until crisp and sauté 1 sliced onion until golden.\n2. {{SLOT_PROTEIN_STEP}}\n3. Brush patties with 0.5 cup smoky BBQ sauce, top with {{SLOT_CHEESE_LABEL}} to melt, and add bacon & onions.\n4. Toast {{SLOT_BUN_LABEL}} with butter and serve hot.'
+      }
+    ];
+
     let mcState = {
+      step: 1,
       meal: null,
+      schema: null,
+      variations: [],
       version: null,
       styleKey: null,
       proteinKey: null,
       makeVsBuyMode: 'buy',
       slotValues: {},
       addons: new Set(),
-      sideMeal: null
+      sideMeals: []
     };
+
+    function getEffectiveConfigSchema_(meal) {
+      const base = (meal && meal.configSchema) ? meal.configSchema : {};
+      if (isBurgerMealItem_(meal)) {
+        return {
+          ...DEFAULT_BURGER_CONFIG_SCHEMA_,
+          ...base,
+          slots: (base && base.slots) ? base.slots : DEFAULT_BURGER_CONFIG_SCHEMA_.slots,
+          addons: (base && base.addons) ? base.addons : DEFAULT_BURGER_CONFIG_SCHEMA_.addons,
+          versionDefaults: {
+            ...DEFAULT_BURGER_CONFIG_SCHEMA_.versionDefaults,
+            ...((base && base.versionDefaults) || {})
+          }
+        };
+      }
+      return base;
+    }
+
+    function getEffectiveVariations_(meal) {
+      const existing = Array.isArray(meal && meal.versions) ? meal.versions : [];
+      if (isBurgerMealItem_(meal)) {
+        const byNorm = new Map();
+        existing.forEach(v => {
+          const k = String(v.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (k) byNorm.set(k, v);
+        });
+        return BURGER_VARIATION_CATALOG_.map(cat => {
+          const match = byNorm.get(cat.key);
+          if (match) {
+            return { ...match, _icon: cat.icon, _sub: cat.sub };
+          }
+          return {
+            id: 'ver_local_' + cat.key,
+            mealId: meal.id,
+            name: cat.name,
+            loe: 'Easy',
+            stability: 'Fresh',
+            recipe: cat.recipe,
+            _icon: cat.icon,
+            _sub: cat.sub
+          };
+        });
+      }
+      if (existing.length) {
+        return existing.map(v => ({
+          ...v,
+          _icon: getEatInIcon(meal.category),
+          _sub: `${v.loe || meal.loe || 'Easy'} • ${v.stability || meal.stability || 'Pantry'}`
+        }));
+      }
+      return [{
+        id: '',
+        mealId: meal.id,
+        name: meal.name || 'Standard Recipe',
+        loe: meal.loe || 'Easy',
+        stability: meal.stability || 'Pantry',
+        recipe: meal.recipe || '',
+        _icon: getEatInIcon(meal.category),
+        _sub: `${meal.loe || 'Easy'} • ${meal.stability || 'Pantry'}`
+      }];
+    }
 
     function applyVersionSlotDefaults_(schema, version) {
       const slotValues = {};
@@ -10166,30 +10405,35 @@
       const sideNameLower = (side.name || '').toLowerCase();
       let count = 0;
       (mealPlanItems || []).forEach(p => {
-        if (p.sideMealId && p.sideMealId === sideId) count++;
-        else if (p.sideMealName && p.sideMealName.toLowerCase() === sideNameLower) count++;
+        const ids = String(p.sideMealId || '').split(',').map(s => s.trim()).filter(Boolean);
+        const names = String(p.sideMealName || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (ids.includes(sideId)) count++;
+        else if (names.includes(sideNameLower)) count++;
         else if (p.configSummary && p.configSummary.toLowerCase().includes(sideNameLower)) count++;
       });
       return count;
     }
 
     function openMealConfigurator(meal) {
-      const schema = meal.configSchema || {};
-      const versions = Array.isArray(meal.versions) ? meal.versions : [];
+      const schema = getEffectiveConfigSchema_(meal);
+      const variations = getEffectiveVariations_(meal);
       const styleKeys = schema.styles ? Object.keys(schema.styles) : [];
       const proteinKeys = schema.proteins ? Object.keys(schema.proteins) : [];
-      const firstVer = versions.length ? versions[0] : null;
+      const firstVer = variations.length ? variations[0] : null;
       const slotInit = applyVersionSlotDefaults_(schema, firstVer);
 
       mcState = {
+        step: 1,
         meal,
+        schema,
+        variations,
         version: firstVer,
         styleKey: styleKeys.length ? styleKeys[0] : null,
         proteinKey: proteinKeys.length ? proteinKeys[0] : null,
         makeVsBuyMode: 'buy',
         slotValues: slotInit.slotValues,
         addons: slotInit.addons,
-        sideMeal: null
+        sideMeals: []
       };
 
       document.getElementById('mcMealTitle').textContent = meal.name || 'Configure Meal';
@@ -10207,25 +10451,87 @@
       if (m) openEatInRawModal(m);
     }
 
+    function mcPrevStep() {
+      if (mcState.step > 1) {
+        mcState.step--;
+        renderMealConfigurator();
+        const body = document.getElementById('mcBody');
+        if (body) body.scrollTop = 0;
+      } else {
+        closeMealConfigurator();
+      }
+    }
+
+    function mcNextStep() {
+      if (mcState.step < 3) {
+        mcState.step++;
+        renderMealConfigurator();
+        const body = document.getElementById('mcBody');
+        if (body) body.scrollTop = 0;
+      }
+    }
+
     function renderMealConfigurator() {
       const m = mcState.meal;
       if (!m) return;
-      const schema = m.configSchema || {};
-      const versions = Array.isArray(m.versions) ? m.versions : [];
+      const schema = mcState.schema || {};
+      const variations = mcState.variations || [];
+      const step = mcState.step || 1;
 
-      // 1. Versions / Variations
-      const verSec = document.getElementById('mcVersionSection');
-      const verWrap = document.getElementById('mcVersionPills');
-      if (versions.length > 1) {
-        verSec.style.display = 'block';
-        verWrap.innerHTML = '';
-        versions.forEach(v => {
-          const active = mcState.version && mcState.version.id === v.id;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'toggle-pill' + (active ? ' active' : '');
-          btn.textContent = v.name;
-          btn.onclick = () => {
+      // Slim Progress Bar & Step Labels
+      const stepTitles = {
+        1: 'Step 1 of 3 • Variation',
+        2: 'Step 2 of 3 • Swaps & Add-Ons',
+        3: 'Step 3 of 3 • Sides & Lock In'
+      };
+      const lblEl = document.getElementById('mcStepLabel');
+      const cntEl = document.getElementById('mcStepCounter');
+      const fillEl = document.getElementById('mcProgressFill');
+      if (lblEl) lblEl.textContent = stepTitles[step] || stepTitles[1];
+      if (cntEl) cntEl.textContent = `${step} / 3`;
+      if (fillEl) fillEl.style.width = (step === 1 ? '33.33%' : (step === 2 ? '66.66%' : '100%'));
+
+      // Toggle Step Panes
+      const p1 = document.getElementById('mcStep1Pane');
+      const p2 = document.getElementById('mcStep2Pane');
+      const p3 = document.getElementById('mcStep3Pane');
+      if (p1) p1.style.display = step === 1 ? 'flex' : 'none';
+      if (p2) p2.style.display = step === 2 ? 'flex' : 'none';
+      if (p3) p3.style.display = step === 3 ? 'flex' : 'none';
+
+      // Adaptive Footer Controls
+      const btnBack = document.getElementById('btnMcStepBack');
+      const btnNext = document.getElementById('btnMcStepNext');
+      const btnRecipe = document.getElementById('btnMcViewRecipe');
+      const btnAdd = document.getElementById('btnMcAddWeek');
+      if (btnBack) btnBack.textContent = step === 1 ? 'Cancel' : '← Back';
+      if (btnNext) {
+        btnNext.style.display = step < 3 ? 'inline-flex' : 'none';
+        btnNext.textContent = step === 1 ? 'Next: Swaps →' : 'Next: Sides →';
+      }
+      if (btnRecipe) btnRecipe.style.display = step === 3 ? 'inline-flex' : 'none';
+      if (btnAdd) btnAdd.style.display = step === 3 ? 'inline-flex' : 'none';
+
+      // --- STEP 1: BIG VARIATION CARDS ---
+      const varWrap = document.getElementById('mcVariationCards');
+      if (varWrap) {
+        varWrap.innerHTML = '';
+        variations.forEach(v => {
+          const active = mcState.version && (mcState.version.name === v.name);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'mc-var-card' + (active ? ' active' : '');
+          card.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div style="font-size:1.55rem; line-height:1;">${v._icon || '🍽️'}</div>
+              <div style="min-width:0;">
+                <div class="mc-var-title">${escapeHtml(v.name)}</div>
+                <div class="mc-var-sub">${escapeHtml(v._sub || '')}</div>
+              </div>
+            </div>
+            <div style="font-size:0.9rem; font-weight:900; color:${active ? '#34d399' : 'var(--text-muted)'};">${active ? '✓' : '›'}</div>
+          `;
+          card.onclick = () => {
             mcState.version = v;
             if (schema.slots) {
               const slotInit = applyVersionSlotDefaults_(schema, v);
@@ -10234,16 +10540,18 @@
             }
             renderMealConfigurator();
           };
-          verWrap.appendChild(btn);
+          varWrap.appendChild(card);
         });
-      } else {
-        verSec.style.display = 'none';
       }
 
-      // 1b. Named Ingredient Slots (replaces prior slot values instead of stacking duplicates)
+      // --- STEP 2: PRE-FILLED SWAPS & ADD-ONS ---
+      let hasAnyStep2Controls = false;
+
+      // 2a. Named Ingredient Slots
       const slotsContainer = document.getElementById('mcSlotsContainer');
       const slotKeys = schema.slots ? Object.keys(schema.slots) : [];
       if (slotKeys.length && slotsContainer) {
+        hasAnyStep2Controls = true;
         slotsContainer.style.display = 'flex';
         slotsContainer.innerHTML = '';
         slotKeys.forEach(slotKey => {
@@ -10256,13 +10564,13 @@
           lbl.style.cssText = 'font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;';
           lbl.textContent = sDef.label || slotKey;
           const pillRow = document.createElement('div');
-          pillRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
+          pillRow.className = 'mc-swap-grid';
           optKeys.forEach(optKey => {
             const opt = opts[optKey] || {};
             const active = mcState.slotValues[slotKey] === optKey;
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'toggle-pill' + (active ? ' active' : '');
+            btn.className = 'mc-swap-pill' + (active ? ' active' : '');
             btn.textContent = opt.label || optKey;
             btn.onclick = () => {
               mcState.slotValues[slotKey] = optKey;
@@ -10278,12 +10586,13 @@
         slotsContainer.style.display = 'none';
       }
 
-      // 1c. Optional Add-Ons
+      // 2b. Optional Add-Ons
       const addonsSec = document.getElementById('mcAddonsSection');
       const addonsWrap = document.getElementById('mcAddonsPills');
       const addonOpts = (schema.addons && schema.addons.options) ? schema.addons.options : null;
       const addonKeys = addonOpts ? Object.keys(addonOpts) : [];
       if (addonKeys.length && addonsSec && addonsWrap) {
+        hasAnyStep2Controls = true;
         addonsSec.style.display = 'block';
         const lblEl = document.getElementById('mcAddonsLabel');
         if (lblEl) lblEl.textContent = schema.addons.label || 'Optional Add-Ons';
@@ -10293,7 +10602,7 @@
           const active = mcState.addons && mcState.addons.has(aKey);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'toggle-pill' + (active ? ' active' : '');
+          btn.className = 'mc-swap-pill' + (active ? ' active' : '');
           btn.textContent = (active ? '✓ ' : '+ ') + (aDef.label || aKey);
           btn.onclick = () => {
             if (!mcState.addons) mcState.addons = new Set();
@@ -10307,48 +10616,51 @@
         addonsSec.style.display = 'none';
       }
 
-      // 2. Styles
+      // 2c. Legacy Styles
       const styleSec = document.getElementById('mcStyleSection');
       const styleWrap = document.getElementById('mcStylePills');
       const styleKeys = schema.styles ? Object.keys(schema.styles) : [];
       if (styleKeys.length) {
+        hasAnyStep2Controls = true;
         styleSec.style.display = 'block';
         styleWrap.innerHTML = '';
         styleKeys.forEach(k => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'toggle-pill' + (mcState.styleKey === k ? ' active' : '');
+          btn.className = 'mc-swap-pill' + (mcState.styleKey === k ? ' active' : '');
           btn.textContent = k;
           btn.onclick = () => { mcState.styleKey = k; renderMealConfigurator(); };
           styleWrap.appendChild(btn);
         });
-      } else {
+      } else if (styleSec) {
         styleSec.style.display = 'none';
       }
 
-      // 3. Proteins
+      // 2d. Legacy Proteins
       const protSec = document.getElementById('mcProteinSection');
       const protWrap = document.getElementById('mcProteinPills');
       const protKeys = schema.proteins ? Object.keys(schema.proteins) : [];
       if (protKeys.length) {
+        hasAnyStep2Controls = true;
         protSec.style.display = 'block';
         protWrap.innerHTML = '';
         protKeys.forEach(k => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'toggle-pill' + (mcState.proteinKey === k ? ' active' : '');
+          btn.className = 'mc-swap-pill' + (mcState.proteinKey === k ? ' active' : '');
           btn.textContent = k;
           btn.onclick = () => { mcState.proteinKey = k; renderMealConfigurator(); };
           protWrap.appendChild(btn);
         });
-      } else {
+      } else if (protSec) {
         protSec.style.display = 'none';
       }
 
-      // 4. Make vs Buy
+      // 2e. Make vs Buy
       const mvbSec = document.getElementById('mcMakeVsBuySection');
       const mvbWrap = document.getElementById('mcMakeVsBuyPills');
       if (schema.makeVsBuy) {
+        hasAnyStep2Controls = true;
         mvbSec.style.display = 'block';
         const lbl = schema.makeVsBuy.label || 'Item';
         document.getElementById('mcMakeVsBuyLabel').textContent = `Make vs. Buy (${lbl})`;
@@ -10359,103 +10671,129 @@
         ].forEach(opt => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'toggle-pill' + (mcState.makeVsBuyMode === opt.mode ? ' active' : '');
+          btn.className = 'mc-swap-pill' + (mcState.makeVsBuyMode === opt.mode ? ' active' : '');
           btn.textContent = opt.text;
           btn.onclick = () => { mcState.makeVsBuyMode = opt.mode; renderMealConfigurator(); };
           mvbWrap.appendChild(btn);
         });
-      } else {
+      } else if (mvbSec) {
         mvbSec.style.display = 'none';
       }
 
-      // 4b. Live Cart Preview (for slot-based meals)
-      const prevWrap = document.getElementById('mcLivePreviewWrap');
-      const prevEl = document.getElementById('mcLivePreview');
-      if (prevWrap && prevEl && slotKeys.length) {
-        const previewPayload = buildConfiguredMealPayload_();
-        prevWrap.style.display = 'block';
-        prevEl.innerHTML = `<div style="font-weight:800; color:#fff; margin-bottom:4px;">${escapeHtml(previewPayload.configSummary || m.name)}</div>` +
-          `<div>${previewPayload.mergedIngredients.map(x => escapeHtml(x)).join(' • ')}</div>`;
-      } else if (prevWrap) {
-        prevWrap.style.display = 'none';
+      const noSwapsNote = document.getElementById('mcNoSwapsNote');
+      if (noSwapsNote) noSwapsNote.style.display = hasAnyStep2Controls ? 'none' : 'block';
+
+      // --- STEP 3: SIDES & VEGGIES (UP TO 3) + COMPACT SUMMARY ---
+      const selectedSides = Array.isArray(mcState.sideMeals) ? mcState.sideMeals : [];
+      const sideCountEl = document.getElementById('mcSideCountBadge');
+      if (sideCountEl) sideCountEl.textContent = `${selectedSides.length}/3`;
+
+      const season = getCurrentSeason_();
+      const seasonEl = document.getElementById('mcSeasonBadge');
+      if (seasonEl) seasonEl.textContent = `☀️ ${season} Season`;
+
+      const sidesWrap = document.getElementById('mcSidesList');
+      if (sidesWrap) {
+        sidesWrap.innerHTML = '';
+        const sides = (eatInMeals || []).filter(x => x.category === 'Sides');
+        const mealCat = (m.category || '').toLowerCase();
+
+        const scoredSides = sides.map(s => {
+          const pairs = (s.pairsWith || '').toLowerCase();
+          const peak = (s.peakSeason || 'Year-Round').toLowerCase();
+          const isPairMatch = pairs.includes('universal') || (mealCat && pairs.includes(mealCat));
+          const isInSeason = peak.includes('year-round') || peak.includes(season.toLowerCase());
+          const isGiant = Boolean(s.isGiantProduce) || /\b(kale|cabbage)\b/i.test(s.name || '');
+          const usage = getSideWeeklyUsage_(s);
+          const maxUses = isGiant ? 2 : 1;
+          const locked = usage >= maxUses;
+
+          let score = 0;
+          if (isPairMatch && isInSeason) score = 3;
+          else if (isPairMatch) score = 2;
+          else if (isInSeason) score = 1;
+
+          return { side: s, isPairMatch, isInSeason, isGiant, usage, maxUses, locked, score };
+        }).sort((a, b) => {
+          if (a.locked !== b.locked) return a.locked ? 1 : -1;
+          if (b.score !== a.score) return b.score - a.score;
+          return a.side.name.localeCompare(b.side.name);
+        });
+
+        // Clear Sides option
+        const noneBtn = document.createElement('button');
+        noneBtn.type = 'button';
+        noneBtn.className = 'toggle-pill' + (selectedSides.length === 0 ? ' active' : '');
+        noneBtn.style.cssText = 'text-align:left; min-height:44px; width:100%;';
+        noneBtn.textContent = 'No Sides (Entree Only)';
+        noneBtn.onclick = () => { mcState.sideMeals = []; renderMealConfigurator(); };
+        sidesWrap.appendChild(noneBtn);
+
+        scoredSides.forEach(item => {
+          const s = item.side;
+          const isSelected = selectedSides.some(x => x.id === s.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (isSelected ? ' active' : '');
+          btn.disabled = item.locked && !isSelected;
+          btn.style.cssText = 'text-align:left; min-height:46px; display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;' + ((item.locked && !isSelected) ? 'opacity:0.45; cursor:not-allowed;' : '');
+
+          let badge = '';
+          if (item.locked && !isSelected) {
+            badge = item.isGiant ? `🥬 2/2 used` : `✓ Used this week`;
+          } else if (item.isGiant && item.usage === 1) {
+            badge = `🥬 1/2 used`;
+          } else if (item.isPairMatch && item.isInSeason) {
+            badge = `⭐ Great Pairing • ☀️ In Season`;
+          } else if (item.isPairMatch) {
+            badge = `⭐ Great Pairing`;
+          } else if (item.isInSeason) {
+            badge = `☀️ In Season`;
+          }
+
+          btn.innerHTML = `<span style="font-weight:700;">${isSelected ? '✓ ' : '+ '}${escapeHtml(s.name)}</span><span style="font-size:0.72rem; opacity:0.85; white-space:nowrap;">${badge}</span>`;
+          btn.onclick = () => {
+            if (item.locked && !isSelected) return;
+            if (isSelected) {
+              mcState.sideMeals = selectedSides.filter(x => x.id !== s.id);
+            } else {
+              if (selectedSides.length >= 3) {
+                showToast('Max 3 sides per meal — tap one to swap.');
+                return;
+              }
+              mcState.sideMeals = [...selectedSides, s];
+            }
+            renderMealConfigurator();
+          };
+          sidesWrap.appendChild(btn);
+        });
       }
 
-      // 5. Smart Veggie Side Picker
-      const season = getCurrentSeason_();
-      document.getElementById('mcSeasonBadge').textContent = `☀️ ${season} Season`;
-      const sidesWrap = document.getElementById('mcSidesList');
-      sidesWrap.innerHTML = '';
-
-      const sides = (eatInMeals || []).filter(x => x.category === 'Sides');
-      const mealCat = (m.category || '').toLowerCase();
-
-      const scoredSides = sides.map(s => {
-        const pairs = (s.pairsWith || '').toLowerCase();
-        const peak = (s.peakSeason || 'Year-Round').toLowerCase();
-        const isPairMatch = pairs.includes('universal') || (mealCat && pairs.includes(mealCat));
-        const isInSeason = peak.includes('year-round') || peak.includes(season.toLowerCase());
-        const isGiant = Boolean(s.isGiantProduce) || /\b(kale|cabbage)\b/i.test(s.name || '');
-        const usage = getSideWeeklyUsage_(s);
-        const maxUses = isGiant ? 2 : 1;
-        const locked = usage >= maxUses;
-
-        let score = 0;
-        if (isPairMatch && isInSeason) score = 3;
-        else if (isPairMatch) score = 2;
-        else if (isInSeason) score = 1;
-
-        return { side: s, isPairMatch, isInSeason, isGiant, usage, maxUses, locked, score };
-      }).sort((a, b) => {
-        if (a.locked !== b.locked) return a.locked ? 1 : -1;
-        if (b.score !== a.score) return b.score - a.score;
-        return a.side.name.localeCompare(b.side.name);
-      });
-
-      // None option
-      const noneBtn = document.createElement('button');
-      noneBtn.type = 'button';
-      noneBtn.className = 'toggle-pill' + (!mcState.sideMeal ? ' active' : '');
-      noneBtn.style.textAlign = 'left';
-      noneBtn.textContent = 'No Side (Entree Only)';
-      noneBtn.onclick = () => { mcState.sideMeal = null; renderMealConfigurator(); };
-      sidesWrap.appendChild(noneBtn);
-
-      scoredSides.forEach(item => {
-        const s = item.side;
-        const active = mcState.sideMeal && mcState.sideMeal.id === s.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'toggle-pill' + (active ? ' active' : '');
-        btn.disabled = item.locked;
-        btn.style.cssText = 'text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;' + (item.locked ? 'opacity:0.45; cursor:not-allowed;' : '');
-
-        let badge = '';
-        if (item.locked) {
-          badge = item.isGiant ? `🥬 2/2 used` : `✓ Used this week`;
-        } else if (item.isGiant && item.usage === 1) {
-          badge = `🥬 1/2 used (2-meal giant produce)`;
-        } else if (item.isPairMatch && item.isInSeason) {
-          badge = `⭐ Great Pairing • ☀️ In Season`;
-        } else if (item.isPairMatch) {
-          badge = `⭐ Great Pairing`;
-        } else if (item.isInSeason) {
-          badge = `☀️ In Season`;
-        }
-
-        btn.innerHTML = `<span style="font-weight:700;">${escapeHtml(s.name)}</span><span style="font-size:0.72rem; opacity:0.85; white-space:nowrap;">${badge}</span>`;
-        btn.onclick = () => {
-          if (item.locked) return;
-          mcState.sideMeal = s;
-          renderMealConfigurator();
-        };
-        sidesWrap.appendChild(btn);
-      });
+      // Compact 1-2 line Summary + Ingredient Count + Expandable List
+      const sumBox = document.getElementById('mcSummaryBox');
+      if (sumBox && step === 3) {
+        const preview = buildConfiguredMealPayload_();
+        const ingCount = (preview.mergedIngredients || []).length;
+        sumBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:0.9rem; font-weight:900; color:#fff; line-height:1.25;">${escapeHtml(m.name)}</div>
+              <div style="font-size:0.75rem; color:#cbd5e1; margin-top:3px; line-height:1.35;">${escapeHtml(preview.configSummary || 'Standard recipe')}</div>
+            </div>
+            <span style="font-size:0.72rem; font-weight:900; color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:3px 8px; border-radius:999px; white-space:nowrap;">${ingCount} items</span>
+          </div>
+          <details class="mc-summary-details">
+            <summary>View ${ingCount} grocery ingredients</summary>
+            <ul class="mc-summary-ing-list">${(preview.mergedIngredients || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </details>
+        `;
+      }
     }
 
     function buildConfiguredMealPayload_() {
       const m = mcState.meal;
       const v = mcState.version;
-      const schema = m.configSchema || {};
+      const schema = mcState.schema || (m && m.configSchema) || {};
       const baseRaw = (v && v.recipe) ? v.recipe : (m.recipe || '');
       const parsedBase = parseStructuredRecipe(baseRaw, (v && v.loe) || m.loe);
       let baseIngs = (parsedBase.ingredients && parsedBase.ingredients.length)
@@ -10463,7 +10801,7 @@
         : baseRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
       const summaryParts = [];
-      if (v && v.name) summaryParts.push(v.name);
+      if (v && v.name && v.name !== m.name) summaryParts.push(v.name);
 
       // Slot-based resolution: replace prior slot ingredients instead of stacking duplicates
       const slotIngredients = [];
@@ -10540,15 +10878,18 @@
         if (Array.isArray(list)) rawMerged.push(...list);
         summaryParts.push((mcState.makeVsBuyMode === 'make' ? 'Scratch ' : 'Buy ') + (schema.makeVsBuy.label || ''));
       }
-      if (mcState.sideMeal) {
-        const sRaw = mcState.sideMeal.recipe || '';
-        const sParsed = parseStructuredRecipe(sRaw, mcState.sideMeal.loe);
+
+      // Up to 3 selected sides/veggies
+      const selectedSides = Array.isArray(mcState.sideMeals) ? mcState.sideMeals.slice(0, 3) : [];
+      selectedSides.forEach(side => {
+        const sRaw = side.recipe || '';
+        const sParsed = parseStructuredRecipe(sRaw, side.loe);
         const sIngs = (sParsed.ingredients && sParsed.ingredients.length)
           ? sParsed.ingredients
           : sRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         rawMerged.push(...sIngs);
-        summaryParts.push('+ ' + mcState.sideMeal.name);
-      }
+        summaryParts.push('+ ' + side.name);
+      });
 
       // Deduplicate merged ingredients case-insensitively
       const merged = [];
@@ -10565,9 +10906,7 @@
 
       const configSummary = summaryParts.join(' • ');
       const title = configSummary ? `${m.name} (${configSummary})` : m.name;
-      const isGiant = mcState.sideMeal
-        ? (Boolean(mcState.sideMeal.isGiantProduce) || /\b(kale|cabbage)\b/i.test(mcState.sideMeal.name || ''))
-        : false;
+      const isGiant = selectedSides.some(s => Boolean(s.isGiantProduce) || /\b(kale|cabbage)\b/i.test(s.name || ''));
 
       // Smart Direction Merging: preserve prep/cook/servings & inject dynamic slot/protein/style/makeSteps
       let finalDirs = [...(parsedBase.directions || [])];
@@ -10605,12 +10944,8 @@
           finalDirs.push(pDir.prepStep);
         }
       }
-      if (sDir && sDir.earlyStep) {
-        finalDirs.unshift(sDir.earlyStep);
-      }
-      if (pDir && pDir.earlyStep) {
-        finalDirs.unshift(pDir.earlyStep);
-      }
+      if (sDir && sDir.earlyStep) finalDirs.unshift(sDir.earlyStep);
+      if (pDir && pDir.earlyStep) finalDirs.unshift(pDir.earlyStep);
       if (schema.makeVsBuy && mcState.makeVsBuyMode === 'make' && Array.isArray(schema.makeVsBuy.makeSteps) && schema.makeVsBuy.makeSteps.length) {
         finalDirs.unshift(...schema.makeVsBuy.makeSteps);
       }
@@ -10625,7 +10960,7 @@
 
       return {
         mealId: m.id,
-        versionId: v ? v.id : '',
+        versionId: (v && v.id && !String(v.id).startsWith('ver_local_')) ? v.id : '',
         title,
         mealName: m.name,
         category: m.category || 'Other',
@@ -10634,8 +10969,8 @@
         recipe: formattedRecipe,
         configSummary,
         mergedIngredients: merged,
-        sideMealId: mcState.sideMeal ? mcState.sideMeal.id : '',
-        sideMealName: mcState.sideMeal ? mcState.sideMeal.name : '',
+        sideMealId: selectedSides.map(s => s.id).filter(Boolean).join(', '),
+        sideMealName: selectedSides.map(s => s.name).filter(Boolean).join(', '),
         isGiantProduce: isGiant
       };
     }
@@ -10709,58 +11044,70 @@
       });
     }
 
-    function runCleanupAndSeedEatInV2() {
-      const btn = document.getElementById('btnUpgradeEatInV2');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Upgrading...'; }
-      postEatInApi({ action: 'cleanupAndSeedEatInV2' }, (res) => {
-        if (btn) { btn.disabled = false; btn.textContent = '✨ Upgrade & Clean Up Recipes'; }
-        if (res && res.success) {
-          showToast(`✨ Upgraded ${res.mealsUpserted || 0} meals & ${res.sidesUpserted || 0} seasonal sides!`);
-          try {
-            localStorage.removeItem('chaptertwo_eatin_cache');
-            localStorage.removeItem('chaptertwo_mealplan_cache');
-          } catch (e) {}
-          loadEatInData(true);
-        } else {
-          showToast('❌ Upgrade failed: ' + (res && res.error ? res.error : 'Unknown error'));
-        }
-      });
+    function setAiFixStatus_(text) {
+      eatInAiFixStatusText = text;
+      const el = document.getElementById('eatInAiFixStatus');
+      if (el) el.textContent = text;
     }
 
-    function runAuditEatInCompleteness() {
-      const btn = document.getElementById('btnAuditEatIn');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Auditing...'; }
-      postEatInApi({ action: 'auditEatInCompleteness' }, (res) => {
-        if (btn) { btn.disabled = false; btn.textContent = '🔎 Audit Recipes'; }
-        if (res && res.success) {
-          eatInLastAuditResult = res;
-          const cnt = (res.summary && res.summary.totalFlagged) || 0;
-          showToast(cnt ? `🔎 Audit found ${cnt} item${cnt === 1 ? '' : 's'} needing review` : '✅ All recipes passed completeness audit!');
-          renderEatIn();
-        } else {
-          showToast('❌ Audit failed: ' + (res && res.error ? res.error : 'Unknown error'));
-        }
-      });
-    }
+    function runAiFixAllRecipes() {
+      if (eatInAiFixRunning) return;
+      eatInAiFixRunning = true;
+      const btn = document.getElementById('btnAiFixAllRecipes');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Fixing Recipes...'; }
+      setAiFixStatus_('Step 1/2: Upgrading core meals, Burgers variations & seasonal sides...');
 
-    function runBackfillEatInRecipes(limit) {
-      const btn = document.getElementById('btnBackfillEatIn');
-      const batch = limit || 5;
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Backfilling...'; }
-      postEatInApi({ action: 'backfillEatInRecipes', limit: batch }, (res) => {
-        if (btn) { btn.disabled = false; btn.textContent = `🪄 Backfill (${batch})`; }
-        if (res && res.success) {
-          eatInLastBackfillResult = res;
-          showToast(`🪄 Backfilled ${res.verified || 0} verified, ${res.needsReview || 0} needs review`);
-          try {
-            localStorage.removeItem('chaptertwo_eatin_cache');
-            localStorage.removeItem('chaptertwo_mealplan_cache');
-          } catch (e) {}
-          loadEatInData(true);
-          runAuditEatInCompleteness();
-        } else {
-          showToast('❌ Backfill failed: ' + (res && res.error ? res.error : 'Unknown error'));
+      postEatInApi({ action: 'cleanupAndSeedEatInV2' }, (seedRes) => {
+        if (!seedRes || !seedRes.success) {
+          eatInAiFixRunning = false;
+          if (btn) { btn.disabled = false; btn.textContent = '✨ AI Fix All Recipes'; }
+          setAiFixStatus_('❌ Upgrade failed: ' + ((seedRes && seedRes.error) || 'Unknown error'));
+          return;
         }
+
+        let totalVerified = 0;
+        let totalReview = 0;
+        let rounds = 0;
+        const maxRounds = 4;
+
+        function runNextBatch_() {
+          rounds++;
+          setAiFixStatus_(`Step 2/2: Auto-fixing incomplete recipes (batch ${rounds}, ${totalVerified} verified)...`);
+          postEatInApi({ action: 'backfillEatInRecipes', limit: 5 }, (bfRes) => {
+            if (bfRes && bfRes.success) {
+              totalVerified += (bfRes.verified || 0);
+              totalReview += (bfRes.needsReview || 0);
+              const remaining = bfRes.remaining || 0;
+              if (remaining > 0 && (bfRes.processed || 0) > 0 && rounds < maxRounds) {
+                runNextBatch_();
+                return;
+              }
+              eatInAiFixRunning = false;
+              const bNow = document.getElementById('btnAiFixAllRecipes');
+              if (bNow) { bNow.disabled = false; bNow.textContent = '✨ AI Fix All Recipes'; }
+              const remNote = remaining > 0 ? ` (${remaining} more queued — tap again to continue)` : '';
+              setAiFixStatus_(`✅ Done! Upgraded ${seedRes.mealsUpserted || 0} core meals, verified ${totalVerified} recipes${totalReview ? `, ${totalReview} flagged` : ''}${remNote}.`);
+              showToast('✨ AI Fix All Recipes complete!');
+              try {
+                localStorage.removeItem('chaptertwo_eatin_cache');
+                localStorage.removeItem('chaptertwo_mealplan_cache');
+              } catch (e) {}
+              loadEatInData(true);
+            } else {
+              eatInAiFixRunning = false;
+              const bNow = document.getElementById('btnAiFixAllRecipes');
+              if (bNow) { bNow.disabled = false; bNow.textContent = '✨ AI Fix All Recipes'; }
+              setAiFixStatus_(`✅ Upgraded ${seedRes.mealsUpserted || 0} core meals (backfill skipped: ${(bfRes && bfRes.error) || 'unavailable'}).`);
+              try {
+                localStorage.removeItem('chaptertwo_eatin_cache');
+                localStorage.removeItem('chaptertwo_mealplan_cache');
+              } catch (e) {}
+              loadEatInData(true);
+            }
+          });
+        }
+
+        runNextBatch_();
       });
     }
   </script>
