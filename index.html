@@ -1223,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.0</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -9704,6 +9704,23 @@
       };
     }
 
+    function getShortMealLabel_(plan) {
+      const raw = String((plan && (plan.mealName || plan.title)) || '').trim();
+      if (!raw) return 'Meal';
+      return raw
+        .replace(/\s*\([^)]*\)\s*$/g, '')
+        .replace(/\s*\+.*$/g, '')
+        .trim() || raw;
+    }
+
+    function isButterIngredient_(text) {
+      const t = String(text || '').toLowerCase();
+      if (!/\bbutter\b/.test(t)) return false;
+      if (/\b(peanut|almond|cashew|sunflower|cookie|apple|pumpkin|cocoa|shea)\s+butter\b/.test(t)) return false;
+      if (/\bbutter\s*(milk|lettuce|chicken|beans?|nut|scotch|cream)\b/.test(t)) return false;
+      return true;
+    }
+
     function getParsedShoppingItems() {
       const source = shopListScope === 'FRESH'
         ? (mealPlanItems || []).filter(x => x.stability === 'Fresh')
@@ -9711,8 +9728,10 @@
       const items = [];
       const seen = new Set();
       const giantProduceSeen = new Set();
+      let butterEntry = null;
 
       source.forEach(plan => {
+        const shortFrom = getShortMealLabel_(plan);
         let ingList = [];
         if (Array.isArray(plan.mergedIngredients) && plan.mergedIngredients.length > 0) {
           ingList = plan.mergedIngredients.map(s => String(s || '').trim()).filter(s => s.length >= 2 && s.length <= 100);
@@ -9742,15 +9761,29 @@
         }
 
         if (!ingList.length) {
-          const fallback = `${plan.title} ingredients`;
+          const fallback = `${shortFrom} ingredients`;
           if (!seen.has(fallback.toLowerCase())) {
             seen.add(fallback.toLowerCase());
-            items.push({ text: fallback, from: plan.title, isExtra: false });
+            items.push({ text: fallback, from: shortFrom, isExtra: false });
           }
           return;
         }
         ingList.forEach(part => {
           const lower = part.toLowerCase();
+          // Butter Staple Normalization: merge butter / unsalted butter into a single "Butter" entry
+          if (isButterIngredient_(part)) {
+            if (!butterEntry) {
+              butterEntry = { text: 'Butter', from: shortFrom, isExtra: false, likelyInPantry: true };
+              seen.add('butter');
+              items.push(butterEntry);
+            } else {
+              const existingSources = butterEntry.from.split(',').map(s => s.trim().toLowerCase());
+              if (!existingSources.includes(shortFrom.toLowerCase())) {
+                butterEntry.from += ', ' + shortFrom;
+              }
+            }
+            return;
+          }
           // Giant Produce Deduplication: merge kale / green cabbage produce lines across 2 meals
           if (/\b(kale|green cabbage|cabbage)\b/.test(lower)) {
             const giantKey = lower.includes('kale') ? 'giant_kale' : 'giant_cabbage';
@@ -9759,7 +9792,7 @@
           }
           if (!seen.has(lower)) {
             seen.add(lower);
-            items.push({ text: part, from: plan.title, isExtra: false });
+            items.push({ text: part, from: shortFrom, isExtra: false });
           }
         });
       });
@@ -9768,7 +9801,7 @@
         const key = ext.toLowerCase();
         if (!seen.has(key)) {
           seen.add(key);
-          items.push({ text: ext, from: 'Extra', isExtra: true });
+          items.push({ text: ext, from: 'Extra', isExtra: true, likelyInPantry: isButterIngredient_(ext) });
         }
       });
       return items;
@@ -9836,6 +9869,7 @@
       const prefs = getShopStorePrefs();
       const prefKey = normalizeIngredientPrefKey(itemText) || key;
       if (prefs[prefKey]) return prefs[prefKey];
+      if (isButterIngredient_(itemText)) return 'HAVE';
       return getDefaultStoreForItem(itemText);
     }
 
@@ -9936,6 +9970,10 @@
           const safeKeyJs = escapeHtml(key).replace(/'/g, "\\'");
           const isBought = boughtSet.has(key);
           const isHave = it.bucket === 'HAVE';
+          const isLikelyPantry = Boolean(it.likelyInPantry || isButterIngredient_(it.text));
+          const pantryBadgeHtml = isLikelyPantry
+            ? '<span style="font-size:0.62rem; font-weight:800; color:#94a3b8; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.3); padding:1px 6px; border-radius:999px; margin-left:6px; vertical-align:middle;">Likely in pantry</span>'
+            : '';
 
           const card = document.createElement('div');
           card.className = 'shop-item-card' + (isHave ? ' is-have' : (isBought ? ' is-bought' : ''));
@@ -9945,7 +9983,7 @@
             card.innerHTML = `
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                 <div style="min-width:0; flex:1;">
-                  <div style="font-size:0.9rem; font-weight:800; color:#fff; ${isHave ? 'text-decoration:line-through;' : ''}">${formatIngredientWithAmountHtml(it.text)}</div>
+                  <div style="font-size:0.9rem; font-weight:800; color:#fff; ${isHave ? 'text-decoration:line-through;' : ''}">${formatIngredientWithAmountHtml(it.text)}${pantryBadgeHtml}</div>
                   <div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(it.from)}</div>
                 </div>
               </div>
@@ -9964,7 +10002,7 @@
                 <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer;" onclick="toggleShopItemChecked('${safeKeyJs}')">
                   <span style="font-size:1.15rem;">${isBought ? '☑️' : '⬜'}</span>
                   <div style="min-width:0;">
-                    <div style="font-size:0.9rem; font-weight:800; color:#fff; ${isBought ? 'text-decoration:line-through;' : ''}">${formatIngredientWithAmountHtml(it.text)}</div>
+                    <div style="font-size:0.9rem; font-weight:800; color:#fff; ${isBought ? 'text-decoration:line-through;' : ''}">${formatIngredientWithAmountHtml(it.text)}${pantryBadgeHtml}</div>
                     <div style="font-size:0.68rem; color:var(--text-muted);">${escapeHtml(it.from)}</div>
                   </div>
                 </div>
