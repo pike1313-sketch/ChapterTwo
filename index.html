@@ -10740,11 +10740,18 @@
     function getEffectiveConfigSchema_(meal) {
       const base = (meal && meal.configSchema) ? meal.configSchema : {};
       if (isBurgerMealItem_(meal)) {
+        const mergedAddons = (base && base.addons) ? JSON.parse(JSON.stringify(base.addons)) : JSON.parse(JSON.stringify(DEFAULT_BURGER_CONFIG_SCHEMA_.addons));
+        if (mergedAddons && mergedAddons.options && mergedAddons.options.sauteedMushrooms) {
+          mergedAddons.options.sauteedMushrooms.label = 'Mushrooms';
+          if (Array.isArray(mergedAddons.options.sauteedMushrooms.ingredients)) {
+            mergedAddons.options.sauteedMushrooms.ingredients = mergedAddons.options.sauteedMushrooms.ingredients.map(x => String(x).replace(/cremini mushrooms/gi, 'mushrooms'));
+          }
+        }
         return {
           ...DEFAULT_BURGER_CONFIG_SCHEMA_,
           ...base,
           slots: (base && base.slots) ? base.slots : DEFAULT_BURGER_CONFIG_SCHEMA_.slots,
-          addons: (base && base.addons) ? base.addons : DEFAULT_BURGER_CONFIG_SCHEMA_.addons,
+          addons: mergedAddons,
           versionDefaults: {
             ...DEFAULT_BURGER_CONFIG_SCHEMA_.versionDefaults,
             ...((base && base.versionDefaults) || {})
