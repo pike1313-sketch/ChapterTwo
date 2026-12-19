@@ -959,7 +959,7 @@
       line-height: 1.45;
     }
 
-    /* v2.8 3-Step Meal Configurator */
+    /* v2.9 3-Step Meal Configurator */
     .mc-progress-wrap {
       padding: 10px 2px 6px 2px;
     }
@@ -1223,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.8</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v2.9</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -4153,12 +4153,12 @@
 
         let coverHtml = fallbackJacket;
         if (validCover) {
-          coverHtml = '<img src="' + validCover + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML=\'<div class=\\\'cover-fallback-jacket\\\'><span class=\\\'spine-title\\\'>' + escapeHtml(b.title).replace(/'/g, "\\'") + '</span></div>\';" onload="if(this.naturalWidth < 10 || this.naturalHeight < 10){ this.parentElement.innerHTML=\'<div class=\\\'cover-fallback-jacket\\\'><span class=\\\'spine-title\\\'>' + escapeHtml(b.title).replace(/'/g, "\\'") + '</span></div>\'; }" />';
+          coverHtml = '<img src="' + validCover + '" data-title="' + escapeHtml(b.title) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML=\'<div class=\\\'cover-fallback-jacket\\\'><span class=\\\'spine-title\\\'>\' + escapeHtml(this.dataset.title || \'\') + \'</span></div>\';" onload="if(this.naturalWidth < 10 || this.naturalHeight < 10){ this.parentElement.innerHTML=\'<div class=\\\'cover-fallback-jacket\\\'><span class=\\\'spine-title\\\'>\' + escapeHtml(this.dataset.title || \'\') + \'</span></div>\'; }" />';
         }
 
         let seriesPill = '';
         if (b.seriesNumber) {
-          seriesPill = '<button class="series-badge" onclick="event.stopPropagation(); openSeriesDrawer(\'' + escapeHtml(b.series) + '\', \'' + escapeHtml(b.title) + '\')">#' + escapeHtml(b.seriesNumber) + '</button>';
+          seriesPill = '<button class="series-badge" data-series="' + escapeHtml(b.series) + '" data-title="' + escapeHtml(b.title) + '" onclick="event.stopPropagation(); openSeriesDrawer(this.dataset.series || \'\', this.dataset.title || \'\')">#' + escapeHtml(b.seriesNumber) + '</button>';
         }
 
         const dBadge = b.derekRating > 0 ? '<div class="rating-badge badge-derek">D: ★ ' + b.derekRating + '</div>' : (b.derekRead ? '<div class="rating-badge badge-derek">D: Read</div>' : (b.derekWishlist ? '<div class="rating-badge badge-wish">D: Wish</div>' : ''));
@@ -10086,7 +10086,7 @@
     initData();
   </script>
 
-  <!-- Unified 3-Step Meal Configurator Modal (v2.8) -->
+  <!-- Unified 3-Step Meal Configurator Modal (v2.9) -->
   <div class="modal-overlay fullscreen-modal" id="mealConfigModal" onclick="if(event.target===this) closeMealConfigurator()">
     <div class="modal-content" style="max-width:600px; display:flex; flex-direction:column; max-height:92vh;">
       <div class="fp-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--border-subtle);">
