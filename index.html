@@ -1223,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.2</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -11626,19 +11626,19 @@
           return;
         }
 
-        let totalVerified = 0;
-        let totalReview = 0;
+        let totalFixed = 0;
         let rounds = 0;
-        const maxRounds = 4;
+        const maxRounds = 6;
+        const batchSize = 10;
 
         function runNextBatch_() {
           rounds++;
-          setAiFixStatus_(`Step 2/2: Auto-fixing incomplete recipes (batch ${rounds}, ${totalVerified} verified)...`);
-          postEatInApi({ action: 'backfillEatInRecipes', limit: 5 }, (bfRes) => {
+          setAiFixStatus_(`Fixed ${totalFixed} / Remaining ...`);
+          postEatInApi({ action: 'runAiFixAllEatInBatch', limit: batchSize }, (bfRes) => {
             if (bfRes && bfRes.success) {
-              totalVerified += (bfRes.verified || 0);
-              totalReview += (bfRes.needsReview || 0);
+              totalFixed += (bfRes.fixed ?? bfRes.verified ?? 0);
               const remaining = bfRes.remaining || 0;
+              setAiFixStatus_(`Fixed ${totalFixed} / Remaining ${remaining}`);
               if (remaining > 0 && (bfRes.processed || 0) > 0 && rounds < maxRounds) {
                 runNextBatch_();
                 return;
@@ -11646,9 +11646,8 @@
               eatInAiFixRunning = false;
               const bNow = document.getElementById('btnAiFixAllRecipes');
               if (bNow) { bNow.disabled = false; bNow.textContent = '✨ AI Fix All Recipes'; }
-              const remNote = remaining > 0 ? ` (${remaining} more queued — tap again to continue)` : '';
-              setAiFixStatus_(`✅ Done! Upgraded ${seedRes.mealsUpserted || 0} core meals, verified ${totalVerified} recipes${totalReview ? `, ${totalReview} flagged` : ''}${remNote}.`);
-              showToast('✨ AI Fix All Recipes complete!');
+              setAiFixStatus_(`Fixed ${totalFixed} / Remaining ${remaining}`);
+              showToast(`✨ Fixed ${totalFixed} / Remaining ${remaining}`);
               try {
                 localStorage.removeItem('chaptertwo_eatin_cache');
                 localStorage.removeItem('chaptertwo_mealplan_cache');
@@ -11658,7 +11657,7 @@
               eatInAiFixRunning = false;
               const bNow = document.getElementById('btnAiFixAllRecipes');
               if (bNow) { bNow.disabled = false; bNow.textContent = '✨ AI Fix All Recipes'; }
-              setAiFixStatus_(`✅ Upgraded ${seedRes.mealsUpserted || 0} core meals (backfill skipped: ${(bfRes && bfRes.error) || 'unavailable'}).`);
+              setAiFixStatus_(`Fixed ${totalFixed} / Remaining ?`);
               try {
                 localStorage.removeItem('chaptertwo_eatin_cache');
                 localStorage.removeItem('chaptertwo_mealplan_cache');
