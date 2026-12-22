@@ -1223,7 +1223,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.2</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -1419,7 +1419,13 @@
 
         <!-- EAT IN FILTERS (ESSENTIALS) -->
         <div id="drawerEatInFilters" style="display:none;">
-          <div class="filter-section-label" style="margin-top:0;">Shelf Stability</div>
+          <div class="filter-section-label" style="margin-top:0;">Nutrition Focus</div>
+          <div class="segmented-3" style="grid-template-columns:1fr 1fr; margin-bottom:6px;">
+            <button type="button" class="seg-btn active" id="eatInHpAllBtn" onclick="setEatInHighProteinFilter(false)">✨ All Meals</button>
+            <button type="button" class="seg-btn" id="eatInHpOnlyBtn" onclick="setEatInHighProteinFilter(true)">💪 High Protein</button>
+          </div>
+
+          <div class="filter-section-label">Shelf Stability</div>
           <div class="segmented-3" id="eatInStabilityRow" style="margin-bottom:4px;">
             <button type="button" class="seg-btn active" data-estab="ALL" onclick="setEatInStabilityFilter('ALL')">✨ All</button>
             <button type="button" class="seg-btn" data-estab="Pantry" onclick="setEatInStabilityFilter('Pantry')">🥫 Pantry</button>
@@ -1840,6 +1846,7 @@
       </div>
       <div class="eatin-sub-bar" id="eatInQuickRow">
         <button type="button" class="header-filter-btn has-active" style="white-space:nowrap;" data-equick="THIS_WEEK" onclick="setEatInQuickPreset('THIS_WEEK')">📅 This Week</button>
+        <button type="button" class="header-filter-btn" style="white-space:nowrap;" id="eatInHpQuickBtn" data-equick="HIGH_PROTEIN" onclick="toggleEatInHighProteinQuick()">💪 High Protein</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="SHOP" onclick="openMealPlanModal('SHOP')">🛒 Grocery List</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="CATEGORIES" onclick="setEatInQuickPreset('CATEGORIES')">📂 All Meals</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="FAVS" onclick="setEatInQuickPreset('FAVS')">🏆 Favs</button>
@@ -2991,6 +2998,39 @@
             <label class="form-label">Source (Book or URL)</label>
             <input type="text" id="efSource" class="form-input" placeholder="e.g. Magnolia Table or https://...">
           </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Meal Slot</label>
+            <select id="efMealSlot" class="form-input">
+              <option value="Dinner">🍽️ Dinner</option>
+              <option value="Weekday Breakfast">🌅 Weekday Breakfast</option>
+              <option value="Weekend Breakfast">🥞 Weekend Breakfast</option>
+              <option value="Pack Lunch">🥪 Pack Lunch</option>
+              <option value="Pantry Backup">🥫 Pantry Backup</option>
+              <option value="Side">🥦 Side</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:800; color:#e2e8f0; cursor:pointer;">
+              <input type="checkbox" id="efIsHighProtein" style="width:18px; height:18px; accent-color:var(--emerald);">
+              💪 High Protein (35g+)
+            </label>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Calories / serving</label>
+            <input type="number" id="efCalories" class="form-input" min="0" placeholder="e.g. 520">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Protein (g / serving)</label>
+            <input type="number" id="efProteinG" class="form-input" min="0" placeholder="e.g. 48">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">💪 Derek's Plate Note (Optional)</label>
+          <input type="text" id="efParentPlateNote" class="form-input" placeholder="e.g. Double 93/7 patty or add ricotta scoop">
         </div>
         <div class="form-group">
           <label class="form-label">📷 Dish Photo (Optional)</label>
@@ -6735,6 +6775,21 @@
 
     function pickRandomRestaurant() {
       const list = getFilteredRestaurants();
+      if (eatInSlotPickerMode && eatInMealSlotFilter !== 'ALL') {
+        const pickerHead = document.createElement('div');
+        pickerHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; margin-bottom:10px;';
+        pickerHead.innerHTML = `
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; color:#c7d2fe;">Picking: ${escapeHtml(eatInMealSlotFilter)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${eatInHighProteinOnly ? 'Showing 💪 High-Protein matches' : 'Showing all matching meals'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="setEatInHighProteinFilter(!eatInHighProteinOnly)">${eatInHighProteinOnly ? 'Show All' : '💪 HP Only'}</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="clearSlotPicker_()">← This Week</button>
+          </div>`;
+        grid.appendChild(pickerHead);
+      }
+
       if (!list.length) { showToast('Add a few spots first!'); return; }
       // Weighted slightly toward higher scores
       const pool = list.slice(0, Math.min(list.length, 10));
@@ -7763,6 +7818,136 @@
     let eatInTopMode = 'PLAN';        // 'PLAN' | 'COOK' | 'RESEARCH'
     let eatInBrowseMode = 'THIS_WEEK'; // 'THIS_WEEK' | 'CATEGORIES' | 'LIST'
     let eatInStabilityFilter = 'ALL'; // 'ALL' | 'Pantry' | 'Fresh'
+    let eatInHighProteinOnly = false;
+    let eatInMealSlotFilter = 'ALL'; // 'ALL' | 'Weekday Breakfast' | 'Weekend Breakfast' | 'Pack Lunch' | 'Dinner' | 'Pantry Backup' | 'Side'
+    let eatInSlotPickerMode = false;
+
+    const QUICK_VEGGIE_CHIPS_ = [
+      { id: 'qv_corn', name: 'Frozen Corn', ing: '1 bag frozen corn', cal: 80, p: 2 },
+      { id: 'qv_peas', name: 'Frozen Peas', ing: '1 bag frozen peas', cal: 70, p: 5 },
+      { id: 'qv_broccoli', name: 'Frozen Broccoli', ing: '1 bag frozen broccoli florets', cal: 50, p: 3 },
+      { id: 'qv_squash', name: 'Squash / Zucchini', ing: '2 medium yellow squash or zucchini', cal: 45, p: 2 },
+      { id: 'qv_cabbage', name: 'Cabbage', ing: '1 head green cabbage', cal: 35, p: 1, isGiantProduce: true },
+      { id: 'qv_salad', name: 'Side Salad', ing: '1 bagged side salad mix', cal: 60, p: 2 },
+      { id: 'qv_fruit', name: 'Fruit', ing: '1 container fresh berries or grapes', cal: 75, p: 1 }
+    ];
+
+    function getFuelSettings_() {
+      const defaults = { calMin: 1950, calMax: 2000, protMin: 160, protMax: 175, bridgeOn: true, dateNightOn: false };
+      try {
+        const raw = JSON.parse(localStorage.getItem('chaptertwo_fuel_settings') || '{}');
+        return {
+          calMin: Number(raw.calMin) || defaults.calMin,
+          calMax: Number(raw.calMax) || defaults.calMax,
+          protMin: Number(raw.protMin) || defaults.protMin,
+          protMax: Number(raw.protMax) || defaults.protMax,
+          bridgeOn: raw.bridgeOn !== undefined ? !!raw.bridgeOn : defaults.bridgeOn,
+          dateNightOn: !!raw.dateNightOn
+        };
+      } catch (e) { return defaults; }
+    }
+    function saveFuelSettings_(next) {
+      try { localStorage.setItem('chaptertwo_fuel_settings', JSON.stringify(next)); } catch (e) {}
+    }
+    function toggleFuelBridge_() {
+      const s = getFuelSettings_();
+      s.bridgeOn = !s.bridgeOn;
+      saveFuelSettings_(s);
+      renderEatIn();
+    }
+    function toggleFuelDateNight_() {
+      const s = getFuelSettings_();
+      s.dateNightOn = !s.dateNightOn;
+      saveFuelSettings_(s);
+      renderEatIn();
+    }
+    function editFuelTargets_() {
+      const s = getFuelSettings_();
+      const calStr = prompt('Normal Day Calorie Target Range (e.g. 1950-2000):', `${s.calMin}-${s.calMax}`);
+      if (calStr !== null) {
+        const parts = calStr.split(/[-–]/).map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 500);
+        if (parts.length >= 2) { s.calMin = parts[0]; s.calMax = parts[1]; }
+        else if (parts.length === 1) { s.calMin = parts[0] - 50; s.calMax = parts[0]; }
+      }
+      const pStr = prompt('Daily Protein Target Range in grams (e.g. 160-175):', `${s.protMin}-${s.protMax}`);
+      if (pStr !== null) {
+        const parts = pStr.split(/[-–]/).map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 40);
+        if (parts.length >= 2) { s.protMin = parts[0]; s.protMax = parts[1]; }
+        else if (parts.length === 1) { s.protMin = parts[0]; s.protMax = parts[0] + 15; }
+      }
+      saveFuelSettings_(s);
+      renderEatIn();
+    }
+    function openSlotPicker_(slotName) {
+      eatInTopMode = 'PLAN';
+      eatInBrowseMode = 'LIST';
+      eatInMealSlotFilter = slotName || 'ALL';
+      eatInHighProteinOnly = true;
+      eatInSlotPickerMode = true;
+      const catEl = document.getElementById('eatInCategoryPicker');
+      if (catEl) catEl.value = 'ALL';
+      eatInStabilityFilter = 'ALL';
+      eatInLoeFilter = 'ALL';
+      syncEatInFilterButtonsUI();
+      renderEatIn();
+    }
+    function clearSlotPicker_() {
+      eatInMealSlotFilter = 'ALL';
+      eatInSlotPickerMode = false;
+      eatInBrowseMode = 'THIS_WEEK';
+      syncEatInFilterButtonsUI();
+      renderEatIn();
+    }
+    function formatMacroPillHtml_(cal, prot, extraStyle) {
+      const c = Math.round(Number(cal) || 0);
+      const p = Math.round(Number(prot) || 0);
+      if (!c && !p) return '';
+      const parts = [];
+      if (c > 0) parts.push(`${c} kcal`);
+      if (p > 0) parts.push(`${p}g P`);
+      return `<span class="rest-tag-pill" style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-weight:800; ${extraStyle || ''}">${parts.join(' • ')}</span>`;
+    }
+    function isPlanItemInSlot_(item, slot) {
+      if (!item) return false;
+      if (item.mealSlot) return item.mealSlot === slot;
+      const c = (item.category || '').toLowerCase();
+      if (slot === 'Pantry Backup') return item.stability === 'Pantry' && c !== 'breakfast';
+      if (slot === 'Weekday Breakfast') return c === 'breakfast';
+      return c !== 'breakfast' && c !== 'sides';
+    }
+    function computeDailyFuelStats_() {
+      const s = getFuelSettings_();
+      const items = mealPlanItems || [];
+      const avgOf = (arr, field) => {
+        const vals = arr.map(x => Number(x[field]) || 0).filter(v => v > 0);
+        if (!vals.length) return 0;
+        return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      };
+      const wkB = items.filter(x => isPlanItemInSlot_(x, 'Weekday Breakfast'));
+      const lunchPool = items.filter(x => isPlanItemInSlot_(x, 'Pack Lunch') || (isPlanItemInSlot_(x, 'Dinner') && x.packLeftovers));
+      const dinners = items.filter(x => isPlanItemInSlot_(x, 'Dinner'));
+
+      const bCal = avgOf(wkB, 'calories') || 425;
+      const bP = avgOf(wkB, 'proteinG') || 43;
+      const lCal = avgOf(lunchPool, 'calories') || 510;
+      const lP = avgOf(lunchPool, 'proteinG') || 49;
+      const dCal = avgOf(dinners, 'calories') || 640;
+      const dP = avgOf(dinners, 'proteinG') || 49;
+      const bridgeCal = s.bridgeOn ? 225 : 0;
+      const bridgeP = s.bridgeOn ? 28 : 0;
+
+      const totalCal = bCal + lCal + dCal + bridgeCal;
+      const totalP = bP + lP + dP + bridgeP;
+      const calOk = totalCal >= (s.calMin - 100) && totalCal <= s.calMax;
+      const protOk = totalP >= s.protMin && totalP <= (s.protMax + 20);
+      const inRange = totalCal <= s.calMax && totalP >= s.protMin;
+      let fixMsg = '';
+      if (totalCal > s.calMax) fixMsg = `~${totalCal - s.calMax} kcal over — swap Ribeye for Sirloin or skip Afternoon Bridge.`;
+      else if (totalP < s.protMin) fixMsg = `${s.protMin - totalP}g protein short — turn on Afternoon Bridge (+28g P) or pick a 50g+ dinner.`;
+      else fixMsg = `On target for Derek's 2027 goal${s.dateNightOn ? ' • Date Night reserved (2,600–2,650 kcal)' : ''}!`;
+
+      return { settings: s, totalCal, totalP, inRange, calOk, protOk, fixMsg, bCal, bP, lCal, lP, dCal, dP, bridgeCal, bridgeP, hasAny: wkB.length || lunchPool.length || dinners.length };
+    }
     let eatInLoeFilter = 'ALL';       // 'ALL' | 'Easy' | 'Medium' | 'Project'
     let eatInAiFixStatusText = 'Ready — upgrades core meals & fills any missing recipe details in one click.';
     let eatInAiFixRunning = false;
@@ -7880,6 +8065,27 @@
         btn.style.background = active ? 'var(--accent)' : 'transparent';
         btn.style.color = active ? '#fff' : 'var(--text-muted)';
       });
+      const hpAll = document.getElementById('eatInHpAllBtn');
+      const hpOnly = document.getElementById('eatInHpOnlyBtn');
+      if (hpAll) hpAll.classList.toggle('active', !eatInHighProteinOnly);
+      if (hpOnly) hpOnly.classList.toggle('active', eatInHighProteinOnly);
+    }
+
+    function setEatInHighProteinFilter(val) {
+      eatInHighProteinOnly = !!val;
+      if (eatInHighProteinOnly && eatInBrowseMode === 'THIS_WEEK') eatInBrowseMode = 'LIST';
+      syncEatInFilterButtonsUI();
+      renderEatIn();
+    }
+
+    function toggleEatInHighProteinQuick() {
+      eatInTopMode = 'PLAN';
+      eatInHighProteinOnly = !eatInHighProteinOnly;
+      eatInMealSlotFilter = 'ALL';
+      eatInSlotPickerMode = false;
+      eatInBrowseMode = eatInHighProteinOnly ? 'LIST' : 'THIS_WEEK';
+      syncEatInFilterButtonsUI();
+      renderEatIn();
     }
 
     function setEatInStabilityFilter(val) {
@@ -7958,7 +8164,11 @@
         active = 'FAVS';
       }
       document.querySelectorAll('#eatInQuickRow button').forEach(btn => {
-        btn.classList.toggle('has-active', btn.dataset.equick === active);
+        if (btn.dataset.equick === 'HIGH_PROTEIN') {
+          btn.classList.toggle('has-active', eatInHighProteinOnly);
+        } else {
+          btn.classList.toggle('has-active', !eatInHighProteinOnly && btn.dataset.equick === active);
+        }
       });
     }
 
@@ -7984,6 +8194,14 @@
           if (eatInLoeFilter !== 'ALL') {
             const hasLoe = m.loe === eatInLoeFilter || (m.versions || []).some(v => v.loe === eatInLoeFilter);
             if (!hasLoe) return false;
+          }
+          if (eatInHighProteinOnly) {
+            const isHp = m.isHighProtein || Number(m.proteinG) >= 35 || (m.versions || []).some(v => v.isHighProtein || Number(v.proteinG) >= 35);
+            if (!isHp) return false;
+          }
+          if (eatInMealSlotFilter !== 'ALL') {
+            const slot = m.mealSlot || (m.category === 'Sides' ? 'Side' : (m.category === 'Breakfast' ? 'Weekday Breakfast' : 'Dinner'));
+            if (slot !== eatInMealSlotFilter) return false;
           }
           if (catF !== 'ALL' && m.category !== catF) return false;
           if (personF !== 'ALL') {
@@ -8038,7 +8256,7 @@
 
       const catF = (document.getElementById('eatInCategoryPicker') || {}).value || 'ALL';
       const personF = (document.getElementById('eatInPersonPicker') || {}).value || 'ALL';
-      const noFilters = !searchQuery && catF === 'ALL' && personF === 'ALL' && eatInStabilityFilter === 'ALL' && eatInLoeFilter === 'ALL';
+      const noFilters = !searchQuery && catF === 'ALL' && personF === 'ALL' && eatInStabilityFilter === 'ALL' && eatInLoeFilter === 'ALL' && !eatInHighProteinOnly && eatInMealSlotFilter === 'ALL';
       const showThisWeek = (eatInBrowseMode === 'THIS_WEEK' && noFilters);
       const showCategoryLanding = (eatInBrowseMode === 'CATEGORIES' && noFilters);
 
@@ -8185,6 +8403,51 @@
         };
 
         const wrap = document.createElement('div');
+
+        // === LIVE DAILY FUEL BAR (v3.1) ===
+        const fuel = computeDailyFuelStats_();
+        const fuelBar = document.createElement('div');
+        const accentColor = fuel.inRange ? '#34d399' : '#fbbf24';
+        const bgGrad = fuel.inRange ? 'rgba(16,185,129,0.12)' : 'rgba(251,191,36,0.12)';
+        const borderCol = fuel.inRange ? 'rgba(16,185,129,0.45)' : 'rgba(251,191,36,0.45)';
+        fuelBar.style.cssText = `background:${bgGrad}; border:1px solid ${borderCol}; border-radius:14px; padding:12px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;`;
+        fuelBar.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:0.7rem; font-weight:900; text-transform:uppercase; letter-spacing:0.4px; color:${accentColor};">${fuel.inRange ? '✅ Daily Fuel On Target' : '⚠️ Fuel Check'}</div>
+              <div style="font-size:1.05rem; font-weight:900; color:#fff; margin-top:2px;">~${fuel.totalCal.toLocaleString()} kcal <span style="color:var(--text-muted); font-weight:700;">•</span> ${fuel.totalP}g P</div>
+              <div style="font-size:0.7rem; color:#cbd5e1;">Target: ${fuel.settings.calMin.toLocaleString()}–${fuel.settings.calMax.toLocaleString()} kcal • ${fuel.settings.protMin}–${fuel.settings.protMax}g P</div>
+            </div>
+            <button type="button" class="header-filter-btn" style="font-size:0.72rem; padding:6px 10px;" onclick="editFuelTargets_()" title="Edit daily targets">⚙️ Targets</button>
+          </div>
+          <div style="font-size:0.74rem; color:${accentColor}; font-weight:700; line-height:1.3;">${escapeHtml(fuel.fixMsg)}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="header-filter-btn ${fuel.settings.bridgeOn ? 'has-active' : ''}" style="font-size:0.72rem; padding:5px 10px;" onclick="toggleFuelBridge_()">${fuel.settings.bridgeOn ? '✓ ' : '+ '}PM Bridge (+225 kcal / +28g P)</button>
+            <button type="button" class="header-filter-btn ${fuel.settings.dateNightOn ? 'has-active' : ''}" style="font-size:0.72rem; padding:5px 10px;" onclick="toggleFuelDateNight_()">${fuel.settings.dateNightOn ? '✓ ' : '+ '}Date Night (2,600–2,650 kcal)</button>
+          </div>`;
+        wrap.appendChild(fuelBar);
+
+        // === GUIDED WEEKLY SLOT CHECKLIST (v3.1) ===
+        const wkBCount = items.filter(x => isPlanItemInSlot_(x, 'Weekday Breakfast')).length;
+        const wkEndCount = items.filter(x => isPlanItemInSlot_(x, 'Weekend Breakfast')).length;
+        const packCount = items.filter(x => isPlanItemInSlot_(x, 'Pack Lunch')).length;
+        const dinnerCount = items.filter(x => isPlanItemInSlot_(x, 'Dinner')).length;
+        const pantrySlotCount = items.filter(x => isPlanItemInSlot_(x, 'Pantry Backup')).length;
+
+        const checklist = document.createElement('div');
+        checklist.style.cssText = 'background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;';
+        checklist.innerHTML = `
+          <div style="font-size:0.76rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">📋 Guided Weekly Checklist (Tap to Pick)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="toggle-pill ${wkBCount >= 2 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Weekday Breakfast')">🌅 Weekday Bkfast (${wkBCount} / 2)</button>
+            <button type="button" class="toggle-pill ${wkEndCount >= 1 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Weekend Breakfast')">🥞 Weekend Bkfast (${wkEndCount} / 1)</button>
+            <button type="button" class="toggle-pill ${packCount >= 1 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Pack Lunch')">🥪 Pack Lunch (${packCount} / 1)</button>
+            <button type="button" class="toggle-pill ${dinnerCount >= 5 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Dinner')">🍽️ Dinners (${dinnerCount} / 5)</button>
+            <button type="button" class="toggle-pill ${fuel.settings.dateNightOn ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="toggleFuelDateNight_()">🍷 Date Night (${fuel.settings.dateNightOn ? '1' : '0'} / 1)</button>
+            <button type="button" class="toggle-pill ${pantrySlotCount >= 3 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Pantry Backup')">🥫 Pantry Reserve (${pantrySlotCount} / 3)</button>
+          </div>`;
+        wrap.appendChild(checklist);
+
         const freshHead = document.createElement('div');
         freshHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
         freshHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#fbbf24;">🥬 Eat First (Fresh)</div><span style="font-size:0.72rem; color:var(--text-muted);">${freshItems.length} meal${freshItems.length === 1 ? '' : 's'}</span>`;
@@ -8252,6 +8515,21 @@
         return;
       }
 
+      if (eatInSlotPickerMode && eatInMealSlotFilter !== 'ALL') {
+        const pickerHead = document.createElement('div');
+        pickerHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; margin-bottom:10px;';
+        pickerHead.innerHTML = `
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; color:#c7d2fe;">Picking: ${escapeHtml(eatInMealSlotFilter)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${eatInHighProteinOnly ? 'Showing 💪 High-Protein matches' : 'Showing all matching meals'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="setEatInHighProteinFilter(!eatInHighProteinOnly)">${eatInHighProteinOnly ? 'Show All' : '💪 HP Only'}</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="clearSlotPicker_()">← This Week</button>
+          </div>`;
+        grid.appendChild(pickerHead);
+      }
+
       if (!list.length) {
         grid.innerHTML = `<div style="text-align:center; padding:40px 20px; color:var(--text-muted);">
           <div style="font-size:2rem; margin-bottom:8px;">🍳</div>
@@ -8290,6 +8568,7 @@
           ? '<span class="rest-tag-pill rest-tag-family">🥫 Pantry</span>'
           : '<span class="rest-tag-pill" style="color:#fbbf24;">🥬 Fresh</span>';
         const loeIcon = m.loe === 'Easy' ? '⚡ Easy' : (m.loe === 'Project' ? '🔥 Project' : '🍳 Med');
+        const macroPill = formatMacroPillHtml_(m.calories, m.proteinG);
 
         card.innerHTML = `
           <div class="rest-card-thumb">${thumbHtml}</div>
@@ -8299,7 +8578,8 @@
                 <div class="card-title">${escapeHtml(m.name)}</div>
                 ${avgBadge}
               </div>
-              <div class="ratings-row" style="margin-top:6px;">
+              <div class="ratings-row" style="margin-top:6px; flex-wrap:wrap;">
+                ${macroPill}
                 <span class="rest-tag-pill">${loeIcon}</span>
                 ${stabPill}
               </div>
@@ -8312,6 +8592,21 @@
 
     function pickRandomEatInMeal() {
       const list = getFilteredEatInMeals();
+      if (eatInSlotPickerMode && eatInMealSlotFilter !== 'ALL') {
+        const pickerHead = document.createElement('div');
+        pickerHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; margin-bottom:10px;';
+        pickerHead.innerHTML = `
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; color:#c7d2fe;">Picking: ${escapeHtml(eatInMealSlotFilter)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${eatInHighProteinOnly ? 'Showing 💪 High-Protein matches' : 'Showing all matching meals'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="setEatInHighProteinFilter(!eatInHighProteinOnly)">${eatInHighProteinOnly ? 'Show All' : '💪 HP Only'}</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="clearSlotPicker_()">← This Week</button>
+          </div>`;
+        grid.appendChild(pickerHead);
+      }
+
       if (!list.length) { showToast('No meals match your current filters'); return; }
       const pick = list[Math.floor(Math.random() * Math.min(list.length, 10))];
       showToast('🎲 Tonight\'s dinner: ' + pick.name + '!');
@@ -8819,9 +9114,15 @@
         ? `<img src="${photo}" style="cursor:pointer;" onclick="openPhotoLightbox('${photo}')" referrerpolicy="no-referrer">`
         : `<div class="rest-emoji-cover">${getEatInIcon(m.category)}</div><div class="rest-cat-mini">${escapeHtml(m.category)}</div>`;
 
+      const effCal = Number(v.calories || m.calories) || 0;
+      const effProt = Number(v.proteinG || m.proteinG) || 0;
+      const effNote = String(v.parentPlateNote || m.parentPlateNote || '').trim();
+      const evmMacroPill = formatMacroPillHtml_(effCal, effProt);
       document.getElementById('evmTagsWrap').innerHTML = `
+        ${evmMacroPill}
         <span class="rest-tag-pill ${v.stability === 'Pantry' ? 'rest-tag-family' : ''}">${v.stability === 'Pantry' ? '🥫 Pantry / Freezer' : '🥬 Needs Fresh'}</span>
         ${m.lastMade ? `<span class="rest-tag-pill">🍳 Last: ${m.lastMade}</span>` : ''}
+        ${effNote ? `<div style="width:100%; margin-top:6px; padding:7px 10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:9px; font-size:0.74rem; color:#d1fae5; line-height:1.35;"><strong>💪 Derek's Plate:</strong> ${escapeHtml(effNote)}</div>` : ''}
       `;
 
       // Parse structured recipe (Prep, Cook, Total, Servings, Ingredients, Directions) with slot token resolution
@@ -9351,6 +9652,11 @@
       document.getElementById('efLoe').value = isEdit ? (existing.loe || 'Easy') : 'Easy';
       document.getElementById('efStability').value = isEdit ? (existing.stability || 'Pantry') : 'Pantry';
       document.getElementById('efSource').value = isEdit ? (existing.source || '') : '';
+      if (document.getElementById('efMealSlot')) document.getElementById('efMealSlot').value = isEdit ? (existing.mealSlot || (existing.category === 'Sides' ? 'Side' : (existing.category === 'Breakfast' ? 'Weekday Breakfast' : 'Dinner'))) : 'Dinner';
+      if (document.getElementById('efIsHighProtein')) document.getElementById('efIsHighProtein').checked = isEdit ? !!(existing.isHighProtein || Number(existing.proteinG) >= 35) : false;
+      if (document.getElementById('efCalories')) document.getElementById('efCalories').value = isEdit && existing.calories ? existing.calories : '';
+      if (document.getElementById('efProteinG')) document.getElementById('efProteinG').value = isEdit && existing.proteinG ? existing.proteinG : '';
+      if (document.getElementById('efParentPlateNote')) document.getElementById('efParentPlateNote').value = isEdit ? (existing.parentPlateNote || '') : '';
       document.getElementById('efIngredientsInput').value = (parsed && parsed.ingredients) ? parsed.ingredients.map(i => `• ${i}`).join('\n') : '';
       document.getElementById('efDirectionsInput').value = (parsed && parsed.directions) ? parsed.directions.map((d, idx) => `${idx + 1}. ${d}`).join('\n') : '';
       document.getElementById('efNotes').value = isEdit ? (existing.notes || '') : '';
@@ -9403,6 +9709,11 @@
         source,
         recipe: structuredRecipe,
         notes,
+        mealSlot: (document.getElementById('efMealSlot') || {}).value || 'Dinner',
+        isHighProtein: !!((document.getElementById('efIsHighProtein') || {}).checked),
+        calories: parseInt((document.getElementById('efCalories') || {}).value || '0', 10) || 0,
+        proteinG: parseInt((document.getElementById('efProteinG') || {}).value || '0', 10) || 0,
+        parentPlateNote: ((document.getElementById('efParentPlateNote') || {}).value || '').trim(),
         photoBase64: compressed ? compressed.base64 : '',
         photoMimeType: compressed ? compressed.mimeType : ''
       };
@@ -9501,7 +9812,11 @@
         category: m.category,
         loe: v.loe || m.loe || 'Easy',
         stability: v.stability || m.stability || 'Pantry',
-        recipe: v.recipe || m.recipe || ''
+        recipe: v.recipe || m.recipe || '',
+        mealSlot: m.mealSlot || (m.category === 'Breakfast' ? 'Weekday Breakfast' : (m.category === 'Sides' ? 'Side' : 'Dinner')),
+        calories: Number(v.calories || m.calories) || 0,
+        proteinG: Number(v.proteinG || m.proteinG) || 0,
+        packLeftovers: (m.mealSlot === 'Dinner' || (!m.mealSlot && m.category !== 'Breakfast' && m.category !== 'Sides'))
       };
 
       postEatInApi(payload, (res) => {
@@ -9769,6 +10084,16 @@
           return;
         }
         ingList.forEach(part => {
+          // 1.5x Meat Scaling for Work Leftovers (v3.1)
+          if (plan.packLeftovers && /\b(chicken|beef|steak|sirloin|ribeye|turkey|pork|sausage|salmon|meatballs|patties)\b/i.test(part) && !/1\.5x|leftovers/i.test(part)) {
+            const numMatch = part.match(/^(\d+(?:\.\d+)?)\s*(lbs?|oz)\b/i);
+            if (numMatch) {
+              const scaled = Math.round(parseFloat(numMatch[1]) * 1.5 * 10) / 10;
+              part = part.replace(numMatch[0], `${scaled} ${numMatch[2]}`) + ' (1.5× for leftovers)';
+            } else {
+              part = `${part} (1.5× for leftovers)`;
+            }
+          }
           const lower = part.toLowerCase();
           // Butter Staple Normalization: merge butter / unsalted butter into a single "Butter" entry
           if (isButterIngredient_(part)) {
@@ -10054,6 +10379,21 @@
 
     function copyWalmartSparkyPrompt() {
       const list = getItemsForBucket('WMT');
+      if (eatInSlotPickerMode && eatInMealSlotFilter !== 'ALL') {
+        const pickerHead = document.createElement('div');
+        pickerHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; margin-bottom:10px;';
+        pickerHead.innerHTML = `
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; color:#c7d2fe;">Picking: ${escapeHtml(eatInMealSlotFilter)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${eatInHighProteinOnly ? 'Showing 💪 High-Protein matches' : 'Showing all matching meals'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="setEatInHighProteinFilter(!eatInHighProteinOnly)">${eatInHighProteinOnly ? 'Show All' : '💪 HP Only'}</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="clearSlotPicker_()">← This Week</button>
+          </div>`;
+        grid.appendChild(pickerHead);
+      }
+
       if (!list.length) { showToast('No Walmart items left to copy!'); return; }
       const promptText = `Add these groceries to my cart (use my usual brands if I've bought them before):\n` + list.map(x => `- ${x}`).join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -10065,6 +10405,21 @@
 
     function shareOrCopyGoBuyList(forceCopy) {
       const list = getItemsForBucket('GOBUY');
+      if (eatInSlotPickerMode && eatInMealSlotFilter !== 'ALL') {
+        const pickerHead = document.createElement('div');
+        pickerHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; margin-bottom:10px;';
+        pickerHead.innerHTML = `
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; color:#c7d2fe;">Picking: ${escapeHtml(eatInMealSlotFilter)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${eatInHighProteinOnly ? 'Showing 💪 High-Protein matches' : 'Showing all matching meals'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="setEatInHighProteinFilter(!eatInHighProteinOnly)">${eatInHighProteinOnly ? 'Show All' : '💪 HP Only'}</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="clearSlotPicker_()">← This Week</button>
+          </div>`;
+        grid.appendChild(pickerHead);
+      }
+
       if (!list.length) { showToast('No Go Buy items left!'); return; }
       const text = `🛒 Go Buy (Kroger / WinCo):\n` + list.map(x => `☐ ${x}`).join('\n');
       if (!forceCopy && navigator.share) {
@@ -10187,6 +10542,12 @@
         </div>
       </div>
 
+      <!-- Live Your Plate Macro Bar (v3.1) -->
+      <div id="mcMacroBar" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:10px; padding:8px 12px; margin:6px 0 4px 0; display:none; flex-direction:column; gap:3px;">
+        <div id="mcMacroHeadline" style="font-size:0.8rem; font-weight:900; color:#6ee7b7;">Your Plate: ~0 kcal • 0g P</div>
+        <div id="mcMacroNote" style="font-size:0.72rem; color:#d1fae5; line-height:1.3; display:none;"></div>
+      </div>
+
       <div id="mcBody" style="flex:1; overflow-y:auto; padding:10px 2px 14px 2px; display:flex; flex-direction:column; gap:16px;">
         <!-- STEP 1: Variation + Persistent In-Flow Add / Import -->
         <div id="mcStep1Pane" style="display:flex; flex-direction:column; gap:12px;">
@@ -10271,12 +10632,25 @@
         <div id="mcStep3Pane" style="display:none; flex-direction:column; gap:14px;">
           <div id="mcSummaryBox" class="mc-summary-card"></div>
 
+          <!-- 1.5x Meat for Work Leftovers Toggle (v3.1) -->
+          <div id="mcPackLeftoversWrap" style="display:none; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; padding:10px 12px;">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.84rem; font-weight:800; color:#e0e7ff;">
+              <input type="checkbox" id="mcPackLeftoversToggle" checked onchange="mcState.packLeftovers = this.checked; renderMealConfigurator();" style="width:19px; height:19px; accent-color:var(--emerald);">
+              <span>📦 1.5× Meat for Work Leftovers</span>
+            </label>
+            <div style="font-size:0.71rem; color:#c7d2fe; margin-top:3px; padding-left:29px;">Counts toward Work Lunch average &amp; scales meat line in Walmart Sparky.</div>
+          </div>
+
           <div id="mcSidesSection">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:8px;">
-              <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Sides &amp; Veggies (<span id="mcSideCountBadge">0/3</span>)</span>
+              <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Quick Veggie Chips (<span id="mcSideCountBadge">0/3</span>)</span>
               <span id="mcSeasonBadge" style="font-size:0.72rem; color:var(--emerald); font-weight:700;"></span>
             </div>
-            <div id="mcSidesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div id="mcQuickVeggieChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+            <details id="mcMoreSidesDetails" style="background:var(--surface-elevated); border:1px solid var(--border); border-radius:12px; padding:8px 10px;">
+              <summary style="font-size:0.8rem; font-weight:800; color:#cbd5e1; cursor:pointer; list-style:none;">More Sides ▾</summary>
+              <div id="mcSidesList" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
+            </details>
           </div>
         </div>
       </div>
@@ -10929,6 +11303,21 @@
       const firstVer = variations.length ? variations[0] : null;
       const slotInit = applyVersionSlotDefaults_(schema, firstVer);
 
+      // Smart High-Protein leanest protein default when HP mode is active (v3.1)
+      let defaultProteinKey = proteinKeys.length ? proteinKeys[0] : null;
+      if (eatInHighProteinOnly && proteinKeys.length > 1) {
+        const leanKey = proteinKeys.find(k => /93\/7|chicken breast|sirloin|turkey|lean/i.test(k));
+        if (leanKey) defaultProteinKey = leanKey;
+      }
+      if (eatInHighProteinOnly && schema.slots) {
+        Object.keys(schema.slots).forEach(sk => {
+          const opts = (schema.slots[sk] && schema.slots[sk].options) || {};
+          const leanOpt = Object.keys(opts).find(ok => /93\/7|sirloin|chicken breast|turkey|lean/i.test((opts[ok].label || '') + ' ' + ok));
+          if (leanOpt) slotInit.slotValues[sk] = leanOpt;
+        });
+      }
+      const isDinnerSlot = (meal.mealSlot === 'Dinner') || (!meal.mealSlot && meal.category !== 'Breakfast' && meal.category !== 'Sides');
+
       mcState = {
         step: 1,
         meal,
@@ -10936,12 +11325,13 @@
         variations,
         version: firstVer,
         styleKey: styleKeys.length ? styleKeys[0] : null,
-        proteinKey: proteinKeys.length ? proteinKeys[0] : null,
+        proteinKey: defaultProteinKey,
         makeVsBuyMode: 'buy',
         slotValues: slotInit.slotValues,
         addons: slotInit.addons,
         sideMeals: [],
-        sideVariations: {}
+        sideVariations: {},
+        packLeftovers: isDinnerSlot
       };
 
       document.getElementById('mcMealTitle').textContent = meal.name || 'Configure Meal';
@@ -11191,7 +11581,49 @@
       const noSwapsNote = document.getElementById('mcNoSwapsNote');
       if (noSwapsNote) noSwapsNote.style.display = hasAnyStep2Controls ? 'none' : 'block';
 
-      // --- STEP 3: SIDES & VEGGIES (UP TO 3) + COMPACT SUMMARY ---
+      // --- LIVE YOUR PLATE MACRO BAR (v3.1) ---
+      const macroBar = document.getElementById('mcMacroBar');
+      const macroHead = document.getElementById('mcMacroHeadline');
+      const macroNote = document.getElementById('mcMacroNote');
+      const baseCal = Number((mcState.version && mcState.version.calories) || m.calories) || 0;
+      const baseP = Number((mcState.version && mcState.version.proteinG) || m.proteinG) || 0;
+      const sideCal = (mcState.sideMeals || []).reduce((acc, s) => acc + (Number(s.cal || s.calories) || 65), 0);
+      const sideP = (mcState.sideMeals || []).reduce((acc, s) => acc + (Number(s.p || s.proteinG) || 2), 0);
+      let adjCal = baseCal + sideCal;
+      let adjP = baseP + sideP;
+      const cutChoice = (mcState.slotValues && mcState.slotValues.cut) || '';
+      if (/sirloin/i.test(cutChoice) && adjCal > 650) adjCal -= 200;
+      if (mcState.makeVsBuyMode === 'buy' && schema.makeVsBuy) adjCal = Math.max(0, adjCal);
+      const plateNoteText = String((mcState.version && mcState.version.parentPlateNote) || m.parentPlateNote || '').trim();
+      if (macroBar && macroHead) {
+        if (adjCal > 0 || adjP > 0 || plateNoteText) {
+          macroBar.style.display = 'flex';
+          macroHead.textContent = (adjCal > 0 || adjP > 0)
+            ? `Your Plate: ~${adjCal} kcal • ${adjP}g P`
+            : '💪 Plate Guidance';
+          if (macroNote) {
+            if (plateNoteText) {
+              macroNote.style.display = 'block';
+              macroNote.textContent = plateNoteText;
+            } else {
+              macroNote.style.display = 'none';
+            }
+          }
+        } else {
+          macroBar.style.display = 'none';
+        }
+      }
+
+      // --- 1.5x MEAT FOR WORK LEFTOVERS TOGGLE (v3.1) ---
+      const plWrap = document.getElementById('mcPackLeftoversWrap');
+      const plToggle = document.getElementById('mcPackLeftoversToggle');
+      const isDinnerMeal = (m.mealSlot === 'Dinner') || (!m.mealSlot && m.category !== 'Breakfast' && m.category !== 'Sides');
+      if (plWrap && plToggle) {
+        plWrap.style.display = isDinnerMeal ? 'block' : 'none';
+        plToggle.checked = !!mcState.packLeftovers;
+      }
+
+      // --- STEP 3: QUICK VEGGIE CHIPS (7) + COLLAPSED MORE SIDES (v3.1) ---
       const selectedSides = Array.isArray(mcState.sideMeals) ? mcState.sideMeals : [];
       const sideCountEl = document.getElementById('mcSideCountBadge');
       if (sideCountEl) sideCountEl.textContent = `${selectedSides.length}/3`;
@@ -11199,6 +11631,40 @@
       const season = getCurrentSeason_();
       const seasonEl = document.getElementById('mcSeasonBadge');
       if (seasonEl) seasonEl.textContent = `☀️ ${season} Season`;
+
+      const qvWrap = document.getElementById('mcQuickVeggieChips');
+      if (qvWrap) {
+        qvWrap.innerHTML = '';
+        QUICK_VEGGIE_CHIPS_.forEach(chip => {
+          const isSel = selectedSides.some(x => x.id === chip.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-pill' + (isSel ? ' active' : '');
+          btn.style.cssText = 'padding:8px 12px; font-size:0.78rem; font-weight:800; border-radius:999px;';
+          btn.textContent = `${isSel ? '✓ ' : '+ '}${chip.name}`;
+          btn.onclick = () => {
+            if (isSel) {
+              mcState.sideMeals = selectedSides.filter(x => x.id !== chip.id);
+            } else {
+              if (selectedSides.length >= 3) {
+                showToast('Max 3 sides per meal — tap one to swap.');
+                return;
+              }
+              mcState.sideMeals = [...selectedSides, {
+                id: chip.id,
+                name: chip.name,
+                recipe: chip.ing,
+                cal: chip.cal,
+                p: chip.p,
+                isGiantProduce: !!chip.isGiantProduce,
+                isQuickVeggie: true
+              }];
+            }
+            renderMealConfigurator();
+          };
+          qvWrap.appendChild(btn);
+        });
+      }
 
       const sidesWrap = document.getElementById('mcSidesList');
       if (sidesWrap) {
@@ -11519,6 +11985,12 @@
         directionsText: finalDirs.join('\n')
       });
 
+      const calcCal = Number((v && v.calories) || m.calories) || 0;
+      const calcP = Number((v && v.proteinG) || m.proteinG) || 0;
+      const sideCalSum = selectedSides.reduce((a, s) => a + (Number(s.cal || s.calories) || 65), 0);
+      const sidePSum = selectedSides.reduce((a, s) => a + (Number(s.p || s.proteinG) || 2), 0);
+      const finalSlot = m.mealSlot || (m.category === 'Breakfast' ? 'Weekday Breakfast' : (m.category === 'Sides' ? 'Side' : 'Dinner'));
+
       return {
         mealId: m.id,
         versionId: (v && v.id && !String(v.id).startsWith('ver_local_')) ? v.id : '',
@@ -11532,7 +12004,11 @@
         mergedIngredients: merged,
         sideMealId: selectedSides.map(s => s.id).filter(Boolean).join(', '),
         sideMealName: selectedSides.map(s => s.name).filter(Boolean).join(', '),
-        isGiantProduce: isGiant
+        isGiantProduce: isGiant,
+        mealSlot: finalSlot,
+        calories: calcCal ? (calcCal + sideCalSum) : 0,
+        proteinG: calcP ? (calcP + sidePSum) : 0,
+        packLeftovers: !!mcState.packLeftovers && finalSlot === 'Dinner'
       };
     }
 
