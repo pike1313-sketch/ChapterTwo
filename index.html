@@ -949,6 +949,125 @@
       padding: 14px;
       margin-bottom: 12px;
     }
+    /* v4.0 Eat In Healthy 2027 Fuel Dashboard & Clean Cards */
+    .eatin-fuel-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .eatin-fuel-card.on-target {
+      background: linear-gradient(160deg, rgba(16,185,129,0.13), rgba(15,23,42,0.92));
+      border-color: rgba(16,185,129,0.45);
+    }
+    .eatin-fuel-card.off-target {
+      background: linear-gradient(160deg, rgba(251,191,36,0.12), rgba(15,23,42,0.92));
+      border-color: rgba(251,191,36,0.42);
+    }
+    .eatin-fuel-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .eatin-fuel-status {
+      font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.45px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .eatin-fuel-bars {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .eatin-metric-box {
+      background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 9px 10px;
+    }
+    .eatin-metric-label {
+      font-size: 0.66rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .eatin-metric-val {
+      font-size: 0.98rem; font-weight: 900; color: #fff; margin: 2px 0 6px 0;
+    }
+    .eatin-bar-track {
+      height: 6px; width: 100%; border-radius: 999px;
+      background: rgba(255,255,255,0.09); overflow: hidden;
+    }
+    .eatin-bar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.25s ease;
+    }
+    .eatin-bar-fill.ok { background: linear-gradient(90deg, #10b981, #34d399); }
+    .eatin-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .eatin-bar-fill.over { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .eatin-fuel-toggles {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    }
+    .eatin-toggle-chip {
+      border: 1px solid var(--border); background: rgba(15,23,42,0.7); color: #cbd5e1;
+      border-radius: 999px; padding: 6px 11px; font-size: 0.72rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.15s;
+    }
+    .eatin-toggle-chip.active {
+      background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.55); color: #6ee7b7;
+    }
+    .eatin-toggle-chip.accent.active {
+      background: rgba(99,102,241,0.22); border-color: rgba(99,102,241,0.55); color: #c7d2fe;
+    }
+    .eatin-slot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; margin-bottom: 14px;
+    }
+    .eatin-slot-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .eatin-slot-tile {
+      border: 1px solid var(--border); background: var(--surface-elevated);
+      border-radius: 12px; padding: 9px 10px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px; transition: border-color 0.15s, background 0.15s;
+    }
+    .eatin-slot-tile.done {
+      background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.45);
+    }
+    .eatin-slot-tile-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      font-size: 0.76rem; font-weight: 800; color: #f1f5f9;
+    }
+    .eatin-slot-count {
+      font-size: 0.7rem; font-weight: 900; color: var(--text-muted);
+    }
+    .eatin-slot-tile.done .eatin-slot-count { color: #34d399; }
+    .eatin-plan-card {
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column;
+      gap: 9px; margin-bottom: 8px;
+    }
+    .eatin-plan-card.next-up { border-color: rgba(99,102,241,0.58); }
+    .eatin-section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 14px 0 8px 0;
+    }
+    .eatin-quick-add-btn {
+      flex: none; min-width: 58px; height: 30px; border-radius: 8px;
+      border: 1px solid rgba(99,102,241,0.45); background: rgba(99,102,241,0.16);
+      color: #c7d2fe; font-size: 0.72rem; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 8px;
+    }
+    .eatin-quick-add-btn.added {
+      border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.16); color: #6ee7b7;
+    }
+    .eatin-plate-note {
+      font-size: 0.69rem; color: #94a3b8; margin-top: 4px; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .eatin-picker-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; background: rgba(99,102,241,0.14);
+      border: 1px solid rgba(99,102,241,0.4); border-radius: 12px; margin-bottom: 10px;
+    }
+    .eatin-fuel-breakdown {
+      font-size: 0.69rem; color: #94a3b8; line-height: 1.35;
+    }
     .mc-slot-preview {
       background: rgba(15, 23, 42, 0.7);
       border: 1px solid var(--border);
@@ -1840,17 +1959,16 @@
   <main id="tabEatIn" class="tab-content">
     <div class="sticky-tab-top">
       <div class="segmented-3 eatin-mode-bar" id="eatInModeBar">
-        <button type="button" class="seg-btn active" data-emode="PLAN" onclick="setEatInTopMode('PLAN')">📅 Plan (<span id="mealPlanBtnCount">0</span>)</button>
+        <button type="button" class="seg-btn active" data-emode="PLAN" onclick="setEatInTopMode('PLAN')">📅 Plan &amp; Shop (<span id="mealPlanBtnCount">0</span>)</button>
         <button type="button" class="seg-btn" data-emode="COOK" onclick="setEatInTopMode('COOK')">👨‍🍳 Cook</button>
-        <button type="button" class="seg-btn" data-emode="RESEARCH" onclick="setEatInTopMode('RESEARCH')">🔬 Research / Add</button>
+        <button type="button" class="seg-btn" data-emode="RESEARCH" onclick="setEatInTopMode('RESEARCH')">➕ Add / Fix</button>
       </div>
       <div class="eatin-sub-bar" id="eatInQuickRow">
         <button type="button" class="header-filter-btn has-active" style="white-space:nowrap;" data-equick="THIS_WEEK" onclick="setEatInQuickPreset('THIS_WEEK')">📅 This Week</button>
+        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="LIBRARY" onclick="setEatInQuickPreset('FAVS')">📚 Library</button>
         <button type="button" class="header-filter-btn" style="white-space:nowrap;" id="eatInHpQuickBtn" data-equick="HIGH_PROTEIN" onclick="toggleEatInHighProteinQuick()">💪 High Protein</button>
-        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="SHOP" onclick="openMealPlanModal('SHOP')">🛒 Grocery List</button>
-        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="CATEGORIES" onclick="setEatInQuickPreset('CATEGORIES')">📂 All Meals</button>
-        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="FAVS" onclick="setEatInQuickPreset('FAVS')">🏆 Favs</button>
-        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="PICK" onclick="pickRandomEatInMeal()">🎲 Pick</button>
+        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="CATEGORIES" onclick="setEatInQuickPreset('CATEGORIES')">🗂️ Categories</button>
+        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="SHOP" onclick="openMealPlanModal('SHOP')">🛒 Shop</button>
       </div>
     </div>
 
@@ -2908,6 +3026,40 @@
         <button type="button" id="btnShopPrimaryAction" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900;" onclick="runShopPrimaryAction()">✨ Copy for Walmart Sparky</button>
         <button type="button" id="btnShopSecondaryAction" class="btn-act btn-goodreads" style="flex:none; padding:12px 14px;" onclick="runShopSecondaryAction()">📤 Share</button>
         <button type="button" class="btn-act btn-close" style="flex:none; padding:12px 12px;" title="Reset Have It &amp; Checked items" onclick="clearCheckedShopItems()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Fuel Targets Modal -->
+  <div class="modal-overlay" id="fuelTargetsModal" onclick="if(event.target===this) closeFuelTargetsModal_()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:1.05rem; font-weight:900; color:#fff;">⚙️ Daily Fuel Targets</div>
+        <button type="button" class="btn-act btn-close" style="flex:none; padding:6px 12px;" onclick="closeFuelTargetsModal_()">✕</button>
+      </div>
+      <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:14px;">Set your normal-day calorie and protein ranges for the weekly planner.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
+          Calorie Min (kcal)
+          <input type="number" id="ftCalMin" class="form-input" inputmode="numeric" placeholder="1950">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
+          Calorie Max (kcal)
+          <input type="number" id="ftCalMax" class="form-input" inputmode="numeric" placeholder="2000">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
+          Protein Min (g)
+          <input type="number" id="ftProtMin" class="form-input" inputmode="numeric" placeholder="160">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
+          Protein Max (g)
+          <input type="number" id="ftProtMax" class="form-input" inputmode="numeric" placeholder="175">
+        </label>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; min-height:44px;" onclick="saveFuelTargetsModal_()">Save Targets</button>
+        <button type="button" class="btn-act btn-close" style="flex:none; padding:0 16px; min-height:44px;" onclick="resetFuelTargetsModal_()">Reset 2027</button>
       </div>
     </div>
   </div>
@@ -7863,19 +8015,44 @@
     }
     function editFuelTargets_() {
       const s = getFuelSettings_();
-      const calStr = prompt('Normal Day Calorie Target Range (e.g. 1950-2000):', `${s.calMin}-${s.calMax}`);
-      if (calStr !== null) {
-        const parts = calStr.split(/[-–]/).map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 500);
-        if (parts.length >= 2) { s.calMin = parts[0]; s.calMax = parts[1]; }
-        else if (parts.length === 1) { s.calMin = parts[0] - 50; s.calMax = parts[0]; }
-      }
-      const pStr = prompt('Daily Protein Target Range in grams (e.g. 160-175):', `${s.protMin}-${s.protMax}`);
-      if (pStr !== null) {
-        const parts = pStr.split(/[-–]/).map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 40);
-        if (parts.length >= 2) { s.protMin = parts[0]; s.protMax = parts[1]; }
-        else if (parts.length === 1) { s.protMin = parts[0]; s.protMax = parts[0] + 15; }
-      }
+      const elMin = document.getElementById('ftCalMin');
+      const elMax = document.getElementById('ftCalMax');
+      const elPMin = document.getElementById('ftProtMin');
+      const elPMax = document.getElementById('ftProtMax');
+      if (elMin) elMin.value = s.calMin;
+      if (elMax) elMax.value = s.calMax;
+      if (elPMin) elPMin.value = s.protMin;
+      if (elPMax) elPMax.value = s.protMax;
+      const modal = document.getElementById('fuelTargetsModal');
+      if (modal) modal.classList.add('open');
+    }
+    function closeFuelTargetsModal_() {
+      const modal = document.getElementById('fuelTargetsModal');
+      if (modal) modal.classList.remove('open');
+    }
+    function saveFuelTargetsModal_() {
+      const s = getFuelSettings_();
+      const cMin = parseInt((document.getElementById('ftCalMin') || {}).value, 10);
+      const cMax = parseInt((document.getElementById('ftCalMax') || {}).value, 10);
+      const pMin = parseInt((document.getElementById('ftProtMin') || {}).value, 10);
+      const pMax = parseInt((document.getElementById('ftProtMax') || {}).value, 10);
+      if (!isNaN(cMin) && cMin >= 800) s.calMin = cMin;
+      if (!isNaN(cMax) && cMax >= s.calMin) s.calMax = cMax;
+      else if (!isNaN(cMin)) s.calMax = s.calMin + 50;
+      if (!isNaN(pMin) && pMin >= 40) s.protMin = pMin;
+      if (!isNaN(pMax) && pMax >= s.protMin) s.protMax = pMax;
+      else if (!isNaN(pMin)) s.protMax = s.protMin + 15;
       saveFuelSettings_(s);
+      closeFuelTargetsModal_();
+      showToast('✅ Daily targets saved');
+      renderEatIn();
+    }
+    function resetFuelTargetsModal_() {
+      const s = getFuelSettings_();
+      s.calMin = 1950; s.calMax = 2000; s.protMin = 160; s.protMax = 175;
+      saveFuelSettings_(s);
+      closeFuelTargetsModal_();
+      showToast('↩ Reset to 2027 defaults');
       renderEatIn();
     }
     function openSlotPicker_(slotName) {
@@ -7927,26 +8104,42 @@
       const lunchPool = items.filter(x => isPlanItemInSlot_(x, 'Pack Lunch') || (isPlanItemInSlot_(x, 'Dinner') && x.packLeftovers));
       const dinners = items.filter(x => isPlanItemInSlot_(x, 'Dinner'));
 
-      const bCal = avgOf(wkB, 'calories') || 425;
-      const bP = avgOf(wkB, 'proteinG') || 43;
-      const lCal = avgOf(lunchPool, 'calories') || 510;
-      const lP = avgOf(lunchPool, 'proteinG') || 49;
-      const dCal = avgOf(dinners, 'calories') || 640;
-      const dP = avgOf(dinners, 'proteinG') || 49;
+      const rawBCal = avgOf(wkB, 'calories'), rawBP = avgOf(wkB, 'proteinG');
+      const rawLCal = avgOf(lunchPool, 'calories'), rawLP = avgOf(lunchPool, 'proteinG');
+      const rawDCal = avgOf(dinners, 'calories'), rawDP = avgOf(dinners, 'proteinG');
+
+      const bEst = !rawBCal, lEst = !rawLCal, dEst = !rawDCal;
+      const bCal = rawBCal || 425, bP = rawBP || 43;
+      const lCal = rawLCal || 510, lP = rawLP || 49;
+      const dCal = rawDCal || 640, dP = rawDP || 49;
       const bridgeCal = s.bridgeOn ? 225 : 0;
       const bridgeP = s.bridgeOn ? 28 : 0;
 
       const totalCal = bCal + lCal + dCal + bridgeCal;
       const totalP = bP + lP + dP + bridgeP;
+      const hasAny = wkB.length > 0 || lunchPool.length > 0 || dinners.length > 0;
+      const estSlots = [];
+      if (bEst) estSlots.push('Bkfast');
+      if (lEst) estSlots.push('Lunch');
+      if (dEst) estSlots.push('Dinner');
+
       const calOk = totalCal >= (s.calMin - 100) && totalCal <= s.calMax;
       const protOk = totalP >= s.protMin && totalP <= (s.protMax + 20);
       const inRange = totalCal <= s.calMax && totalP >= s.protMin;
+      const calPct = Math.min(100, Math.round((totalCal / Math.max(1, s.calMax)) * 100));
+      const protPct = Math.min(100, Math.round((totalP / Math.max(1, s.protMin)) * 100));
+
       let fixMsg = '';
-      if (totalCal > s.calMax) fixMsg = `~${totalCal - s.calMax} kcal over — swap Ribeye for Sirloin or skip Afternoon Bridge.`;
-      else if (totalP < s.protMin) fixMsg = `${s.protMin - totalP}g protein short — turn on Afternoon Bridge (+28g P) or pick a 50g+ dinner.`;
+      if (!hasAny) fixMsg = 'Add meals below to replace baseline estimates with your real weekly fuel.';
+      else if (totalCal > s.calMax) fixMsg = `~${totalCal - s.calMax} kcal over — swap Ribeye for Sirloin or toggle off PM Bridge.`;
+      else if (totalP < s.protMin) fixMsg = `${s.protMin - totalP}g protein short — toggle PM Bridge (+28g P) or pick a 50g+ dinner.`;
       else fixMsg = `On target for Derek's 2027 goal${s.dateNightOn ? ' • Date Night reserved (2,600–2,650 kcal)' : ''}!`;
 
-      return { settings: s, totalCal, totalP, inRange, calOk, protOk, fixMsg, bCal, bP, lCal, lP, dCal, dP, bridgeCal, bridgeP, hasAny: wkB.length || lunchPool.length || dinners.length };
+      return {
+        settings: s, totalCal, totalP, inRange, calOk, protOk, calPct, protPct,
+        fixMsg, bCal, bP, lCal, lP, dCal, dP, bEst, lEst, dEst, estSlots,
+        bridgeCal, bridgeP, hasAny
+      };
     }
     let eatInLoeFilter = 'ALL';       // 'ALL' | 'Easy' | 'Medium' | 'Project'
     let eatInAiFixStatusText = 'Ready — upgrades core meals & fills any missing recipe details in one click.';
@@ -8160,14 +8353,16 @@
         active = 'THIS_WEEK';
       } else if (eatInBrowseMode === 'CATEGORIES' && !searchQuery && catVal === 'ALL' && perVal === 'ALL' && eatInStabilityFilter === 'ALL' && eatInLoeFilter === 'ALL') {
         active = 'CATEGORIES';
-      } else if (eatInBrowseMode === 'LIST' && eatInStabilityFilter === 'ALL' && eatInLoeFilter === 'ALL' && catVal === 'ALL') {
-        active = 'FAVS';
+      } else if (eatInBrowseMode === 'LIST') {
+        active = 'LIBRARY';
       }
       document.querySelectorAll('#eatInQuickRow button').forEach(btn => {
         if (btn.dataset.equick === 'HIGH_PROTEIN') {
           btn.classList.toggle('has-active', eatInHighProteinOnly);
+        } else if (btn.dataset.equick === 'LIBRARY') {
+          btn.classList.toggle('has-active', active === 'LIBRARY' && !eatInSlotPickerMode);
         } else {
-          btn.classList.toggle('has-active', !eatInHighProteinOnly && btn.dataset.equick === active);
+          btn.classList.toggle('has-active', btn.dataset.equick === active);
         }
       });
     }
@@ -8248,10 +8443,6 @@
       const pantryCount = all.filter(m => m.stability === 'Pantry').length;
       const easyCount = all.filter(m => m.loe === 'Easy').length;
 
-      if (document.getElementById('eRbTotal')) document.getElementById('eRbTotal').textContent = all.length;
-      if (document.getElementById('eRbVersions')) document.getElementById('eRbVersions').textContent = `${totalVersions} versions`;
-      if (document.getElementById('eRbPantry')) document.getElementById('eRbPantry').textContent = pantryCount;
-      if (document.getElementById('eRbEasy')) document.getElementById('eRbEasy').textContent = easyCount;
       if (document.getElementById('mealPlanBtnCount')) document.getElementById('mealPlanBtnCount').textContent = (mealPlanItems || []).length;
 
       const catF = (document.getElementById('eatInCategoryPicker') || {}).value || 'ALL';
@@ -8289,22 +8480,32 @@
               <div style="font-size:0.94rem; font-weight:900; color:#fff; margin-bottom:6px;">No meals queued for this week</div>
               <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;">Pick a meal from Plan mode or roll a random dinner to start Cook Mode.</div>
               <div style="display:flex; gap:8px; justify-content:center;">
-                <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:800; padding:10px 14px;" onclick="setEatInQuickPreset('CATEGORIES')">📂 Browse Meals</button>
-                <button type="button" class="btn-act" style="background:var(--surface); border:1px solid var(--border); color:#fff; font-weight:800; padding:10px 14px;" onclick="pickRandomEatInMeal()">🎲 Pick Dinner</button>
+                <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:800; padding:10px 14px;" onclick="setEatInQuickPreset('THIS_WEEK')">📅 Plan This Week</button>
+                <button type="button" class="btn-act" style="background:var(--surface); border:1px solid var(--border); color:#fff; font-weight:800; padding:10px 14px;" onclick="setEatInQuickPreset('FAVS')">📚 Browse Library</button>
               </div>
             </div>`;
         } else {
           ordered.forEach((item, idx) => {
             const card = document.createElement('div');
-            card.style.cssText = 'background:var(--surface-elevated); border:1px solid ' + (idx === 0 ? 'rgba(99,102,241,0.55)' : 'var(--border)') + '; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; margin-bottom:10px;';
+            card.className = 'eatin-plan-card' + (idx === 0 ? ' next-up' : '');
             const loeIcon = item.loe === 'Easy' ? '⚡ Easy' : (item.loe === 'Project' ? '🔥 Project' : '🍳 Med');
             const stabBadge = item.stability === 'Pantry' ? '🥫 Pantry' : '🥬 Fresh';
+            const macroPill = formatMacroPillHtml_(item.calories, item.proteinG);
+            const parentMeal = (eatInMeals || []).find(m => m.id === item.mealId);
+            const plateNote = parentMeal && parentMeal.parentPlateNote ? parentMeal.parentPlateNote : '';
             card.innerHTML = `
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <div>
+                <div style="min-width:0; flex:1;">
                   ${idx === 0 ? '<div style="font-size:0.66rem; font-weight:900; color:#a5b4fc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px;">Up Next</div>' : ''}
                   <div style="font-size:1rem; font-weight:900; color:#fff;">${escapeHtml(item.title)}</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${stabBadge} • ${loeIcon}${item.sideMealName ? ' • + ' + escapeHtml(item.sideMealName) : ''}</div>
+                  <div class="ratings-row" style="margin-top:6px; flex-wrap:wrap;">
+                    ${macroPill}
+                    <span class="rest-tag-pill">${stabBadge}</span>
+                    <span class="rest-tag-pill">${loeIcon}</span>
+                    ${item.packLeftovers ? '<span class="rest-tag-pill" style="color:#c7d2fe;">🥡 Pack Lunch</span>' : ''}
+                  </div>
+                  ${item.sideMealName ? `<div style="font-size:0.73rem; color:var(--text-muted); margin-top:4px;">+ ${escapeHtml(item.sideMealName)}</div>` : ''}
+                  ${plateNote ? `<div class="eatin-plate-note">👨‍👩‍👧 ${escapeHtml(plateNote)}</div>` : ''}
                 </div>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -8384,19 +8585,27 @@
 
         const makePlanCard = (item) => {
           const card = document.createElement('div');
-          card.style.cssText = 'background:var(--surface-elevated); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; margin-bottom:8px;';
+          card.className = 'eatin-plan-card';
           const loeIcon = item.loe === 'Easy' ? '⚡ Easy' : (item.loe === 'Project' ? '🔥 Project' : '🍳 Med');
+          const macroPill = formatMacroPillHtml_(item.calories, item.proteinG);
+          const slotTag = item.mealSlot && item.mealSlot !== 'Dinner' ? `<span class="rest-tag-pill">${escapeHtml(item.mealSlot)}</span>` : '';
           card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}')">
-              <div>
-                <div style="font-size:0.94rem; font-weight:900; color:#fff;">${escapeHtml(item.title)}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(item.category || '')} • ${loeIcon}${item.sideMealName ? ' • + ' + escapeHtml(item.sideMealName) : ''}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:0.95rem; font-weight:900; color:#fff;">${escapeHtml(item.title)}</div>
+                <div class="ratings-row" style="margin-top:5px; flex-wrap:wrap;">
+                  ${macroPill}
+                  <span class="rest-tag-pill">${loeIcon}</span>
+                  ${slotTag}
+                  ${item.packLeftovers ? '<span class="rest-tag-pill" style="color:#c7d2fe;">🥡 Leftovers</span>' : ''}
+                </div>
+                ${item.sideMealName ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">+ ${escapeHtml(item.sideMealName)}</div>` : ''}
               </div>
-              <span style="font-size:0.74rem; color:var(--accent); font-weight:800;">Recipe ›</span>
+              <span style="font-size:0.74rem; color:#a5b4fc; font-weight:800; white-space:nowrap;">Recipe ›</span>
             </div>
             <div style="display:flex; gap:8px;">
               <button type="button" class="visit-cta-btn" style="flex:1; padding:8px 10px; min-height:40px;" onclick="completeMealPlanItem('${item.id}')">✅ Made It &amp; Rate</button>
-              <button type="button" class="btn-act btn-close" style="flex:none; padding:8px 12px; min-height:40px;" onclick="removeMealPlanItem('${item.id}')">✕</button>
+              <button type="button" class="btn-act btn-close" style="flex:none; padding:8px 12px; min-height:40px;" onclick="removeMealPlanItem('${item.id}')" title="Remove from week">✕</button>
             </div>
           `;
           return card;
@@ -8404,83 +8613,111 @@
 
         const wrap = document.createElement('div');
 
-        // === LIVE DAILY FUEL BAR (v3.1) ===
+        // === LIVE DAILY FUEL DASHBOARD (v4.0 Healthy 2027) ===
         const fuel = computeDailyFuelStats_();
         const fuelBar = document.createElement('div');
-        const accentColor = fuel.inRange ? '#34d399' : '#fbbf24';
-        const bgGrad = fuel.inRange ? 'rgba(16,185,129,0.12)' : 'rgba(251,191,36,0.12)';
-        const borderCol = fuel.inRange ? 'rgba(16,185,129,0.45)' : 'rgba(251,191,36,0.45)';
-        fuelBar.style.cssText = `background:${bgGrad}; border:1px solid ${borderCol}; border-radius:14px; padding:12px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;`;
+        const accentColor = !fuel.hasAny ? '#a5b4fc' : (fuel.inRange ? '#34d399' : '#fbbf24');
+        const calBarCls = fuel.totalCal > fuel.settings.calMax ? 'over' : (fuel.calOk ? 'ok' : 'warn');
+        const protBarCls = fuel.totalP >= fuel.settings.protMin ? 'ok' : 'warn';
+        const statusLabel = !fuel.hasAny ? '📋 Baseline Targets' : (fuel.inRange ? '✅ On Target' : (fuel.totalCal > fuel.settings.calMax ? '⚠️ Over Calories' : '⚠️ Protein Short'));
+        const breakdown = `B: ${fuel.bCal}${fuel.bEst ? '*' : ''} • L: ${fuel.lCal}${fuel.lEst ? '*' : ''} • D: ${fuel.dCal}${fuel.dEst ? '*' : ''}${fuel.bridgeCal ? ` • Bridge: ${fuel.bridgeCal}` : ''}`;
+
+        fuelBar.className = 'eatin-fuel-card ' + (!fuel.hasAny ? '' : (fuel.inRange ? 'on-target' : 'off-target'));
         fuelBar.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div class="eatin-fuel-head">
             <div>
-              <div style="font-size:0.7rem; font-weight:900; text-transform:uppercase; letter-spacing:0.4px; color:${accentColor};">${fuel.inRange ? '✅ Daily Fuel On Target' : '⚠️ Fuel Check'}</div>
-              <div style="font-size:1.05rem; font-weight:900; color:#fff; margin-top:2px;">~${fuel.totalCal.toLocaleString()} kcal <span style="color:var(--text-muted); font-weight:700;">•</span> ${fuel.totalP}g P</div>
-              <div style="font-size:0.7rem; color:#cbd5e1;">Target: ${fuel.settings.calMin.toLocaleString()}–${fuel.settings.calMax.toLocaleString()} kcal • ${fuel.settings.protMin}–${fuel.settings.protMax}g P</div>
+              <div class="eatin-fuel-status" style="color:${accentColor};">${statusLabel}</div>
+              <div class="eatin-fuel-breakdown">${escapeHtml(breakdown)}${fuel.estSlots.length ? ' (*baseline est.)' : ''}</div>
             </div>
-            <button type="button" class="header-filter-btn" style="font-size:0.72rem; padding:6px 10px;" onclick="editFuelTargets_()" title="Edit daily targets">⚙️ Targets</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.72rem; padding:5px 10px;" onclick="editFuelTargets_()" title="Edit daily targets">⚙️ Targets</button>
           </div>
-          <div style="font-size:0.74rem; color:${accentColor}; font-weight:700; line-height:1.3;">${escapeHtml(fuel.fixMsg)}</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="header-filter-btn ${fuel.settings.bridgeOn ? 'has-active' : ''}" style="font-size:0.72rem; padding:5px 10px;" onclick="toggleFuelBridge_()">${fuel.settings.bridgeOn ? '✓ ' : '+ '}PM Bridge (+225 kcal / +28g P)</button>
-            <button type="button" class="header-filter-btn ${fuel.settings.dateNightOn ? 'has-active' : ''}" style="font-size:0.72rem; padding:5px 10px;" onclick="toggleFuelDateNight_()">${fuel.settings.dateNightOn ? '✓ ' : '+ '}Date Night (2,600–2,650 kcal)</button>
+          <div class="eatin-fuel-bars">
+            <div class="eatin-metric-box">
+              <div class="eatin-metric-label"><span>Calories</span><span>${fuel.settings.calMin.toLocaleString()}–${fuel.settings.calMax.toLocaleString()}</span></div>
+              <div class="eatin-metric-val">~${fuel.totalCal.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">kcal</span></div>
+              <div class="eatin-bar-track"><div class="eatin-bar-fill ${calBarCls}" style="width:${fuel.calPct}%;"></div></div>
+            </div>
+            <div class="eatin-metric-box">
+              <div class="eatin-metric-label"><span>Protein</span><span>${fuel.settings.protMin}–${fuel.settings.protMax}g</span></div>
+              <div class="eatin-metric-val">${fuel.totalP} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">g P</span></div>
+              <div class="eatin-bar-track"><div class="eatin-bar-fill ${protBarCls}" style="width:${fuel.protPct}%;"></div></div>
+            </div>
+          </div>
+          <div style="font-size:0.73rem; color:${accentColor}; font-weight:700; line-height:1.3;">${escapeHtml(fuel.fixMsg)}</div>
+          <div class="eatin-fuel-toggles">
+            <button type="button" class="eatin-toggle-chip ${fuel.settings.bridgeOn ? 'active' : ''}" onclick="toggleFuelBridge_()">${fuel.settings.bridgeOn ? '✓' : '+'} PM Bridge (+28g P)</button>
+            <button type="button" class="eatin-toggle-chip accent ${fuel.settings.dateNightOn ? 'active' : ''}" onclick="toggleFuelDateNight_()">${fuel.settings.dateNightOn ? '✓' : '+'} Date Night</button>
+            <button type="button" class="eatin-toggle-chip" style="margin-left:auto;" onclick="openMealPlanModal('SHOP')">🛒 Shop List</button>
           </div>`;
         wrap.appendChild(fuelBar);
 
-        // === GUIDED WEEKLY SLOT CHECKLIST (v3.1) ===
+        // === GUIDED WEEKLY SLOT CHECKLIST (v4.0) ===
         const wkBCount = items.filter(x => isPlanItemInSlot_(x, 'Weekday Breakfast')).length;
         const wkEndCount = items.filter(x => isPlanItemInSlot_(x, 'Weekend Breakfast')).length;
         const packCount = items.filter(x => isPlanItemInSlot_(x, 'Pack Lunch')).length;
         const dinnerCount = items.filter(x => isPlanItemInSlot_(x, 'Dinner')).length;
         const pantrySlotCount = items.filter(x => isPlanItemInSlot_(x, 'Pantry Backup')).length;
+        const dnDone = fuel.settings.dateNightOn ? 1 : 0;
+
+        const slotTile = (label, count, target, onclick) => {
+          const pct = Math.min(100, Math.round((count / Math.max(1, target)) * 100));
+          const done = count >= target;
+          return `<button type="button" class="eatin-slot-tile ${done ? 'done' : ''}" onclick="${onclick}">
+            <div class="eatin-slot-tile-top"><span>${label}</span><span class="eatin-slot-count">${count}/${target}</span></div>
+            <div class="eatin-bar-track" style="height:4px;"><div class="eatin-bar-fill ${done ? 'ok' : 'warn'}" style="width:${pct}%;"></div></div>
+          </button>`;
+        };
 
         const checklist = document.createElement('div');
-        checklist.style.cssText = 'background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;';
+        checklist.className = 'eatin-slot-card';
         checklist.innerHTML = `
-          <div style="font-size:0.76rem; font-weight:900; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">📋 Guided Weekly Checklist (Tap to Pick)</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" class="toggle-pill ${wkBCount >= 2 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Weekday Breakfast')">🌅 Weekday Bkfast (${wkBCount} / 2)</button>
-            <button type="button" class="toggle-pill ${wkEndCount >= 1 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Weekend Breakfast')">🥞 Weekend Bkfast (${wkEndCount} / 1)</button>
-            <button type="button" class="toggle-pill ${packCount >= 1 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Pack Lunch')">🥪 Pack Lunch (${packCount} / 1)</button>
-            <button type="button" class="toggle-pill ${dinnerCount >= 5 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Dinner')">🍽️ Dinners (${dinnerCount} / 5)</button>
-            <button type="button" class="toggle-pill ${fuel.settings.dateNightOn ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="toggleFuelDateNight_()">🍷 Date Night (${fuel.settings.dateNightOn ? '1' : '0'} / 1)</button>
-            <button type="button" class="toggle-pill ${pantrySlotCount >= 3 ? 'active' : ''}" style="text-align:left; padding:9px 10px; font-size:0.76rem; font-weight:800;" onclick="openSlotPicker_('Pantry Backup')">🥫 Pantry Reserve (${pantrySlotCount} / 3)</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <div style="font-size:0.74rem; font-weight:900; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted);">📋 Weekly Plan (Tap a slot to pick)</div>
+            <span style="font-size:0.7rem; font-weight:800; color:#94a3b8;">${items.length} queued</span>
+          </div>
+          <div class="eatin-slot-grid">
+            ${slotTile('🌅 Weekday Bkfast', wkBCount, 2, "openSlotPicker_('Weekday Breakfast')")}
+            ${slotTile('🥞 Weekend Bkfast', wkEndCount, 1, "openSlotPicker_('Weekend Breakfast')")}
+            ${slotTile('🥪 Pack Lunch', packCount, 1, "openSlotPicker_('Pack Lunch')")}
+            ${slotTile('🍽️ Dinners', dinnerCount, 5, "openSlotPicker_('Dinner')")}
+            ${slotTile('🍷 Date Night', dnDone, 1, "toggleFuelDateNight_()")}
+            ${slotTile('🥫 Pantry Reserve', pantrySlotCount, 3, "openSlotPicker_('Pantry Backup')")}
           </div>`;
         wrap.appendChild(checklist);
 
         const freshHead = document.createElement('div');
-        freshHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
+        freshHead.className = 'eatin-section-head';
+        freshHead.style.marginTop = '4px';
         freshHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#fbbf24;">🥬 Eat First (Fresh)</div><span style="font-size:0.72rem; color:var(--text-muted);">${freshItems.length} meal${freshItems.length === 1 ? '' : 's'}</span>`;
         wrap.appendChild(freshHead);
         if (!freshItems.length) {
           const emptyF = document.createElement('div');
-          emptyF.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:16px;';
-          emptyF.textContent = 'No fresh meals queued yet.';
+          emptyF.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:12px;';
+          emptyF.textContent = 'No fresh meals queued yet — tap a slot above to pick.';
           wrap.appendChild(emptyF);
         } else {
           freshItems.forEach(item => wrap.appendChild(makePlanCard(item)));
         }
 
         const pantryHead = document.createElement('div');
-        pantryHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px 0;';
+        pantryHead.className = 'eatin-section-head';
         pantryHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#34d399;">🥫 Pantry &amp; Freezer Reserve</div><span style="font-size:0.72rem; color:var(--text-muted);">${pantryItems.length} meal${pantryItems.length === 1 ? '' : 's'}</span>`;
         wrap.appendChild(pantryHead);
         if (!pantryItems.length) {
           const emptyP = document.createElement('div');
-          emptyP.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:16px;';
-          emptyP.textContent = 'No pantry/freezer meals queued yet.';
+          emptyP.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:12px;';
+          emptyP.textContent = 'No pantry/freezer backup meals queued yet.';
           wrap.appendChild(emptyP);
         } else {
           pantryItems.forEach(item => wrap.appendChild(makePlanCard(item)));
         }
 
-        const addMoreBtn = document.createElement('button');
-        addMoreBtn.type = 'button';
-        addMoreBtn.className = 'btn-act';
-        addMoreBtn.style.cssText = 'width:100%; margin-top:10px; padding:13px 16px; background:var(--accent); color:#fff; font-weight:900; font-size:0.92rem; border-radius:12px;';
-        addMoreBtn.textContent = '+ Add More Meals';
-        addMoreBtn.onclick = () => setEatInQuickPreset('CATEGORIES');
-        wrap.appendChild(addMoreBtn);
+        const addMoreRow = document.createElement('div');
+        addMoreRow.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;';
+        addMoreRow.innerHTML = `
+          <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; min-height:44px; border-radius:12px;" onclick="setEatInQuickPreset('FAVS')">+ Browse Library</button>
+          <button type="button" class="btn-act" style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:900; min-height:44px; border-radius:12px;" onclick="openMealPlanModal('SHOP')">🛒 Open Shop List</button>`;
+        wrap.appendChild(addMoreRow);
 
         grid.appendChild(wrap);
         return;
@@ -8539,6 +8776,7 @@
         return;
       }
 
+      const queuedMealIds = new Set((mealPlanItems || []).map(x => x.mealId));
       list.forEach(m => {
         const card = document.createElement('div');
         card.className = 'book-card';
@@ -8557,7 +8795,7 @@
 
         const ratingBadges = Object.entries(effRatings)
           .filter(([, v]) => Number(v) > 0)
-          .slice(0, 4)
+          .slice(0, 3)
           .map(([p, v]) => {
             const cls = p === 'Derek' ? 'badge-derek' : (p === 'Kianna' ? 'badge-kianna' : '');
             const lbl = p === 'Derek' ? 'D' : (p === 'Kianna' ? 'K' : p);
@@ -8569,20 +8807,26 @@
           : '<span class="rest-tag-pill" style="color:#fbbf24;">🥬 Fresh</span>';
         const loeIcon = m.loe === 'Easy' ? '⚡ Easy' : (m.loe === 'Project' ? '🔥 Project' : '🍳 Med');
         const macroPill = formatMacroPillHtml_(m.calories, m.proteinG);
+        const isQueued = queuedMealIds.has(m.id);
 
         card.innerHTML = `
           <div class="rest-card-thumb">${thumbHtml}</div>
           <div class="card-body">
-            <div>
+            <div style="display:flex; flex-direction:column; gap:5px; width:100%;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
                 <div class="card-title">${escapeHtml(m.name)}</div>
-                ${avgBadge}
+                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                  ${avgBadge}
+                  <button type="button" class="eatin-quick-add-btn ${isQueued ? 'added' : ''}" onclick="quickAddEatInMeal('${m.id}', event)" title="${isQueued ? 'Already on This Week' : 'Quick-add to This Week'}">${isQueued ? '✓ Week' : '+ Week'}</button>
+                </div>
               </div>
-              <div class="ratings-row" style="margin-top:6px; flex-wrap:wrap;">
+              <div class="ratings-row" style="flex-wrap:wrap;">
                 ${macroPill}
                 <span class="rest-tag-pill">${loeIcon}</span>
                 ${stabPill}
+                ${ratingBadges}
               </div>
+              ${m.parentPlateNote ? `<div class="eatin-plate-note">👨‍👩‍👧 ${escapeHtml(m.parentPlateNote)}</div>` : ''}
             </div>
           </div>
         `;
@@ -8590,27 +8834,43 @@
       });
     }
 
-    function pickRandomEatInMeal() {
-      const list = getFilteredEatInMeals();
-      if (eatInSlotPickerMode && eatInMealSlotFilter !== 'ALL') {
-        const pickerHead = document.createElement('div');
-        pickerHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); border-radius:12px; margin-bottom:10px;';
-        pickerHead.innerHTML = `
-          <div>
-            <div style="font-size:0.78rem; font-weight:900; color:#c7d2fe;">Picking: ${escapeHtml(eatInMealSlotFilter)}</div>
-            <div style="font-size:0.7rem; color:var(--text-muted);">${eatInHighProteinOnly ? 'Showing 💪 High-Protein matches' : 'Showing all matching meals'}</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="setEatInHighProteinFilter(!eatInHighProteinOnly)">${eatInHighProteinOnly ? 'Show All' : '💪 HP Only'}</button>
-            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="clearSlotPicker_()">← This Week</button>
-          </div>`;
-        grid.appendChild(pickerHead);
-      }
-
-      if (!list.length) { showToast('No meals match your current filters'); return; }
-      const pick = list[Math.floor(Math.random() * Math.min(list.length, 10))];
-      showToast('🎲 Tonight\'s dinner: ' + pick.name + '!');
-      openEatInModal(pick);
+    function quickAddEatInMeal(mealId, event) {
+      if (event) event.stopPropagation();
+      const m = (eatInMeals || []).find(x => x.id === mealId);
+      if (!m) return;
+      const defaultVer = (m.versions && m.versions.length) ? m.versions[0] : null;
+      const mealSlot = m.mealSlot || (m.category === 'Sides' ? 'Side' : (m.category === 'Breakfast' ? 'Weekday Breakfast' : 'Dinner'));
+      const isDinner = mealSlot === 'Dinner';
+      const title = defaultVer && defaultVer.name && defaultVer.name !== m.name ? `${m.name} (${defaultVer.name})` : m.name;
+      const payload = {
+        action: 'addToMealPlan',
+        mealId: m.id,
+        versionId: defaultVer ? defaultVer.id : '',
+        title,
+        mealName: m.name,
+        category: m.category || 'Other',
+        loe: (defaultVer && defaultVer.loe) || m.loe || 'Easy',
+        stability: (defaultVer && defaultVer.stability) || m.stability || 'Pantry',
+        recipe: (defaultVer && defaultVer.recipe) || m.recipe || '',
+        mealSlot,
+        calories: (defaultVer && defaultVer.calories) || m.calories || 0,
+        proteinG: (defaultVer && defaultVer.proteinG) || m.proteinG || 0,
+        packLeftovers: isDinner,
+        isGiantProduce: !!m.isGiantProduce
+      };
+      showToast('Adding ' + m.name + '...');
+      postEatInApi(payload, res => {
+        if (res && res.success && res.item) {
+          if (!mealPlanItems.some(x => x.id === res.item.id)) {
+            mealPlanItems.push(res.item);
+            saveEatInCache();
+          }
+          showToast(res.alreadyExists ? '✓ Already on This Week' : '✅ Added ' + m.name + ' to This Week');
+          renderEatIn();
+        } else {
+          showToast('Could not add meal');
+        }
+      });
     }
 
     let activeEatInVersion = null;
