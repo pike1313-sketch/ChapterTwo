@@ -1958,14 +1958,13 @@
   <!-- TAB 5: Eat In (Home Meals & Recipes) -->
   <main id="tabEatIn" class="tab-content">
     <div class="sticky-tab-top">
-      <div class="segmented-3 eatin-mode-bar" id="eatInModeBar">
-        <button type="button" class="seg-btn active" data-emode="PLAN" onclick="setEatInTopMode('PLAN')">📅 Plan &amp; Shop (<span id="mealPlanBtnCount">0</span>)</button>
-        <button type="button" class="seg-btn" data-emode="COOK" onclick="setEatInTopMode('COOK')">👨‍🍳 Cook</button>
+      <div class="segmented-3 eatin-mode-bar" id="eatInModeBar" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="seg-btn active" data-emode="PLAN" onclick="setEatInTopMode('PLAN')">📋 On Deck (<span id="mealPlanBtnCount">0</span>)</button>
         <button type="button" class="seg-btn" data-emode="RECIPES" onclick="setEatInTopMode('RECIPES')">📖 Recipes</button>
       </div>
       <div class="eatin-sub-bar" id="eatInQuickRow">
-        <button type="button" class="header-filter-btn has-active" style="white-space:nowrap;" data-equick="THIS_WEEK" onclick="setEatInQuickPreset('THIS_WEEK')">📅 This Week</button>
-        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="SHOP" onclick="openMealPlanModal('SHOP')">🛒 Shop List</button>
+        <button type="button" class="header-filter-btn has-active" style="white-space:nowrap;" data-equick="THIS_WEEK" onclick="setEatInQuickPreset('THIS_WEEK')">📋 On Deck</button>
+        <button type="button" class="header-filter-btn" style="white-space:nowrap;" data-equick="SHOP" onclick="openMealPlanModal('SHOP')">🛒 Shop</button>
       </div>
       <div class="eatin-sub-bar" id="eatInRecipesRow" style="display:none;">
         <button type="button" class="header-filter-btn" style="white-space:nowrap; border-color:rgba(99,102,241,0.55); background:rgba(99,102,241,0.16); color:#c7d2fe; font-weight:800;" onclick="openEatInFormModal()">+ Add</button>
@@ -8299,8 +8298,8 @@
     }
 
     function setEatInTopMode(mode) {
-      const norm = mode === 'RESEARCH' ? 'RECIPES' : mode;
-      eatInTopMode = ['PLAN', 'COOK', 'RECIPES'].includes(norm) ? norm : 'PLAN';
+      const norm = mode === 'RESEARCH' ? 'RECIPES' : (mode === 'COOK' ? 'PLAN' : mode);
+      eatInTopMode = ['PLAN', 'RECIPES'].includes(norm) ? norm : 'PLAN';
       if (eatInTopMode === 'PLAN') {
         eatInBrowseMode = 'THIS_WEEK';
         eatInSlotPickerMode = false;
@@ -8619,33 +8618,51 @@
 
       if (showThisWeek) {
         const items = mealPlanItems || [];
-        const freshItems = items.filter(x => x.stability !== 'Pantry');
+        const getPlanAgeDays_ = (addedAt) => {
+          if (!addedAt) return null;
+          const dt = new Date(String(addedAt).slice(0, 10) + 'T12:00:00');
+          if (isNaN(dt.getTime())) return null;
+          const now = new Date();
+          now.setHours(12, 0, 0, 0);
+          return Math.max(0, Math.round((now - dt) / 86400000));
+        };
+        const freshItems = items
+          .filter(x => x.stability !== 'Pantry')
+          .sort((a, b) => String(a.addedAt || '9999').localeCompare(String(b.addedAt || '9999')));
         const pantryItems = items.filter(x => x.stability === 'Pantry');
 
-        const makePlanCard = (item) => {
+        const makePlanCard = (item, isFirstFresh) => {
           const card = document.createElement('div');
-          card.className = 'eatin-plan-card';
+          card.className = 'eatin-plan-card' + (isFirstFresh ? ' next-up' : '');
           const loeIcon = item.loe === 'Easy' ? '⚡ Easy' : (item.loe === 'Project' ? '🔥 Project' : '🍳 Med');
           const macroPill = formatMacroPillHtml_(item.calories, item.proteinG);
           const slotTag = item.mealSlot && item.mealSlot !== 'Dinner' ? `<span class="rest-tag-pill">${escapeHtml(item.mealSlot)}</span>` : '';
+          const ageDays = item.stability !== 'Pantry' ? getPlanAgeDays_(item.addedAt) : null;
+          const ageTag = ageDays !== null
+            ? `<span class="rest-tag-pill" style="${ageDays >= 4 ? 'color:#fbbf24; border:1px solid rgba(251,191,36,0.4);' : 'color:#94a3b8;'}">${ageDays === 0 ? 'today' : ageDays + 'd'}</span>`
+            : '';
+          const parentMeal = (eatInMeals || []).find(m => m.id === item.mealId);
+          const plateNote = parentMeal && parentMeal.parentPlateNote ? parentMeal.parentPlateNote : '';
           card.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}')">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}', 'INGREDIENTS')">
               <div style="min-width:0; flex:1;">
-                <div style="font-size:0.95rem; font-weight:900; color:#fff;">${escapeHtml(item.title)}</div>
+                <div style="font-size:0.96rem; font-weight:900; color:#fff;">${escapeHtml(item.title)}</div>
                 <div class="ratings-row" style="margin-top:5px; flex-wrap:wrap;">
                   ${macroPill}
                   <span class="rest-tag-pill">${loeIcon}</span>
                   ${slotTag}
-                  ${item.packLeftovers ? '<span class="rest-tag-pill" style="color:#c7d2fe;">🥡 Leftovers</span>' : ''}
+                  ${ageTag}
+                  ${item.packLeftovers ? '<span class="rest-tag-pill" style="color:#c7d2fe;">🥡 +Lunch</span>' : ''}
                 </div>
                 ${item.sideMealName ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">+ ${escapeHtml(item.sideMealName)}</div>` : ''}
+                ${plateNote ? `<div class="eatin-plate-note">👨‍👩‍👧 ${escapeHtml(plateNote)}</div>` : ''}
               </div>
-              <span style="font-size:0.74rem; color:#a5b4fc; font-weight:800; white-space:nowrap;">Recipe ›</span>
             </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="visit-cta-btn" style="flex:1; padding:8px 10px; min-height:40px;" onclick="completeMealPlanItem('${item.id}')">✅ Made It &amp; Rate</button>
-              <button type="button" class="btn-act" style="flex:none; padding:8px 12px; min-height:40px; background:rgba(99,102,241,0.16); border:1px solid rgba(99,102,241,0.45); color:#c7d2fe; font-weight:800; font-size:0.76rem;" onclick="openSlotPicker_('${escapeHtml(item.mealSlot || 'Dinner')}')" title="Swap this meal">⇄ Swap</button>
-              <button type="button" class="btn-act btn-close" style="flex:none; padding:8px 12px; min-height:40px;" onclick="removeMealPlanItem('${item.id}')" title="Remove from week">✕</button>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-act" style="flex:1; min-height:40px; padding:8px 10px; background:var(--accent); color:#fff; font-weight:900; font-size:0.8rem;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}', 'INGREDIENTS')">👨‍🍳 Cook</button>
+              <button type="button" class="visit-cta-btn" style="flex:1; min-height:40px; padding:8px 10px; font-size:0.8rem;" onclick="completeMealPlanItem('${item.id}')">✅ Made It</button>
+              <button type="button" class="btn-act" style="flex:none; padding:8px 10px; min-height:40px; background:rgba(99,102,241,0.14); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; font-weight:800; font-size:0.76rem;" onclick="openSlotPicker_('${escapeHtml(item.mealSlot || 'Dinner')}')" title="Swap this meal">⇄</button>
+              <button type="button" class="btn-act btn-close" style="flex:none; padding:8px 10px; min-height:40px;" onclick="removeMealPlanItem('${item.id}')" title="Remove from deck">✕</button>
             </div>
           `;
           return card;
@@ -8687,11 +8704,11 @@
           <div class="eatin-fuel-toggles">
             <button type="button" class="eatin-toggle-chip ${fuel.settings.bridgeOn ? 'active' : ''}" onclick="toggleFuelBridge_()">${fuel.settings.bridgeOn ? '✓' : '+'} PM Bridge (+28g P)</button>
             <button type="button" class="eatin-toggle-chip accent ${fuel.settings.dateNightOn ? 'active' : ''}" onclick="toggleFuelDateNight_()">${fuel.settings.dateNightOn ? '✓' : '+'} Date Night</button>
-            <button type="button" class="eatin-toggle-chip" style="margin-left:auto;" onclick="openMealPlanModal('SHOP')">🛒 Shop List</button>
+            <button type="button" class="eatin-toggle-chip" style="margin-left:auto;" onclick="openMealPlanModal('SHOP')">🛒 Shop</button>
           </div>`;
         wrap.appendChild(fuelBar);
 
-        // === GUIDED WEEKLY SLOT CHECKLIST (v4.0) ===
+        // === ROLLING SLOT RUNWAY (v4.1 — no rigid week reset!) ===
         const wkBCount = items.filter(x => isPlanItemInSlot_(x, 'Weekday Breakfast')).length;
         const wkEndCount = items.filter(x => isPlanItemInSlot_(x, 'Weekend Breakfast')).length;
         const packCount = items.filter(x => isPlanItemInSlot_(x, 'Pack Lunch')).length;
@@ -8699,12 +8716,13 @@
         const pantrySlotCount = items.filter(x => isPlanItemInSlot_(x, 'Pantry Backup')).length;
         const dnDone = fuel.settings.dateNightOn ? 1 : 0;
 
-        const slotTile = (label, count, target, onclick) => {
+        const slotTile = (label, count, target, unitWord, onclick) => {
           const pct = Math.min(100, Math.round((count / Math.max(1, target)) * 100));
-          const done = count >= target;
-          return `<button type="button" class="eatin-slot-tile ${done ? 'done' : ''}" onclick="${onclick}">
-            <div class="eatin-slot-tile-top"><span>${label}</span><span class="eatin-slot-count">${count}/${target}</span></div>
-            <div class="eatin-bar-track" style="height:4px;"><div class="eatin-bar-fill ${done ? 'ok' : 'warn'}" style="width:${pct}%;"></div></div>
+          const ok = count >= (target >= 3 ? 2 : 1);
+          const countLabel = count === 0 ? 'Out' : `${count} ${unitWord}`;
+          return `<button type="button" class="eatin-slot-tile ${ok ? 'done' : ''}" onclick="${onclick}">
+            <div class="eatin-slot-tile-top"><span>${label}</span><span class="eatin-slot-count">${countLabel}</span></div>
+            <div class="eatin-bar-track" style="height:4px;"><div class="eatin-bar-fill ${ok ? 'ok' : 'warn'}" style="width:${pct}%;"></div></div>
           </button>`;
         };
 
@@ -8712,51 +8730,51 @@
         checklist.className = 'eatin-slot-card';
         checklist.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
-            <div style="font-size:0.74rem; font-weight:900; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted);">📋 Weekly Plan (Tap a slot to pick)</div>
-            <span style="font-size:0.7rem; font-weight:800; color:#94a3b8;">${items.length} queued</span>
+            <div style="font-size:0.74rem; font-weight:900; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted);">📦 Runway (Tap any slot to top up)</div>
+            <span style="font-size:0.7rem; font-weight:800; color:#94a3b8;">${items.length} on deck</span>
           </div>
           <div class="eatin-slot-grid">
-            ${slotTile('🌅 Weekday Bkfast', wkBCount, 2, "openSlotPicker_('Weekday Breakfast')")}
-            ${slotTile('🥞 Weekend Bkfast', wkEndCount, 1, "openSlotPicker_('Weekend Breakfast')")}
-            ${slotTile('🥪 Pack Lunch', packCount, 1, "openSlotPicker_('Pack Lunch')")}
-            ${slotTile('🍽️ Dinners', dinnerCount, 5, "openSlotPicker_('Dinner')")}
-            ${slotTile('🍷 Date Night', dnDone, 1, "toggleFuelDateNight_()")}
-            ${slotTile('🥫 Pantry Reserve', pantrySlotCount, 3, "openSlotPicker_('Pantry Backup')")}
+            ${slotTile('🍽️ Dinners', dinnerCount, 5, 'left', "openSlotPicker_('Dinner')")}
+            ${slotTile('🥪 Pack Lunch', packCount, 1, 'left', "openSlotPicker_('Pack Lunch')")}
+            ${slotTile('🌅 Weekday Bkfast', wkBCount, 2, 'left', "openSlotPicker_('Weekday Breakfast')")}
+            ${slotTile('🥞 Weekend Bkfast', wkEndCount, 1, 'left', "openSlotPicker_('Weekend Breakfast')")}
+            ${slotTile('🍷 Date Night', dnDone, 1, 'set', "toggleFuelDateNight_()")}
+            ${slotTile('🥫 Pantry Backup', pantrySlotCount, 3, 'ready', "openSlotPicker_('Pantry Backup')")}
           </div>`;
         wrap.appendChild(checklist);
 
         const freshHead = document.createElement('div');
         freshHead.className = 'eatin-section-head';
         freshHead.style.marginTop = '4px';
-        freshHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#fbbf24;">🥬 Eat First (Fresh)</div><span style="font-size:0.72rem; color:var(--text-muted);">${freshItems.length} meal${freshItems.length === 1 ? '' : 's'}</span>`;
+        freshHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#fbbf24;">🥬 Eat First (Fresh)</div><span style="font-size:0.72rem; color:var(--text-muted);">${freshItems.length} meal${freshItems.length === 1 ? '' : 's'} • oldest first</span>`;
         wrap.appendChild(freshHead);
         if (!freshItems.length) {
           const emptyF = document.createElement('div');
-          emptyF.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:12px;';
-          emptyF.textContent = 'No fresh meals queued yet — tap a slot above to pick.';
+          emptyF.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px 12px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:12px;';
+          emptyF.textContent = 'No fresh meals on deck — tap any slot above to top up.';
           wrap.appendChild(emptyF);
         } else {
-          freshItems.forEach(item => wrap.appendChild(makePlanCard(item)));
+          freshItems.forEach((item, idx) => wrap.appendChild(makePlanCard(item, idx === 0)));
         }
 
         const pantryHead = document.createElement('div');
         pantryHead.className = 'eatin-section-head';
-        pantryHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#34d399;">🥫 Pantry &amp; Freezer Reserve</div><span style="font-size:0.72rem; color:var(--text-muted);">${pantryItems.length} meal${pantryItems.length === 1 ? '' : 's'}</span>`;
+        pantryHead.innerHTML = `<div style="font-size:0.86rem; font-weight:900; color:#34d399;">🥫 Pantry &amp; Freezer Reserve</div><span style="font-size:0.72rem; color:var(--text-muted);">${pantryItems.length} ready</span>`;
         wrap.appendChild(pantryHead);
         if (!pantryItems.length) {
           const emptyP = document.createElement('div');
-          emptyP.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:12px;';
-          emptyP.textContent = 'No pantry/freezer backup meals queued yet.';
+          emptyP.style.cssText = 'font-size:0.78rem; color:var(--text-muted); padding:10px 12px; background:var(--surface); border:1px dashed var(--border); border-radius:10px; margin-bottom:12px;';
+          emptyP.textContent = 'No pantry/freezer backup meals ready.';
           wrap.appendChild(emptyP);
         } else {
-          pantryItems.forEach(item => wrap.appendChild(makePlanCard(item)));
+          pantryItems.forEach(item => wrap.appendChild(makePlanCard(item, false)));
         }
 
         const addMoreRow = document.createElement('div');
         addMoreRow.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;';
         addMoreRow.innerHTML = `
-          <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; min-height:44px; border-radius:12px;" onclick="setEatInQuickPreset('FAVS')">+ Browse Library</button>
-          <button type="button" class="btn-act" style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:900; min-height:44px; border-radius:12px;" onclick="openMealPlanModal('SHOP')">🛒 Open Shop List</button>`;
+          <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; min-height:44px; border-radius:12px;" onclick="setEatInRecipeFilter('ALL')">+ Browse Recipes</button>
+          <button type="button" class="btn-act" style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:900; min-height:44px; border-radius:12px;" onclick="openMealPlanModal('SHOP')">🛒 Shop List</button>`;
         wrap.appendChild(addMoreRow);
 
         grid.appendChild(wrap);
@@ -8860,7 +8878,7 @@
                 <div class="card-title">${escapeHtml(m.name)}</div>
                 <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
                   ${avgBadge}
-                  <button type="button" class="eatin-quick-add-btn ${isQueued ? 'added' : ''}" onclick="quickAddEatInMeal('${m.id}', event)" title="${isQueued ? 'Already on This Week' : 'Quick-add to This Week'}">${isQueued ? '✓ Week' : '+ Week'}</button>
+                  <button type="button" class="eatin-quick-add-btn ${isQueued ? 'added' : ''}" onclick="quickAddEatInMeal('${m.id}', event)" title="${isQueued ? 'Already On Deck' : 'Quick-add to On Deck'}">${isQueued ? '✓ Deck' : '+ Deck'}</button>
                 </div>
               </div>
               <div class="ratings-row" style="flex-wrap:wrap;">
@@ -10261,9 +10279,43 @@
       saveEatInCache();
       renderEatIn();
       renderMealPlanQueue();
+
+      const shouldAddLeftoverLunch = item.packLeftovers && isPlanItemInSlot_(item, 'Dinner') && !/^Leftover:/i.test(item.title || '');
       postEatInApi({ action: 'completeMealPlanItem', id: planId }, () => {
-        showToast(`✅ Checked off ${item.title} — drop a rating!`);
+        showToast(shouldAddLeftoverLunch
+          ? `✅ Made ${item.title} — added leftover lunch!`
+          : `✅ Checked off ${item.title} — drop a rating!`);
       });
+
+      if (shouldAddLeftoverLunch) {
+        const leftoverPayload = {
+          action: 'addToMealPlan',
+          mealId: item.mealId,
+          versionId: item.versionId || '',
+          title: `Leftover: ${item.title}`,
+          mealName: item.mealName || item.title,
+          category: item.category || 'Other',
+          loe: 'Easy',
+          stability: 'Fresh',
+          recipe: item.recipe || '',
+          mealSlot: 'Pack Lunch',
+          calories: item.calories || 0,
+          proteinG: item.proteinG || 0,
+          packLeftovers: false,
+          isGiantProduce: false
+        };
+        postEatInApi(leftoverPayload, res => {
+          if (res && res.success && res.item) {
+            if (!mealPlanItems.some(x => x.id === res.item.id)) {
+              mealPlanItems.push(res.item);
+              saveEatInCache();
+              renderEatIn();
+              renderMealPlanQueue();
+            }
+          }
+        });
+      }
+
       if (m) {
         openMealFromPlan(item.mealId, item.versionId, 'RATINGS');
       }
