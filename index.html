@@ -1106,7 +1106,13 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;
     }
     .fl-chip-sub {
-      font-size: 0.66rem; font-weight: 700; color: #6ee7b7;
+      font-size: 0.66rem; font-weight: 700; color: #94a3b8;
+    }
+    .fl-chip-sub.grade-good { color: #6ee7b7; }
+    .fl-chip-sub.grade-mid { color: #fde68a; }
+    .fl-chip-sub.grade-low { color: #fda4af; }
+    .fl-entry-tile.single-span {
+      grid-column: 1 / -1;
     }
     .fl-slot-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -1535,7 +1541,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v4.7</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v4.8</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -9361,7 +9367,7 @@
               const eGrade = getMacroGoalGrade_(e.calories, e.proteinG);
               const pmBadge = (e.portionMult && Math.abs(Number(e.portionMult) - 1) > 0.01) ? `<span style="color:#c7d2fe;">${e.portionMult}×</span>` : '';
               const tile = document.createElement('div');
-              tile.className = `fl-entry-tile ${eGrade}`;
+              tile.className = `fl-entry-tile ${eGrade}${slotEntries.length === 1 ? ' single-span' : ''}`;
               tile.innerHTML = `
                 <button type="button" class="fl-tile-del" onclick="event.stopPropagation(); deleteFoodLogEntry_('${e.id}')" title="Delete">✕</button>
                 <div class="fl-tile-title">${escapeHtml(e.title)}</div>
@@ -9377,6 +9383,11 @@
             const strip = document.createElement('div');
             strip.className = 'fl-filmstrip';
             const addedKeys = new Set();
+            // Never suggest items already logged in this bucket today
+            slotEntries.forEach(e => {
+              const nk = String(e.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              if (nk) addedKeys.add(nk);
+            });
 
             // FIRST BOX: 1-click copy the other person's logged entries for this meal!
             const partnerName = foodLogPerson === 'Derek' ? 'Kianna' : 'Derek';
@@ -9394,12 +9405,13 @@
               strip.appendChild(cpChip);
             }
 
-            // PM Bridge pinned first in Snacks
-            if (sd.key === 'Snack') {
+            // PM Bridge pinned first in Snacks (if not already logged today)
+            if (sd.key === 'Snack' && !addedKeys.has('pmbridge')) {
+              const bGrade = getMacroGoalGrade_(activeTargets.bridgeCal, activeTargets.bridgeP);
               const bChip = document.createElement('button');
               bChip.type = 'button';
               bChip.className = 'fl-strip-chip bridge';
-              bChip.innerHTML = `<span class="fl-chip-title">🥤 PM Bridge</span><span class="fl-chip-sub">${activeTargets.bridgeCal} kcal • ${activeTargets.bridgeP}g P</span>`;
+              bChip.innerHTML = `<span class="fl-chip-title">🥤 PM Bridge</span><span class="fl-chip-sub ${bGrade}">${activeTargets.bridgeCal} kcal • ${activeTargets.bridgeP}g P</span>`;
               bChip.onclick = () => quickLogEntry_({
                 person: foodLogPerson, mealSlot: 'Snack', title: 'PM Bridge',
                 calories: activeTargets.bridgeCal, proteinG: activeTargets.bridgeP, portionMult: 1
@@ -9415,11 +9427,13 @@
               const c = Math.round((Number(item.calories) || 0) * mult);
               const p = Math.round((Number(item.proteinG) || 0) * mult);
               const normKey = String(item.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              if (normKey && addedKeys.has(normKey)) return;
               if (normKey) addedKeys.add(normKey);
+              const dGrade = getMacroGoalGrade_(c, p);
               const chip = document.createElement('button');
               chip.type = 'button';
               chip.className = 'fl-strip-chip deck';
-              chip.innerHTML = `<span class="fl-chip-title">📋 ${escapeHtml(item.title)}</span><span class="fl-chip-sub">${c || p ? `${c} kcal • ${p}g P` : 'On Deck'}${mult !== 1 ? ` (${mult}×)` : ''}</span>`;
+              chip.innerHTML = `<span class="fl-chip-title">📋 ${escapeHtml(item.title)}</span><span class="fl-chip-sub ${dGrade}">${c || p ? `${c} kcal • ${p}g P` : 'On Deck'}${mult !== 1 ? ` (${mult}×)` : ''}</span>`;
               chip.onclick = () => {
                 if (c || p) {
                   quickLogEntry_({
@@ -9443,10 +9457,11 @@
               const normKey = String(h.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
               if (addedKeys.has(normKey)) return;
               addedKeys.add(normKey);
+              const hGrade = getMacroGoalGrade_(h.calories, h.proteinG);
               const chip = document.createElement('button');
               chip.type = 'button';
               chip.className = 'fl-strip-chip';
-              chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(h.title)}</span><span class="fl-chip-sub">${h.calories} kcal • ${h.proteinG}g P</span>`;
+              chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(h.title)}</span><span class="fl-chip-sub ${hGrade}">${h.calories} kcal • ${h.proteinG}g P</span>`;
               chip.onclick = () => quickLogEntry_({
                 person: foodLogPerson, mealSlot: sd.key, title: h.title,
                 calories: h.calories, proteinG: h.proteinG,
