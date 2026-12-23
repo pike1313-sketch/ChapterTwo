@@ -3,8 +3,8 @@
 <head>
   <script>window.__APP_MODE__ = 'TABLETWO';</script>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="icon" href="./icon.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="./icon.jpg">
   <meta name="apple-mobile-web-app-title" content="TableTwo">
   <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
@@ -1187,7 +1187,7 @@
     }
     .fl-buckets-wrap {
       display: flex; flex-direction: column; gap: 10px;
-      min-height: calc(100dvh - 188px);
+      min-height: calc(100dvh - 142px);
       padding-bottom: 6px;
     }
     .fl-date-row {
@@ -1617,6 +1617,11 @@
         <button type="button" class="header-quick-btn" id="headerAddRestBtn" onclick="openRestaurantFormModal()">+ Add</button>
         <button type="button" class="header-quick-btn" id="headerAddEatInBtn" onclick="openEatInFormModal()">+ Add</button>
         <button type="button" class="header-quick-btn" id="headerCsvBtn" onclick="openMovieUploadModal()" style="background:var(--surface-elevated); border:1px solid var(--accent); color:#a5b4fc;">+ CSV</button>
+        <div class="fl-date-nav" id="headerDateNav" style="display:none;">
+          <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(-1)">‹</button>
+          <span class="fl-date-label" id="headerDateLabel">Today</span>
+          <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(1)">›</button>
+        </div>
       </div>
     </div>
   </header>
@@ -2604,6 +2609,7 @@
       </div>
 
       <div class="drawer-scroll-body">
+        <button type="button" class="btn-act" style="width:100%; margin-bottom:12px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:900; min-height:42px; border-radius:11px;" onclick="closeHealthDrawer(); editFuelTargets_();">⚙️ Daily Fuel Targets (Derek &amp; Kianna)</button>
         <!-- Catalog Completeness -->
         <div class="health-meter-row">
           <div class="health-meter-card">
@@ -9178,7 +9184,7 @@
       } else if (eatInTopMode === 'RECIPES') {
         eatInSlotPickerMode = false;
         eatInMealSlotFilter = 'ALL';
-        if (eatInBrowseMode === 'THIS_WEEK') eatInBrowseMode = 'LIST';
+        eatInBrowseMode = 'CATEGORIES';
       }
       syncEatInQuickUI();
       renderEatIn();
@@ -9276,6 +9282,11 @@
       } else {
         if (whoBtn) whoBtn.style.display = isTT ? 'none' : 'inline-flex';
       }
+      const hdrDateNav = document.getElementById('headerDateNav');
+      const hdrDateLbl = document.getElementById('headerDateLabel');
+      const showDateInHeader = (currentTab === 'eatin' && eatInTopMode === 'LOG');
+      if (hdrDateNav) hdrDateNav.style.display = showDateInHeader ? 'inline-flex' : 'none';
+      if (showDateInHeader && hdrDateLbl) hdrDateLbl.textContent = formatFoodLogDateLabel_(ensureFoodLogDate_());
     }
 
     // === TABLETWO APP NAVIGATION & FOOD STATS / TREND CHARTS ===
@@ -9286,7 +9297,7 @@
     function openTableTwoTab_(mode) {
       eatInTopMode = ['LOG', 'PLAN', 'RECIPES'].includes(mode) ? mode : 'LOG';
       if (eatInTopMode === 'PLAN') { eatInBrowseMode = 'THIS_WEEK'; eatInSlotPickerMode = false; eatInMealSlotFilter = 'ALL'; }
-      else if (eatInTopMode === 'RECIPES') { eatInSlotPickerMode = false; eatInMealSlotFilter = 'ALL'; if (eatInBrowseMode === 'THIS_WEEK') eatInBrowseMode = 'LIST'; }
+      else if (eatInTopMode === 'RECIPES') { eatInSlotPickerMode = false; eatInMealSlotFilter = 'ALL'; eatInBrowseMode = 'CATEGORIES'; }
       switchTab('eatin');
       syncEatInQuickUI();
       renderEatIn();
@@ -9362,6 +9373,14 @@
         `<div class="tt-top-meal-row"><span style="font-weight:700;">${escapeHtml(m.title)}</span><span style="color:#6ee7b7; font-weight:900;">${m.count}×</span></div>`
       ).join('') || '<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 0;">Log a few days to see your top meals.</div>';
 
+      const healthiestTop5 = (eatInMeals || [])
+        .filter(m => Number(m.calories) > 0 && Number(m.proteinG) > 0)
+        .map(m => ({ m, ratio: Number(m.proteinG) / (Number(m.calories) / 100) }))
+        .sort((a, b) => b.ratio - a.ratio)
+        .slice(0, 5)
+        .map((x, idx) => `<div class="tt-top-meal-row" style="cursor:pointer;" onclick="openEatInModal((eatInMeals||[]).find(z=>z.id==='${x.m.id}'))"><span style="font-weight:700;">${idx + 1}. ${escapeHtml(x.m.name)}</span><span style="color:#34d399; font-weight:900; font-size:0.74rem; white-space:nowrap;">${x.m.calories} kcal • ${x.m.proteinG}g P</span></div>`)
+        .join('') || '<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 0;">Open Recipes to load macro-rated meals.</div>';
+
       const calChart = buildSvgBarChart_(cals, labels, targets.calMin - 100, targets.calMax, '#34d399', '#fb7185', '#fbbf24');
       const protChart = buildSvgBarChart_(prots, labels, targets.protMin, targets.protMax + 25, '#34d399', '#a5b4fc', '#fbbf24');
 
@@ -9387,6 +9406,10 @@
         <div class="tt-stats-card">
           <div class="tt-chart-title"><span>💪 Protein Trend (${foodStatsDays}d)</span><span style="font-size:0.68rem; color:var(--text-muted);">Goal ≥ ${targets.protMin}g</span></div>
           ${protChart}
+        </div>
+        <div class="tt-stats-card">
+          <div class="tt-chart-title"><span>🥗 Healthiest Top 5</span><span style="font-size:0.68rem; color:var(--text-muted);">highest protein/cal</span></div>
+          ${healthiestTop5}
         </div>
         <div class="tt-stats-card">
           <div class="tt-chart-title"><span>🏆 Most Logged (${foodStatsDays}d)</span><span style="font-size:0.68rem; color:var(--text-muted);">${foodStatsData.totalEntries || 0} total logs</span></div>
@@ -9463,6 +9486,11 @@
       }
 
       const loeOrder = { 'Easy': 1, 'Medium': 2, 'Project': 3 };
+      const pDensity_ = (m) => {
+        const c = Number(m.calories) || 0;
+        const p = Number(m.proteinG) || 0;
+        return c > 0 ? p / (c / 100) : -1;
+      };
       list.sort((a, b) => {
         if (sortF === 'EASY') {
           return (loeOrder[a.loe] || 2) - (loeOrder[b.loe] || 2) || (a.name || '').localeCompare(b.name || '');
@@ -9479,11 +9507,13 @@
         if (sortF === 'NAME') {
           return (a.name || '').localeCompare(b.name || '');
         }
-        // Default: FAVS (highest avg rating, then most versions/times made)
+        // Default: Healthiest first (highest protein per 100 kcal), then family favorites
+        const da = pDensity_(a), db = pDensity_(b);
+        if (Math.abs(db - da) > 0.05) return db - da;
         const ra = getRatingsAverage(getMealEffectiveRatings(a)) ?? -1;
         const rb = getRatingsAverage(getMealEffectiveRatings(b)) ?? -1;
         if (rb !== ra) return rb - ra;
-        return (b.versions || []).length - (a.versions || []).length || (a.name || '').localeCompare(b.name || '');
+        return (a.name || '').localeCompare(b.name || '');
       });
       return list;
     }
@@ -9525,21 +9555,8 @@
 
         const wrap = document.createElement('div');
         wrap.className = 'fl-buckets-wrap';
-
-        // Centered date nav + targets gear on right
-        const topRow = document.createElement('div');
-        topRow.className = 'fl-date-row';
-        topRow.innerHTML = `
-          <div></div>
-          <div class="fl-date-nav">
-            <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(-1)">‹</button>
-            <span class="fl-date-label">${escapeHtml(formatFoodLogDateLabel_(d))}</span>
-            <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(1)">›</button>
-          </div>
-          <div style="display:flex; justify-content:flex-end;">
-            <button type="button" class="header-filter-btn" style="font-size:0.74rem; padding:5px 9px;" onclick="editFuelTargets_()" title="Edit targets">⚙️</button>
-          </div>`;
-        wrap.appendChild(topRow);
+        const hdrDateLbl = document.getElementById('headerDateLabel');
+        if (hdrDateLbl) hdrDateLbl.textContent = formatFoodLogDateLabel_(d);
 
         // Two compact side-by-side KPI boxes (Derek & Kianna)
         const buildKpiBox = (name, stats, isK) => {
@@ -14045,7 +14062,7 @@
         document.body.classList.add('tabletwo-mode');
         document.title = 'TableTwo';
         const logo = document.getElementById('stealthLogoBtn');
-        if (logo) logo.innerHTML = 'TABLE<span>TWO</span><span class="version-badge" id="appVersionBadge">v1.0</span><div class="stealth-pulse-dot" id="stealthDot"></div>';
+        if (logo) logo.innerHTML = 'TABLE<span>TWO</span><span class="version-badge" id="appVersionBadge">v1.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>';
         setTimeout(() => {
           if (typeof openTableTwoTab_ === 'function') openTableTwoTab_('LOG');
         }, 0);
