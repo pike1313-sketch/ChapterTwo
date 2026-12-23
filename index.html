@@ -1197,6 +1197,45 @@
       font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.55px;
       color: #64748b;
     }
+    /* TableTwo v1.0 Food Stats & Trend Charts */
+    .tt-stats-card {
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .tt-stats-kpi-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .tt-stats-kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 8px; text-align: center;
+    }
+    .tt-stats-kpi-val {
+      font-size: 1rem; font-weight: 900; color: #fff; line-height: 1.15;
+    }
+    .tt-stats-kpi-lbl {
+      font-size: 0.64rem; font-weight: 800; color: var(--text-muted); margin-top: 3px; text-transform: uppercase;
+    }
+    .tt-chart-title {
+      font-size: 0.76rem; font-weight: 900; color: #e2e8f0; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tt-top-meal-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.8rem; color: #f1f5f9;
+    }
+    .tt-top-meal-row:last-child { border-bottom: none; }
+    body.tabletwo-mode #eatInModeBar { display: none !important; }
+    body.tabletwo-mode #navCatalog,
+    body.tabletwo-mode #navMovies,
+    body.tabletwo-mode #navEatIn,
+    body.tabletwo-mode #navShelf { display: none !important; }
+    body:not(.tabletwo-mode) #navDining,
+    body:not(.tabletwo-mode) #navEatIn,
+    body:not(.tabletwo-mode) #navTtLog,
+    body:not(.tabletwo-mode) #navTtDeck,
+    body:not(.tabletwo-mode) #navTtRecipes,
+    body:not(.tabletwo-mode) #navTtStats { display: none !important; }
     .fl-bucket-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
@@ -1558,7 +1597,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v4.9</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v5.0</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -2200,8 +2239,16 @@
     </div>
   </main>
 
+  <!-- TAB 6: TableTwo Food Stats & Trends -->
+  <main id="tabFoodStats" class="tab-content">
+    <div class="grid-container" id="foodStatsContainer" style="padding-top:10px;">
+      <div style="text-align:center; padding: 40px; color: var(--text-muted);">Loading food stats...</div>
+    </div>
+  </main>
+
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
+    <!-- ChapterTwo Tabs -->
     <button class="nav-item active" id="navCatalog" onclick="switchTab('catalog')">
       <div class="nav-icon">📚</div>
       <div class="nav-label">Books</div>
@@ -2209,6 +2256,23 @@
     <button class="nav-item" id="navMovies" onclick="switchTab('movies')">
       <div class="nav-icon">🎬</div>
       <div class="nav-label">Movies</div>
+    </button>
+    <button class="nav-item" id="navShelf" onclick="switchTab('shelf')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Stats</div>
+    </button>
+    <!-- TableTwo Tabs (Single Clean Bottom Bar!) -->
+    <button class="nav-item" id="navTtLog" onclick="openTableTwoTab_('LOG')">
+      <div class="nav-icon">📝</div>
+      <div class="nav-label">Log</div>
+    </button>
+    <button class="nav-item" id="navTtDeck" onclick="openTableTwoTab_('PLAN')">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">On Deck</div>
+    </button>
+    <button class="nav-item" id="navTtRecipes" onclick="openTableTwoTab_('RECIPES')">
+      <div class="nav-icon">📖</div>
+      <div class="nav-label">Recipes</div>
     </button>
     <button class="nav-item" id="navDining" onclick="switchTab('dining')">
       <div class="nav-icon">🍽️</div>
@@ -2218,9 +2282,9 @@
       <div class="nav-icon">🍳</div>
       <div class="nav-label">Eat In</div>
     </button>
-    <button class="nav-item" id="navShelf" onclick="switchTab('shelf')">
-      <div class="nav-icon">📊</div>
-      <div class="nav-label">Shelf</div>
+    <button class="nav-item" id="navTtStats" onclick="switchTab('foodstats')">
+      <div class="nav-icon">📈</div>
+      <div class="nav-label">Stats</div>
     </button>
   </nav>
 
@@ -4419,9 +4483,21 @@
         document.getElementById('tabDining').classList.add('active');
         loadRestaurantsData();
       } else if (tab === 'eatin') {
-        document.getElementById('navEatIn').classList.add('active');
+        const isTT = window.__APP_MODE__ === 'TABLETWO';
+        if (isTT) {
+          const idMap = { LOG: 'navTtLog', PLAN: 'navTtDeck', RECIPES: 'navTtRecipes' };
+          const activeNav = document.getElementById(idMap[eatInTopMode] || 'navTtLog');
+          if (activeNav) activeNav.classList.add('active');
+        } else {
+          document.getElementById('navEatIn').classList.add('active');
+        }
         document.getElementById('tabEatIn').classList.add('active');
         loadEatInData();
+      } else if (tab === 'foodstats') {
+        const navS = document.getElementById('navTtStats');
+        if (navS) navS.classList.add('active');
+        document.getElementById('tabFoodStats').classList.add('active');
+        loadFoodLogStats_();
       } else {
         document.getElementById('navShelf').classList.add('active');
         document.getElementById('tabShelf').classList.add('active');
@@ -9181,19 +9257,136 @@
     }
 
     function syncTopBarForEatInMode_() {
-      const isLog = (currentTab === 'eatin' && eatInTopMode === 'LOG');
+      const isTT = (window.__APP_MODE__ === 'TABLETWO');
+      const isLog = (currentTab === 'eatin' && eatInTopMode === 'LOG') || currentTab === 'foodstats';
       const whoBtn = document.getElementById('deviceUserBtn');
       const searchBtn = document.getElementById('headerSearchBtn');
       const filterBtn = document.getElementById('headerFilterBtn');
       const addEatInBtn = document.getElementById('headerAddEatInBtn');
-      if (currentTab === 'eatin') {
-        if (whoBtn) whoBtn.style.display = isLog ? 'none' : 'inline-flex';
+      if (currentTab === 'eatin' || currentTab === 'foodstats') {
+        if (whoBtn) whoBtn.style.display = (isLog || isTT) ? 'none' : 'inline-flex';
         if (searchBtn) searchBtn.style.display = isLog ? 'none' : 'inline-flex';
         if (filterBtn) filterBtn.style.display = isLog ? 'none' : 'inline-flex';
         if (addEatInBtn) addEatInBtn.style.display = isLog ? 'none' : 'inline-block';
       } else {
-        if (whoBtn) whoBtn.style.display = 'inline-flex';
+        if (whoBtn) whoBtn.style.display = isTT ? 'none' : 'inline-flex';
       }
+    }
+
+    // === TABLETWO APP NAVIGATION & FOOD STATS / TREND CHARTS ===
+    let foodStatsDays = 14;
+    let foodStatsPerson = (localStorage.getItem('chaptertwo_foodlog_person') === 'Kianna') ? 'Kianna' : 'Derek';
+    let foodStatsData = null;
+
+    function openTableTwoTab_(mode) {
+      eatInTopMode = ['LOG', 'PLAN', 'RECIPES'].includes(mode) ? mode : 'LOG';
+      if (eatInTopMode === 'PLAN') { eatInBrowseMode = 'THIS_WEEK'; eatInSlotPickerMode = false; eatInMealSlotFilter = 'ALL'; }
+      else if (eatInTopMode === 'RECIPES') { eatInSlotPickerMode = false; eatInMealSlotFilter = 'ALL'; if (eatInBrowseMode === 'THIS_WEEK') eatInBrowseMode = 'LIST'; }
+      switchTab('eatin');
+      syncEatInQuickUI();
+      renderEatIn();
+    }
+
+    function setFoodStatsDays_(days) {
+      foodStatsDays = days;
+      loadFoodLogStats_();
+    }
+
+    function setFoodStatsPerson_(person) {
+      foodStatsPerson = person === 'Kianna' ? 'Kianna' : 'Derek';
+      renderFoodLogStats_();
+    }
+
+    function loadFoodLogStats_() {
+      renderFoodLogStats_();
+      fetch(`${API_URL}?action=getFoodLogStats&days=${encodeURIComponent(foodStatsDays)}`)
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.success) {
+            foodStatsData = res;
+            renderFoodLogStats_();
+          }
+        })
+        .catch(err => console.error('Stats load error:', err));
+    }
+
+    function buildSvgBarChart_(values, labels, targetMin, targetMax, colorOk, colorOver, colorWarn) {
+      const w = 320, h = 112, padL = 6, padR = 6, padT = 10, padB = 20;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxVal = Math.max(targetMax * 1.15, ...values, 1);
+      const count = Math.max(1, values.length);
+      const gap = count > 20 ? 1.5 : 3;
+      const barW = Math.max(2, (plotW - gap * (count - 1)) / count);
+      const tY = padT + plotH - (targetMax / maxVal) * plotH;
+      const bars = values.map((v, idx) => {
+        const bh = Math.max(v > 0 ? 3 : 0, (v / maxVal) * plotH);
+        const x = padL + idx * (barW + gap);
+        const y = padT + plotH - bh;
+        const fill = v === 0 ? 'rgba(255,255,255,0.08)' : (v > targetMax ? colorOver : (v >= targetMin ? colorOk : colorWarn));
+        const showLbl = (count <= 7) || (idx === 0) || (idx === count - 1) || (idx === Math.floor(count / 2));
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${fill}" />`
+          + (showLbl ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="8.5" fill="#94a3b8" font-weight="700">${labels[idx] || ''}</text>` : '');
+      }).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
+        <line x1="${padL}" y1="${tY.toFixed(1)}" x2="${w - padR}" y2="${tY.toFixed(1)}" stroke="rgba(255,255,255,0.3)" stroke-dasharray="4 3" stroke-width="1"/>
+        ${bars}
+      </svg>`;
+    }
+
+    function renderFoodLogStats_() {
+      const container = document.getElementById('foodStatsContainer');
+      if (!container) return;
+      if (!foodStatsData || !Array.isArray(foodStatsData.series)) {
+        container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">Loading ${foodStatsDays}-day trends...</div>`;
+        return;
+      }
+      const p = foodStatsPerson;
+      const targets = getPersonTargets_(p);
+      const series = foodStatsData.series;
+      const cals = series.map(d => (d[p] && d[p].cal) || 0);
+      const prots = series.map(d => (d[p] && d[p].prot) || 0);
+      const labels = series.map(d => {
+        const dt = new Date(d.date + 'T12:00:00');
+        return isNaN(dt.getTime()) ? d.date.slice(5) : `${dt.getMonth() + 1}/${dt.getDate()}`;
+      });
+      const loggedDays = series.filter(d => ((d[p] && d[p].count) || 0) > 0);
+      const avgCal = loggedDays.length ? Math.round(loggedDays.reduce((s, d) => s + d[p].cal, 0) / loggedDays.length) : 0;
+      const avgProt = loggedDays.length ? Math.round(loggedDays.reduce((s, d) => s + d[p].prot, 0) / loggedDays.length) : 0;
+      const hitDays = loggedDays.filter(d => d[p].cal <= targets.calMax && d[p].prot >= targets.protMin).length;
+      const topMeals = (foodStatsData.topMeals || []).map(m =>
+        `<div class="tt-top-meal-row"><span style="font-weight:700;">${escapeHtml(m.title)}</span><span style="color:#6ee7b7; font-weight:900;">${m.count}×</span></div>`
+      ).join('') || '<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 0;">Log a few days to see your top meals.</div>';
+
+      const calChart = buildSvgBarChart_(cals, labels, targets.calMin - 100, targets.calMax, '#34d399', '#fb7185', '#fbbf24');
+      const protChart = buildSvgBarChart_(prots, labels, targets.protMin, targets.protMax + 25, '#34d399', '#a5b4fc', '#fbbf24');
+
+      container.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="display:inline-flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:3px;">
+            <button type="button" class="seg-btn ${p === 'Derek' ? 'active' : ''}" style="padding:5px 11px; font-size:0.74rem;" onclick="setFoodStatsPerson_('Derek')">Derek</button>
+            <button type="button" class="seg-btn ${p === 'Kianna' ? 'active' : ''}" style="padding:5px 11px; font-size:0.74rem;" onclick="setFoodStatsPerson_('Kianna')">Kianna</button>
+          </div>
+          <div style="display:inline-flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:3px;">
+            ${[7, 14, 30].map(n => `<button type="button" class="seg-btn ${foodStatsDays === n ? 'active' : ''}" style="padding:5px 9px; font-size:0.72rem;" onclick="setFoodStatsDays_(${n})">${n}d</button>`).join('')}
+          </div>
+        </div>
+        <div class="tt-stats-kpi-row">
+          <div class="tt-stats-kpi"><div class="tt-stats-kpi-val">${avgCal ? avgCal.toLocaleString() : '—'}</div><div class="tt-stats-kpi-lbl">Avg kcal</div></div>
+          <div class="tt-stats-kpi"><div class="tt-stats-kpi-val">${avgProt ? avgProt + 'g' : '—'}</div><div class="tt-stats-kpi-lbl">Avg Protein</div></div>
+          <div class="tt-stats-kpi"><div class="tt-stats-kpi-val">${hitDays}/${loggedDays.length || 0}</div><div class="tt-stats-kpi-lbl">On Target</div></div>
+        </div>
+        <div class="tt-stats-card">
+          <div class="tt-chart-title"><span>🔥 Calories Trend (${foodStatsDays}d)</span><span style="font-size:0.68rem; color:var(--text-muted);">Goal ≤ ${targets.calMax.toLocaleString()}</span></div>
+          ${calChart}
+        </div>
+        <div class="tt-stats-card">
+          <div class="tt-chart-title"><span>💪 Protein Trend (${foodStatsDays}d)</span><span style="font-size:0.68rem; color:var(--text-muted);">Goal ≥ ${targets.protMin}g</span></div>
+          ${protChart}
+        </div>
+        <div class="tt-stats-card">
+          <div class="tt-chart-title"><span>🏆 Most Logged (${foodStatsDays}d)</span><span style="font-size:0.68rem; color:var(--text-muted);">${foodStatsData.totalEntries || 0} total logs</span></div>
+          ${topMeals}
+        </div>`;
     }
 
     function syncEatInQuickUI() {
@@ -13839,6 +14032,20 @@
       document.getElementById('mcNewVarIngs').value = (parsed.ingredients || []).join('\n');
       document.getElementById('mcNewVarDirs').value = (parsed.directions || []).join('\n');
     }
+  </script>
+  <!-- TableTwo Boot Hook (activated when window.__APP_MODE__ === 'TABLETWO') -->
+  <script>
+    (function() {
+      if (window.__APP_MODE__ === 'TABLETWO') {
+        document.body.classList.add('tabletwo-mode');
+        document.title = 'TableTwo';
+        const logo = document.getElementById('stealthLogoBtn');
+        if (logo) logo.innerHTML = 'TABLE<span>TWO</span><span class="version-badge" id="appVersionBadge">v1.0</span><div class="stealth-pulse-dot" id="stealthDot"></div>';
+        setTimeout(() => {
+          if (typeof openTableTwoTab_ === 'function') openTableTwoTab_('LOG');
+        }, 0);
+      }
+    })();
   </script>
 </body>
 </html>
