@@ -1,0 +1,20 @@
+{
+  "id": "/ChapterTwo/tabletwo/",
+  "name": "TableTwo",
+  "short_name": "TableTwo",
+  "description": "Shared meal planning, food log, recipes, and dining tracker",
+  "start_url": "/ChapterTwo/tabletwo/index.html",
+  "scope": "/ChapterTwo/tabletwo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
