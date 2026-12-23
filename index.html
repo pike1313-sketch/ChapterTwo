@@ -1143,6 +1143,78 @@
       font-size: 0.78rem; color: #f1f5f9;
     }
     .fl-recipe-opt:last-child { border-bottom: none; }
+    /* v4.5 Compact D/K Side-by-Side KPIs + 4 Full-Width Buckets */
+    .fl-kpi-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+    }
+    .fl-kpi-box {
+      background: var(--surface-elevated); border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 9px 10px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px; transition: border-color 0.15s, background 0.15s;
+    }
+    .fl-kpi-box.active {
+      border-color: var(--accent); background: rgba(99,102,241,0.12);
+    }
+    .fl-kpi-box.active.kianna {
+      border-color: rgba(244,114,182,0.7); background: rgba(244,114,182,0.1);
+    }
+    .fl-kpi-name {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; font-weight: 900; color: #fff;
+    }
+    .fl-kpi-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 0.68rem; font-weight: 800; color: #cbd5e1;
+    }
+    .fl-kpi-row strong {
+      font-size: 0.78rem; font-weight: 900; color: #fff;
+    }
+    .fl-bucket {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 11px; margin-bottom: 9px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .fl-bucket-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .fl-bucket-title {
+      font-size: 0.86rem; font-weight: 900; color: #fff;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .fl-bucket-right {
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .fl-bucket-macros {
+      font-size: 0.72rem; font-weight: 800; color: #6ee7b7;
+    }
+    .fl-bucket-macros.empty { color: var(--text-muted); }
+    .fl-bucket-add-btn {
+      width: 26px; height: 26px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-elevated);
+      color: #c7d2fe; font-size: 0.9rem; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .fl-bucket-add-btn.open {
+      background: rgba(99,102,241,0.25); border-color: var(--accent); color: #fff;
+    }
+    .fl-filmstrip {
+      display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 3px 0; scrollbar-width: none;
+    }
+    .fl-filmstrip::-webkit-scrollbar { display: none; }
+    .fl-strip-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface-elevated);
+      border-radius: 10px; padding: 7px 10px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 2px; min-width: 112px; max-width: 162px;
+    }
+    .fl-strip-chip.deck {
+      background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.42);
+    }
+    .fl-strip-chip.bridge {
+      background: rgba(99,102,241,0.14); border-color: rgba(99,102,241,0.42);
+    }
+    .fl-strip-timer {
+      font-size: 0.62rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.2px;
+    }
     .mc-slot-preview {
       background: rgba(15, 23, 42, 0.7);
       border: 1px solid var(--border);
@@ -8469,6 +8541,7 @@
       const tempId = 'tmp_' + Date.now();
       if (!foodLogEntriesByDate[d]) foodLogEntriesByDate[d] = [];
       foodLogEntriesByDate[d].push({ ...payload, id: tempId });
+      keepFoodLogStripOpen_(payload.mealSlot);
       saveFoodLogCache_();
       renderEatIn();
       showToast(`📝 Logged ${payload.title}`);
@@ -8539,6 +8612,53 @@
       });
     }
     let foodLogAiBusy = false;
+    const foodLogStripOpenUntil = {}; // slot -> timestamp ms (30s persistence after add)
+    const foodLogStripManualOpen = {}; // slot -> bool
+    const foodLogStripTimers = {}; // slot -> timeout id
+
+    function keepFoodLogStripOpen_(slot) {
+      const key = mapEatInSlotToLogSlot_(slot || 'Snack');
+      foodLogStripOpenUntil[key] = Date.now() + 30000;
+      if (foodLogStripTimers[key]) clearTimeout(foodLogStripTimers[key]);
+      foodLogStripTimers[key] = setTimeout(() => {
+        if ((foodLogStripOpenUntil[key] || 0) <= Date.now()) {
+          delete foodLogStripOpenUntil[key];
+          if (currentTab === 'eatin' && eatInTopMode === 'LOG') renderEatIn();
+        }
+      }, 30250);
+    }
+    function toggleFoodLogBucketStrip_(slot) {
+      const key = mapEatInSlotToLogSlot_(slot || 'Snack');
+      foodLogStripManualOpen[key] = !foodLogStripManualOpen[key];
+      if (!foodLogStripManualOpen[key]) {
+        delete foodLogStripOpenUntil[key];
+        if (foodLogStripTimers[key]) { clearTimeout(foodLogStripTimers[key]); delete foodLogStripTimers[key]; }
+      }
+      renderEatIn();
+    }
+    function isFoodLogStripVisible_(slot, entryCount) {
+      if (entryCount === 0) return true;
+      if (foodLogStripManualOpen[slot]) return true;
+      return (foodLogStripOpenUntil[slot] || 0) > Date.now();
+    }
+    function isDateWithinLastDays_(isoDate, refDateStr, maxDays) {
+      if (!isoDate || !refDateStr) return false;
+      const d = new Date(String(isoDate).slice(0, 10) + 'T12:00:00');
+      const r = new Date(String(refDateStr).slice(0, 10) + 'T12:00:00');
+      if (isNaN(d.getTime()) || isNaN(r.getTime())) return false;
+      const diff = Math.round((r - d) / 86400000);
+      return diff >= 0 && diff <= maxDays;
+    }
+    function getOnDeckItemsForLogSlot_(slot) {
+      return (mealPlanItems || []).filter(item => {
+        const ms = item.mealSlot || '';
+        if (slot === 'Breakfast') return isPlanItemInSlot_(item, 'Weekday Breakfast') || isPlanItemInSlot_(item, 'Weekend Breakfast');
+        if (slot === 'Lunch') return isPlanItemInSlot_(item, 'Pack Lunch');
+        if (slot === 'Dinner') return isPlanItemInSlot_(item, 'Dinner') || isPlanItemInSlot_(item, 'Pantry Backup');
+        if (slot === 'Snack') return ms === 'Side' || ms === 'Snack';
+        return false;
+      });
+    }
     function runInlineAiQuickLog_() {
       const inp = document.getElementById('flInlineAiInput');
       const btn = document.getElementById('flInlineAiBtn');
@@ -9076,159 +9196,196 @@
 
       grid.innerHTML = '';
 
-      // MODE 2: DAILY FOOD LOG (v4.3 — Powered by Eat In + History)
+      // MODE 2: DAILY FOOD LOG (v4.5 — Side-by-Side D/K KPIs + 4 Full-Screen Buckets + 30s Film Strips)
       if (eatInTopMode === 'LOG') {
         const d = ensureFoodLogDate_();
-        const { entries, totalCal, totalP, targets } = getFoodLogTotalsFor_(d, foodLogPerson);
-        const calLeft = targets.calMax - totalCal;
-        const pLeft = targets.protMin - totalP;
-        const calPct = Math.min(100, Math.round((totalCal / Math.max(1, targets.calMax)) * 100));
-        const protPct = Math.min(100, Math.round((totalP / Math.max(1, targets.protMin)) * 100));
-        const calBarCls = totalCal > targets.calMax ? 'over' : (totalCal >= targets.calMin - 100 ? 'ok' : 'warn');
-        const protBarCls = totalP >= targets.protMin ? 'ok' : 'warn';
+        const dStats = getFoodLogTotalsFor_(d, 'Derek');
+        const kStats = getFoodLogTotalsFor_(d, 'Kianna');
+        const activeTargets = getPersonTargets_(foodLogPerson);
+        const activeEntries = (foodLogEntriesByDate[d] || []).filter(e => e.person === foodLogPerson);
 
         const wrap = document.createElement('div');
 
-        // Person + Date Header
-        const header = document.createElement('div');
-        header.className = 'fl-header-row';
-        header.innerHTML = `
-          <div style="display:inline-flex; gap:5px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:3px;">
-            <button type="button" class="seg-btn ${foodLogPerson === 'Derek' ? 'active' : ''}" style="padding:5px 11px; font-size:0.75rem;" onclick="setFoodLogPerson_('Derek')">Derek</button>
-            <button type="button" class="seg-btn ${foodLogPerson === 'Kianna' ? 'active' : ''}" style="padding:5px 11px; font-size:0.75rem;" onclick="setFoodLogPerson_('Kianna')">Kianna</button>
-          </div>
+        // Slim date nav + targets row
+        const topRow = document.createElement('div');
+        topRow.className = 'fl-header-row';
+        topRow.style.marginBottom = '7px';
+        topRow.innerHTML = `
           <div class="fl-date-nav">
             <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(-1)">‹</button>
             <span class="fl-date-label">${escapeHtml(formatFoodLogDateLabel_(d))}</span>
             <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(1)">›</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="header-filter-btn" style="font-size:0.68rem; padding:4px 8px;" onclick="copyYesterdayFoodLog_()">↩ Yesterday</button>
+            <button type="button" class="header-filter-btn" style="font-size:0.68rem; padding:4px 8px;" onclick="editFuelTargets_()" title="Edit targets">⚙️</button>
           </div>`;
-        wrap.appendChild(header);
+        wrap.appendChild(topRow);
 
-        // Live Totals Card (Zero Fake Baselines)
-        const card = document.createElement('div');
-        const onTarget = totalCal > 0 && totalCal <= targets.calMax && totalP >= targets.protMin;
-        card.className = 'eatin-fuel-card ' + (totalCal === 0 ? '' : (onTarget ? 'on-target' : (totalCal > targets.calMax ? 'off-target' : '')));
-        card.innerHTML = `
-          <div class="eatin-fuel-head">
+        // Two compact side-by-side KPI boxes (Derek & Kianna)
+        const buildKpiBox = (name, stats, isK) => {
+          const calPct = Math.min(100, Math.round((stats.totalCal / Math.max(1, stats.targets.calMax)) * 100));
+          const protPct = Math.min(100, Math.round((stats.totalP / Math.max(1, stats.targets.protMin)) * 100));
+          const calCls = stats.totalCal > stats.targets.calMax ? 'over' : (stats.totalCal >= stats.targets.calMin - 100 ? 'ok' : 'warn');
+          const protCls = stats.totalP >= stats.targets.protMin ? 'ok' : 'warn';
+          const isAct = foodLogPerson === name;
+          return `<button type="button" class="fl-kpi-box ${isAct ? 'active' : ''} ${isK ? 'kianna' : ''}" onclick="setFoodLogPerson_('${name}')">
+            <div class="fl-kpi-name"><span>${name}</span><span style="font-size:0.62rem; color:${isAct ? (isK ? '#f9a8d4' : '#a5b4fc') : 'var(--text-muted)'};">${isAct ? '● Logging' : 'Tap'}</span></div>
             <div>
-              <div class="eatin-fuel-status" style="color:${totalCal > targets.calMax ? '#fb7185' : (onTarget ? '#34d399' : '#a5b4fc')};">${escapeHtml(foodLogPerson)} • ${totalCal === 0 ? 'Nothing logged yet' : (totalCal > targets.calMax ? `${Math.abs(calLeft)} kcal over` : `${calLeft} kcal left`)}</div>
-              <div class="eatin-fuel-breakdown">${pLeft > 0 ? `${pLeft}g protein left` : '✓ Protein target hit'} • ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}</div>
+              <div class="fl-kpi-row"><strong>${stats.totalCal.toLocaleString()}</strong><span>/ ${stats.targets.calMax.toLocaleString()} kcal</span></div>
+              <div class="eatin-bar-track" style="height:4px; margin-top:2px;"><div class="eatin-bar-fill ${calCls}" style="width:${calPct}%;"></div></div>
             </div>
-            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="editFuelTargets_()">⚙️ Targets</button>
-          </div>
-          <div class="eatin-fuel-bars">
-            <div class="eatin-metric-box">
-              <div class="eatin-metric-label"><span>Calories</span><span>${targets.calMin.toLocaleString()}–${targets.calMax.toLocaleString()}</span></div>
-              <div class="eatin-metric-val">${totalCal.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">kcal</span></div>
-              <div class="eatin-bar-track"><div class="eatin-bar-fill ${calBarCls}" style="width:${calPct}%;"></div></div>
+            <div>
+              <div class="fl-kpi-row"><strong>${stats.totalP}g P</strong><span>/ ${stats.targets.protMin}g</span></div>
+              <div class="eatin-bar-track" style="height:4px; margin-top:2px;"><div class="eatin-bar-fill ${protCls}" style="width:${protPct}%;"></div></div>
             </div>
-            <div class="eatin-metric-box">
-              <div class="eatin-metric-label"><span>Protein</span><span>${targets.protMin}–${targets.protMax}g</span></div>
-              <div class="eatin-metric-val">${totalP} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">g P</span></div>
-              <div class="eatin-bar-track"><div class="eatin-bar-fill ${protBarCls}" style="width:${protPct}%;"></div></div>
-            </div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="flInlineAiInput" class="form-input" style="flex:1; min-height:42px; font-size:0.8rem;" placeholder="What did you eat? (e.g. 2 eggs + toast)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); runInlineAiQuickLog_(); }">
-            <button type="button" id="flInlineAiBtn" class="btn-act" style="flex:none; min-height:42px; padding:0 14px; background:var(--accent); color:#fff; font-weight:900; font-size:0.8rem; border-radius:10px; white-space:nowrap;" onclick="runInlineAiQuickLog_()">✨ Log</button>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr auto; gap:7px;">
-            <button type="button" class="btn-act" style="background:var(--surface); border:1px solid var(--border); color:#e2e8f0; font-weight:800; min-height:38px; border-radius:10px; font-size:0.76rem;" onclick="openFoodLogModal_()">+ Recipe / Custom Entry</button>
-            <button type="button" class="btn-act" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-weight:800; min-height:38px; padding:0 12px; border-radius:10px; font-size:0.76rem; white-space:nowrap;" onclick="copyYesterdayFoodLog_()">↩ Yesterday</button>
-          </div>`;
-        wrap.appendChild(card);
+          </button>`;
+        };
+        const kpiRow = document.createElement('div');
+        kpiRow.className = 'fl-kpi-grid';
+        kpiRow.innerHTML = buildKpiBox('Derek', dStats, false) + buildKpiBox('Kianna', kStats, true);
+        wrap.appendChild(kpiRow);
 
-        // Quick-Log From On Deck
-        const deckItems = mealPlanItems || [];
-        if (deckItems.length) {
-          const dt = document.createElement('div');
-          dt.className = 'fl-strip-title';
-          dt.innerHTML = `<span>📋 Quick-Log From On Deck</span><span>tap to adjust &amp; log</span>`;
-          wrap.appendChild(dt);
-          const ds = document.createElement('div');
-          ds.className = 'fl-strip';
-          deckItems.forEach(item => {
-            const mult = (foodLogPerson === 'Kianna' && isPlanItemInSlot_(item, 'Dinner')) ? 0.75 : 1;
-            const c = Math.round((Number(item.calories) || 0) * mult);
-            const p = Math.round((Number(item.proteinG) || 0) * mult);
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'fl-chip accent';
-            chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(item.title)}</span><span class="fl-chip-sub">${c || p ? `${c} kcal • ${p}g P` : 'set macros'}${mult !== 1 ? ` (${mult}×)` : ''}</span>`;
-            chip.onclick = () => openLogFromPlanItem_(item.id);
-            ds.appendChild(chip);
-          });
-          wrap.appendChild(ds);
-        }
+        // Slim inline AI Quick-Log bar
+        const aiRow = document.createElement('div');
+        aiRow.style.cssText = 'display:flex; gap:6px; margin-bottom:10px;';
+        aiRow.innerHTML = `
+          <input type="text" id="flInlineAiInput" class="form-input" style="flex:1; min-height:38px; font-size:0.78rem; padding:6px 10px;" placeholder="Ask AI: 2 eggs + toast (${foodLogPerson})" onkeydown="if(event.key==='Enter'){ event.preventDefault(); runInlineAiQuickLog_(); }">
+          <button type="button" id="flInlineAiBtn" class="btn-act" style="flex:none; min-height:38px; padding:0 12px; background:var(--accent); color:#fff; font-weight:900; font-size:0.76rem; border-radius:10px; white-space:nowrap;" onclick="runInlineAiQuickLog_()">✨ Log</button>`;
+        wrap.appendChild(aiRow);
 
-        // Quick-Add History Strip (PM Bridge + Prior Days)
-        const ht = document.createElement('div');
-        ht.className = 'fl-strip-title';
-        ht.innerHTML = `<span>🔁 Quick-Add From History</span><span>1-tap log</span>`;
-        wrap.appendChild(ht);
-        const hs = document.createElement('div');
-        hs.className = 'fl-strip';
-
-        const bridgeChip = document.createElement('button');
-        bridgeChip.type = 'button';
-        bridgeChip.className = 'fl-chip';
-        bridgeChip.innerHTML = `<span class="fl-chip-title">🥤 PM Bridge</span><span class="fl-chip-sub">${targets.bridgeCal} kcal • ${targets.bridgeP}g P</span>`;
-        bridgeChip.onclick = () => quickLogEntry_({
-          person: foodLogPerson, mealSlot: 'Snack', title: 'PM Bridge',
-          calories: targets.bridgeCal, proteinG: targets.bridgeP, portionMult: 1
-        });
-        hs.appendChild(bridgeChip);
-
-        const histForPerson = (foodLogRecentItems || []).filter(h => h.person === foodLogPerson);
-        const histPool = histForPerson.length ? histForPerson : (foodLogRecentItems || []);
-        histPool.slice(0, 12).forEach(h => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'fl-chip';
-          chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(h.title)}</span><span class="fl-chip-sub">${h.calories} kcal • ${h.proteinG}g P</span>`;
-          chip.onclick = () => quickLogEntry_({
-            person: foodLogPerson,
-            mealSlot: h.mealSlot,
-            title: h.title,
-            calories: h.calories,
-            proteinG: h.proteinG,
-            sourceMealId: h.sourceMealId,
-            portionMult: h.portionMult || 1,
-            notes: h.notes || ''
-          });
-          hs.appendChild(chip);
-        });
-        wrap.appendChild(hs);
-
-        // Grouped Daily Entries
+        // 4 Full-Width Meal Buckets (with per-bucket scrollable film strip & 30s auto-hide after add)
         const slotDefs = [
           { key: 'Breakfast', label: '🌅 Breakfast' },
           { key: 'Lunch', label: '🥪 Lunch' },
           { key: 'Dinner', label: '🍽️ Dinner' },
-          { key: 'Snack', label: '🍎 Snacks / Bridge' }
+          { key: 'Snack', label: '🍎 Snacks' }
         ];
         slotDefs.forEach(sd => {
-          const slotEntries = entries.filter(e => e.mealSlot === sd.key);
+          const slotEntries = activeEntries.filter(e => e.mealSlot === sd.key);
           const sCal = slotEntries.reduce((s, e) => s + (Number(e.calories) || 0), 0);
           const sP = slotEntries.reduce((s, e) => s + (Number(e.proteinG) || 0), 0);
-          const sh = document.createElement('div');
-          sh.className = 'fl-slot-head';
-          sh.innerHTML = `<span>${sd.label}</span><span style="font-size:0.72rem; color:${slotEntries.length ? '#6ee7b7' : 'var(--text-muted)'}; font-weight:800;">${slotEntries.length ? `${sCal} kcal • ${sP}g P` : '—'}</span>`;
-          wrap.appendChild(sh);
+          const showStrip = isFoodLogStripVisible_(sd.key, slotEntries.length);
 
+          const bucket = document.createElement('div');
+          bucket.className = 'fl-bucket';
+
+          const head = document.createElement('div');
+          head.className = 'fl-bucket-head';
+          head.innerHTML = `
+            <div class="fl-bucket-title">${sd.label}</div>
+            <div class="fl-bucket-right">
+              <span class="fl-bucket-macros ${slotEntries.length ? '' : 'empty'}">${slotEntries.length ? `${sCal} kcal • ${sP}g P` : '—'}</span>
+              <button type="button" class="fl-bucket-add-btn ${showStrip ? 'open' : ''}" onclick="toggleFoodLogBucketStrip_('${sd.key}')" title="Show/hide quick-add strip">${showStrip && slotEntries.length ? '−' : '+'}</button>
+              <button type="button" class="fl-bucket-add-btn" onclick="openFoodLogModal_({ mealSlot: '${sd.key}' })" title="Custom or recipe add">✎</button>
+            </div>`;
+          bucket.appendChild(head);
+
+          // Logged entries for this bucket
           slotEntries.forEach(e => {
             const row = document.createElement('div');
             row.className = 'fl-entry-row';
+            row.style.marginBottom = '0';
             const pmBadge = (e.portionMult && Math.abs(Number(e.portionMult) - 1) > 0.01) ? `<span style="color:#c7d2fe; font-weight:800;">${e.portionMult}×</span>` : '';
             row.innerHTML = `
               <div style="min-width:0; flex:1;">
                 <div class="fl-entry-title">${escapeHtml(e.title)}</div>
                 <div class="fl-entry-meta"><span>${e.calories} kcal • ${e.proteinG}g P</span>${pmBadge}${e.notes ? `<span>• ${escapeHtml(e.notes)}</span>` : ''}</div>
               </div>
-              <button type="button" class="btn-act btn-close" style="flex:none; padding:5px 9px; min-height:30px; font-size:0.75rem;" onclick="event.stopPropagation(); deleteFoodLogEntry_('${e.id}')" title="Remove">✕</button>`;
+              <button type="button" class="btn-act btn-close" style="flex:none; padding:4px 8px; min-height:28px; font-size:0.72rem;" onclick="event.stopPropagation(); deleteFoodLogEntry_('${e.id}')" title="Remove">✕</button>`;
             row.onclick = () => openFoodLogModal_(e);
-            wrap.appendChild(row);
+            bucket.appendChild(row);
           });
+
+          // Per-bucket scrollable film strip (On Deck + Last 3 Days History)
+          if (showStrip) {
+            const strip = document.createElement('div');
+            strip.className = 'fl-filmstrip';
+            const addedKeys = new Set();
+
+            // PM Bridge pinned first in Snacks
+            if (sd.key === 'Snack') {
+              const bChip = document.createElement('button');
+              bChip.type = 'button';
+              bChip.className = 'fl-strip-chip bridge';
+              bChip.innerHTML = `<span class="fl-chip-title">🥤 PM Bridge</span><span class="fl-chip-sub">${activeTargets.bridgeCal} kcal • ${activeTargets.bridgeP}g P</span>`;
+              bChip.onclick = () => quickLogEntry_({
+                person: foodLogPerson, mealSlot: 'Snack', title: 'PM Bridge',
+                calories: activeTargets.bridgeCal, proteinG: activeTargets.bridgeP, portionMult: 1
+              });
+              strip.appendChild(bChip);
+              addedKeys.add('pmbridge');
+            }
+
+            // On Deck items for this bucket
+            const deckForSlot = getOnDeckItemsForLogSlot_(sd.key);
+            deckForSlot.forEach(item => {
+              const mult = (foodLogPerson === 'Kianna' && (sd.key === 'Dinner' || sd.key === 'Lunch')) ? 0.75 : 1;
+              const c = Math.round((Number(item.calories) || 0) * mult);
+              const p = Math.round((Number(item.proteinG) || 0) * mult);
+              const normKey = String(item.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              if (normKey) addedKeys.add(normKey);
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'fl-strip-chip deck';
+              chip.innerHTML = `<span class="fl-chip-title">📋 ${escapeHtml(item.title)}</span><span class="fl-chip-sub">${c || p ? `${c} kcal • ${p}g P` : 'On Deck'}${mult !== 1 ? ` (${mult}×)` : ''}</span>`;
+              chip.onclick = () => {
+                if (c || p) {
+                  quickLogEntry_({
+                    person: foodLogPerson, mealSlot: sd.key, title: item.title,
+                    calories: c, proteinG: p, sourceMealId: item.mealId || '', portionMult: mult
+                  });
+                } else {
+                  openLogFromPlanItem_(item.id);
+                }
+              };
+              strip.appendChild(chip);
+            });
+
+            // History items for this bucket from last 3 days
+            const histRecent = (foodLogRecentItems || []).filter(h =>
+              h.person === foodLogPerson &&
+              h.mealSlot === sd.key &&
+              isDateWithinLastDays_(h.lastDate, d, 3)
+            );
+            histRecent.forEach(h => {
+              const normKey = String(h.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              if (addedKeys.has(normKey)) return;
+              addedKeys.add(normKey);
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'fl-strip-chip';
+              chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(h.title)}</span><span class="fl-chip-sub">${h.calories} kcal • ${h.proteinG}g P</span>`;
+              chip.onclick = () => quickLogEntry_({
+                person: foodLogPerson, mealSlot: sd.key, title: h.title,
+                calories: h.calories, proteinG: h.proteinG,
+                sourceMealId: h.sourceMealId, portionMult: h.portionMult || 1, notes: h.notes || ''
+              });
+              strip.appendChild(chip);
+            });
+
+            // Always append a slim "+ New" chip at the end of the strip
+            const newChip = document.createElement('button');
+            newChip.type = 'button';
+            newChip.className = 'fl-strip-chip';
+            newChip.style.cssText = 'min-width:74px; justify-content:center; align-items:center; border-style:dashed;';
+            newChip.innerHTML = `<span class="fl-chip-title" style="color:#a5b4fc;">+ New</span>`;
+            newChip.onclick = () => openFoodLogModal_({ mealSlot: sd.key });
+            strip.appendChild(newChip);
+
+            bucket.appendChild(strip);
+
+            // Subtle hint while auto-hide timer is running after adding
+            const remainingMs = (foodLogStripOpenUntil[sd.key] || 0) - Date.now();
+            if (slotEntries.length > 0 && remainingMs > 0 && !foodLogStripManualOpen[sd.key]) {
+              const tHint = document.createElement('div');
+              tHint.className = 'fl-strip-timer';
+              tHint.textContent = `Keeping quick-add open for ~${Math.ceil(remainingMs / 1000)}s — tap another item or − to tuck away`;
+              bucket.appendChild(tHint);
+            }
+          }
+
+          wrap.appendChild(bucket);
         });
 
         grid.appendChild(wrap);
