@@ -1489,7 +1489,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v3.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v4.6</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -8652,10 +8652,12 @@
     function getOnDeckItemsForLogSlot_(slot) {
       return (mealPlanItems || []).filter(item => {
         const ms = item.mealSlot || '';
+        const cat = String(item.category || '').toLowerCase();
+        const isSide = ms === 'Side' || cat === 'sides';
         if (slot === 'Breakfast') return isPlanItemInSlot_(item, 'Weekday Breakfast') || isPlanItemInSlot_(item, 'Weekend Breakfast');
-        if (slot === 'Lunch') return isPlanItemInSlot_(item, 'Pack Lunch');
-        if (slot === 'Dinner') return isPlanItemInSlot_(item, 'Dinner') || isPlanItemInSlot_(item, 'Pantry Backup');
-        if (slot === 'Snack') return ms === 'Side' || ms === 'Snack';
+        if (slot === 'Lunch') return isPlanItemInSlot_(item, 'Pack Lunch') || isSide;
+        if (slot === 'Dinner') return isPlanItemInSlot_(item, 'Dinner') || isPlanItemInSlot_(item, 'Pantry Backup') || isSide;
+        if (slot === 'Snack') return ms === 'Snack';
         return false;
       });
     }
@@ -9246,15 +9248,7 @@
         kpiRow.innerHTML = buildKpiBox('Derek', dStats, false) + buildKpiBox('Kianna', kStats, true);
         wrap.appendChild(kpiRow);
 
-        // Slim inline AI Quick-Log bar
-        const aiRow = document.createElement('div');
-        aiRow.style.cssText = 'display:flex; gap:6px; margin-bottom:10px;';
-        aiRow.innerHTML = `
-          <input type="text" id="flInlineAiInput" class="form-input" style="flex:1; min-height:38px; font-size:0.78rem; padding:6px 10px;" placeholder="Ask AI: 2 eggs + toast (${foodLogPerson})" onkeydown="if(event.key==='Enter'){ event.preventDefault(); runInlineAiQuickLog_(); }">
-          <button type="button" id="flInlineAiBtn" class="btn-act" style="flex:none; min-height:38px; padding:0 12px; background:var(--accent); color:#fff; font-weight:900; font-size:0.76rem; border-radius:10px; white-space:nowrap;" onclick="runInlineAiQuickLog_()">✨ Log</button>`;
-        wrap.appendChild(aiRow);
-
-        // 4 Full-Width Meal Buckets (with per-bucket scrollable film strip & 30s auto-hide after add)
+        // 4 Full-Width Meal Buckets (with direct + add locked to each bucket & 30s film strips)
         const slotDefs = [
           { key: 'Breakfast', label: '🌅 Breakfast' },
           { key: 'Lunch', label: '🥪 Lunch' },
@@ -9276,8 +9270,7 @@
             <div class="fl-bucket-title">${sd.label}</div>
             <div class="fl-bucket-right">
               <span class="fl-bucket-macros ${slotEntries.length ? '' : 'empty'}">${slotEntries.length ? `${sCal} kcal • ${sP}g P` : '—'}</span>
-              <button type="button" class="fl-bucket-add-btn ${showStrip ? 'open' : ''}" onclick="toggleFoodLogBucketStrip_('${sd.key}')" title="Show/hide quick-add strip">${showStrip && slotEntries.length ? '−' : '+'}</button>
-              <button type="button" class="fl-bucket-add-btn" onclick="openFoodLogModal_({ mealSlot: '${sd.key}' })" title="Custom or recipe add">✎</button>
+              <button type="button" class="fl-bucket-add-btn" onclick="openFoodLogModal_({ mealSlot: '${sd.key}' })" title="Add to ${sd.key}">+</button>
             </div>`;
           bucket.appendChild(head);
 
@@ -9496,39 +9489,32 @@
 
         const wrap = document.createElement('div');
 
-        // === TODAY'S LOG SNAPSHOT CARD (v4.3 — Honest Real Numbers Only!) ===
+        // === TODAY'S SIDE-BY-SIDE D/K KPI TILES (v4.6 — Honest Real Numbers Only!) ===
         const todayStr = getFoodLogToday_();
-        const logSnap = getFoodLogTotalsFor_(todayStr, foodLogPerson);
-        const snapCalPct = Math.min(100, Math.round((logSnap.totalCal / Math.max(1, logSnap.targets.calMax)) * 100));
-        const snapProtPct = Math.min(100, Math.round((logSnap.totalP / Math.max(1, logSnap.targets.protMin)) * 100));
-        const snapOnTarget = logSnap.totalCal > 0 && logSnap.totalCal <= logSnap.targets.calMax && logSnap.totalP >= logSnap.targets.protMin;
-        const snapCalCls = logSnap.totalCal > logSnap.targets.calMax ? 'over' : (logSnap.totalCal >= logSnap.targets.calMin - 100 ? 'ok' : 'warn');
-        const snapProtCls = logSnap.totalP >= logSnap.targets.protMin ? 'ok' : 'warn';
+        const dSnap = getFoodLogTotalsFor_(todayStr, 'Derek');
+        const kSnap = getFoodLogTotalsFor_(todayStr, 'Kianna');
+        const makeMiniKpi = (name, stats, isK) => {
+          const calPct = Math.min(100, Math.round((stats.totalCal / Math.max(1, stats.targets.calMax)) * 100));
+          const protPct = Math.min(100, Math.round((stats.totalP / Math.max(1, stats.targets.protMin)) * 100));
+          const calCls = stats.totalCal > stats.targets.calMax ? 'over' : (stats.totalCal >= stats.targets.calMin - 100 ? 'ok' : 'warn');
+          const protCls = stats.totalP >= stats.targets.protMin ? 'ok' : 'warn';
+          const isAct = foodLogPerson === name;
+          return `<button type="button" class="fl-kpi-box ${isAct ? 'active' : ''} ${isK ? 'kianna' : ''}" onclick="setFoodLogPerson_('${name}'); setEatInTopMode('LOG');">
+            <div class="fl-kpi-name"><span>${name}</span><span style="font-size:0.62rem; color:${isK ? '#f9a8d4' : '#a5b4fc'};">📝 Log ›</span></div>
+            <div>
+              <div class="fl-kpi-row"><strong>${stats.totalCal.toLocaleString()}</strong><span>/ ${stats.targets.calMax.toLocaleString()} kcal</span></div>
+              <div class="eatin-bar-track" style="height:4px; margin-top:2px;"><div class="eatin-bar-fill ${calCls}" style="width:${calPct}%;"></div></div>
+            </div>
+            <div>
+              <div class="fl-kpi-row"><strong>${stats.totalP}g P</strong><span>/ ${stats.targets.protMin}g</span></div>
+              <div class="eatin-bar-track" style="height:4px; margin-top:2px;"><div class="eatin-bar-fill ${protCls}" style="width:${protPct}%;"></div></div>
+            </div>
+          </button>`;
+        };
         const fuelBar = document.createElement('div');
-        fuelBar.className = 'eatin-fuel-card ' + (logSnap.totalCal === 0 ? '' : (snapOnTarget ? 'on-target' : ''));
-        fuelBar.innerHTML = `
-          <div class="eatin-fuel-head">
-            <div style="display:inline-flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:2px;">
-              <button type="button" class="seg-btn ${foodLogPerson === 'Derek' ? 'active' : ''}" style="padding:4px 9px; font-size:0.7rem;" onclick="setFoodLogPerson_('Derek')">Derek</button>
-              <button type="button" class="seg-btn ${foodLogPerson === 'Kianna' ? 'active' : ''}" style="padding:4px 9px; font-size:0.7rem;" onclick="setFoodLogPerson_('Kianna')">Kianna</button>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:4px 9px;" onclick="setEatInTopMode('LOG')">📝 Open Log ›</button>
-              <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:4px 8px;" onclick="editFuelTargets_()" title="Edit targets">⚙️</button>
-            </div>
-          </div>
-          <div class="eatin-fuel-bars">
-            <div class="eatin-metric-box">
-              <div class="eatin-metric-label"><span>Today's Cal</span><span>${logSnap.targets.calMin.toLocaleString()}–${logSnap.targets.calMax.toLocaleString()}</span></div>
-              <div class="eatin-metric-val">${logSnap.totalCal.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">kcal</span></div>
-              <div class="eatin-bar-track"><div class="eatin-bar-fill ${snapCalCls}" style="width:${snapCalPct}%;"></div></div>
-            </div>
-            <div class="eatin-metric-box">
-              <div class="eatin-metric-label"><span>Protein</span><span>${logSnap.targets.protMin}–${logSnap.targets.protMax}g</span></div>
-              <div class="eatin-metric-val">${logSnap.totalP} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">g P</span></div>
-              <div class="eatin-bar-track"><div class="eatin-bar-fill ${snapProtCls}" style="width:${snapProtPct}%;"></div></div>
-            </div>
-          </div>`;
+        fuelBar.className = 'fl-kpi-grid';
+        fuelBar.style.marginBottom = '10px';
+        fuelBar.innerHTML = makeMiniKpi('Derek', dSnap, false) + makeMiniKpi('Kianna', kSnap, true);
         wrap.appendChild(fuelBar);
         const fuel = computeDailyFuelStats_();
 
