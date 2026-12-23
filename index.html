@@ -1189,13 +1189,59 @@
     }
     .fl-bucket-macros.empty { color: var(--text-muted); }
     .fl-bucket-add-btn {
-      width: 26px; height: 26px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface-elevated);
-      color: #c7d2fe; font-size: 0.9rem; font-weight: 900; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 11px;
+      border: 1.5px solid rgba(99,102,241,0.55); background: rgba(99,102,241,0.2);
+      color: #fff; font-size: 1.35rem; font-weight: 900; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex: 0 0 38px; padding: 0;
+    }
+    .fl-bucket-add-btn:active { transform: scale(0.95); }
+    .fl-bucket-macros.grade-good { color: #34d399; }
+    .fl-bucket-macros.grade-mid { color: #fbbf24; }
+    .fl-bucket-macros.grade-low { color: #fb7185; }
+    .fl-tile-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    }
+    .fl-entry-tile {
+      position: relative;
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 28px 9px 10px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      min-height: 62px;
+    }
+    .fl-entry-tile.grade-good {
+      background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.42);
+    }
+    .fl-entry-tile.grade-mid {
+      background: rgba(251,191,36,0.09); border-color: rgba(251,191,36,0.38);
+    }
+    .fl-entry-tile.grade-low {
+      background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.4);
+    }
+    .fl-tile-title {
+      font-size: 0.78rem; font-weight: 800; color: #fff; line-height: 1.2;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .fl-tile-meta {
+      font-size: 0.67rem; font-weight: 800; line-height: 1.2;
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    }
+    .fl-tile-meta.grade-good { color: #6ee7b7; }
+    .fl-tile-meta.grade-mid { color: #fde68a; }
+    .fl-tile-meta.grade-low { color: #fda4af; }
+    .fl-tile-del {
+      position: absolute; top: 5px; right: 5px;
+      width: 22px; height: 22px; min-width: 22px; max-width: 22px; padding: 0;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 7px;
+      background: rgba(15,23,42,0.55); color: #94a3b8;
+      font-size: 0.68rem; font-weight: 900; line-height: 1; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .fl-bucket-add-btn.open {
-      background: rgba(99,102,241,0.25); border-color: var(--accent); color: #fff;
+    .fl-strip-chip.partner {
+      background: rgba(244,114,182,0.14); border-color: rgba(244,114,182,0.48);
+    }
+    .fl-strip-chip.partner-d {
+      background: rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.52);
     }
     .fl-filmstrip {
       display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 3px 0; scrollbar-width: none;
@@ -1489,7 +1535,7 @@
   <header>
     <div class="top-bar">
       <div class="logo" id="stealthLogoBtn" onclick="onStealthLogoTap()" title="ChapterTwo">
-        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v4.6</span><div class="stealth-pulse-dot" id="stealthDot"></div>
+        CHAPTER<span>TWO</span><span class="version-badge" id="appVersionBadge">v4.7</span><div class="stealth-pulse-dot" id="stealthDot"></div>
       </div>
       <div class="top-bar-actions">
         <button type="button" class="header-filter-btn" id="deviceUserBtn" onclick="openWhoModal()" title="Switch Phone User">
@@ -8637,9 +8683,41 @@
       renderEatIn();
     }
     function isFoodLogStripVisible_(slot, entryCount) {
+      if (slot === 'Snack') return true; // Snacks always keeps quick-add row visible
       if (entryCount === 0) return true;
       if (foodLogStripManualOpen[slot]) return true;
       return (foodLogStripOpenUntil[slot] || 0) > Date.now();
+    }
+    function getMacroGoalGrade_(cal, prot) {
+      const c = Number(cal) || 0;
+      const p = Number(prot) || 0;
+      if (c <= 0) return '';
+      const ratio = p / (c / 100); // grams protein per 100 kcal
+      if (ratio >= 7.0) return 'grade-good';
+      if (ratio >= 4.0) return 'grade-mid';
+      return 'grade-low';
+    }
+    function copyPartnerMealSlot_(slot, partnerName) {
+      const d = ensureFoodLogDate_();
+      const partnerEntries = (foodLogEntriesByDate[d] || []).filter(e => e.person === partnerName && e.mealSlot === slot);
+      if (!partnerEntries.length) return;
+      const isScaleDown = (foodLogPerson === 'Kianna' && partnerName === 'Derek' && (slot === 'Dinner' || slot === 'Lunch'));
+      const isScaleUp = (foodLogPerson === 'Derek' && partnerName === 'Kianna' && (slot === 'Dinner' || slot === 'Lunch'));
+      const scale = isScaleDown ? 0.75 : (isScaleUp ? 1.33 : 1);
+      partnerEntries.forEach(pe => {
+        const nextMult = Math.round(((Number(pe.portionMult) || 1) * scale) * 100) / 100;
+        quickLogEntry_({
+          person: foodLogPerson,
+          mealSlot: slot,
+          title: pe.title,
+          calories: Math.round((Number(pe.calories) || 0) * scale),
+          proteinG: Math.round((Number(pe.proteinG) || 0) * scale),
+          sourceMealId: pe.sourceMealId || '',
+          portionMult: nextMult,
+          notes: pe.notes || ''
+        });
+      });
+      showToast(`📋 Copied ${partnerEntries.length} ${slot} item${partnerEntries.length === 1 ? '' : 's'} from ${partnerName}`);
     }
     function isDateWithinLastDays_(isoDate, refDateStr, maxDays) {
       if (!isoDate || !refDateStr) return false;
@@ -9259,6 +9337,7 @@
           const slotEntries = activeEntries.filter(e => e.mealSlot === sd.key);
           const sCal = slotEntries.reduce((s, e) => s + (Number(e.calories) || 0), 0);
           const sP = slotEntries.reduce((s, e) => s + (Number(e.proteinG) || 0), 0);
+          const slotGrade = slotEntries.length ? getMacroGoalGrade_(sCal, sP) : '';
           const showStrip = isFoodLogStripVisible_(sd.key, slotEntries.length);
 
           const bucket = document.createElement('div');
@@ -9269,32 +9348,51 @@
           head.innerHTML = `
             <div class="fl-bucket-title">${sd.label}</div>
             <div class="fl-bucket-right">
-              <span class="fl-bucket-macros ${slotEntries.length ? '' : 'empty'}">${slotEntries.length ? `${sCal} kcal • ${sP}g P` : '—'}</span>
+              <span class="fl-bucket-macros ${slotEntries.length ? slotGrade : 'empty'}">${slotEntries.length ? `${sCal} kcal • ${sP}g P` : '—'}</span>
               <button type="button" class="fl-bucket-add-btn" onclick="openFoodLogModal_({ mealSlot: '${sd.key}' })" title="Add to ${sd.key}">+</button>
             </div>`;
           bucket.appendChild(head);
 
-          // Logged entries for this bucket
-          slotEntries.forEach(e => {
-            const row = document.createElement('div');
-            row.className = 'fl-entry-row';
-            row.style.marginBottom = '0';
-            const pmBadge = (e.portionMult && Math.abs(Number(e.portionMult) - 1) > 0.01) ? `<span style="color:#c7d2fe; font-weight:800;">${e.portionMult}×</span>` : '';
-            row.innerHTML = `
-              <div style="min-width:0; flex:1;">
-                <div class="fl-entry-title">${escapeHtml(e.title)}</div>
-                <div class="fl-entry-meta"><span>${e.calories} kcal • ${e.proteinG}g P</span>${pmBadge}${e.notes ? `<span>• ${escapeHtml(e.notes)}</span>` : ''}</div>
-              </div>
-              <button type="button" class="btn-act btn-close" style="flex:none; padding:4px 8px; min-height:28px; font-size:0.72rem;" onclick="event.stopPropagation(); deleteFoodLogEntry_('${e.id}')" title="Remove">✕</button>`;
-            row.onclick = () => openFoodLogModal_(e);
-            bucket.appendChild(row);
-          });
+          // Logged entries as compact 2-column goal-colored tiles
+          if (slotEntries.length) {
+            const tileGrid = document.createElement('div');
+            tileGrid.className = 'fl-tile-grid';
+            slotEntries.forEach(e => {
+              const eGrade = getMacroGoalGrade_(e.calories, e.proteinG);
+              const pmBadge = (e.portionMult && Math.abs(Number(e.portionMult) - 1) > 0.01) ? `<span style="color:#c7d2fe;">${e.portionMult}×</span>` : '';
+              const tile = document.createElement('div');
+              tile.className = `fl-entry-tile ${eGrade}`;
+              tile.innerHTML = `
+                <button type="button" class="fl-tile-del" onclick="event.stopPropagation(); deleteFoodLogEntry_('${e.id}')" title="Delete">✕</button>
+                <div class="fl-tile-title">${escapeHtml(e.title)}</div>
+                <div class="fl-tile-meta ${eGrade}"><span>${e.calories} kcal • ${e.proteinG}g P</span>${pmBadge}</div>`;
+              tile.onclick = () => openFoodLogModal_(e);
+              tileGrid.appendChild(tile);
+            });
+            bucket.appendChild(tileGrid);
+          }
 
-          // Per-bucket scrollable film strip (On Deck + Last 3 Days History)
+          // Per-bucket scrollable film strip (Copy Partner + On Deck + Last 3 Days History)
           if (showStrip) {
             const strip = document.createElement('div');
             strip.className = 'fl-filmstrip';
             const addedKeys = new Set();
+
+            // FIRST BOX: 1-click copy the other person's logged entries for this meal!
+            const partnerName = foodLogPerson === 'Derek' ? 'Kianna' : 'Derek';
+            const partnerSlotEntries = (foodLogEntriesByDate[d] || []).filter(e => e.person === partnerName && e.mealSlot === sd.key);
+            if (partnerSlotEntries.length > 0 && slotEntries.length === 0) {
+              const pCal = partnerSlotEntries.reduce((s, e) => s + (Number(e.calories) || 0), 0);
+              const pP = partnerSlotEntries.reduce((s, e) => s + (Number(e.proteinG) || 0), 0);
+              const pScale = (foodLogPerson === 'Kianna' && partnerName === 'Derek' && (sd.key === 'Dinner' || sd.key === 'Lunch')) ? 0.75
+                : ((foodLogPerson === 'Derek' && partnerName === 'Kianna' && (sd.key === 'Dinner' || sd.key === 'Lunch')) ? 1.33 : 1);
+              const cpChip = document.createElement('button');
+              cpChip.type = 'button';
+              cpChip.className = 'fl-strip-chip ' + (partnerName === 'Derek' ? 'partner-d' : 'partner');
+              cpChip.innerHTML = `<span class="fl-chip-title">📋 Same as ${partnerName}</span><span class="fl-chip-sub">${partnerSlotEntries.length} item${partnerSlotEntries.length === 1 ? '' : 's'} • ${Math.round(pCal * pScale)} kcal</span>`;
+              cpChip.onclick = () => copyPartnerMealSlot_(sd.key, partnerName);
+              strip.appendChild(cpChip);
+            }
 
             // PM Bridge pinned first in Snacks
             if (sd.key === 'Snack') {
