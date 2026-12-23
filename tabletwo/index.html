@@ -3311,10 +3311,11 @@
         </div>
       </div>
 
-      <div class="fp-footer" id="mpFooterShop" style="display:none; gap:8px;">
-        <button type="button" id="btnShopPrimaryAction" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900;" onclick="runShopPrimaryAction()">✨ Copy for Walmart Sparky</button>
-        <button type="button" id="btnShopSecondaryAction" class="btn-act btn-goodreads" style="flex:none; padding:12px 14px;" onclick="runShopSecondaryAction()">📤 Share</button>
-        <button type="button" class="btn-act btn-close" style="flex:none; padding:12px 12px;" title="Reset Have It &amp; Checked items" onclick="clearCheckedShopItems()">Reset</button>
+      <div class="fp-footer" id="mpFooterShop" style="display:none; gap:6px; flex-wrap:nowrap;">
+        <button type="button" id="btnShopPrimaryAction" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; font-size:0.78rem; padding:12px 10px;" onclick="runShopPrimaryAction()">✨ Copy for WMT</button>
+        <button type="button" id="btnShopSecondaryAction" class="btn-act btn-goodreads" style="flex:none; padding:12px 11px; font-size:0.78rem;" onclick="runShopSecondaryAction()">📤 Share</button>
+        <button type="button" class="btn-act" style="flex:none; padding:12px 11px; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.5); color:#6ee7b7; font-weight:900; font-size:0.78rem;" onclick="markAllPlanItemsBought_()" title="Mark all On Deck meals as already bought">✅ Bought</button>
+        <button type="button" class="btn-act btn-close" style="flex:none; padding:12px 10px; font-size:0.76rem;" title="Reset Have It &amp; Checked items" onclick="clearCheckedShopItems()">Reset</button>
       </div>
     </div>
   </div>
@@ -9831,6 +9832,8 @@
             : '';
           const parentMeal = (eatInMeals || []).find(m => m.id === item.mealId);
           const plateNote = parentMeal && parentMeal.parentPlateNote ? parentMeal.parentPlateNote : '';
+          const isBought = isPlanItemBought_(item.id);
+          const boughtPill = `<button type="button" class="rest-tag-pill" style="cursor:pointer; ${isBought ? 'background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.42); color:#6ee7b7;' : 'background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.42); color:#fde68a;'}" onclick="togglePlanItemBought_('${item.id}', event)" title="Toggle Bought vs Need groceries">${isBought ? '🧊 Bought' : '🛒 Need'}</button>`;
           card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}', 'INGREDIENTS')">
               <div style="min-width:0; flex:1;">
@@ -9840,6 +9843,7 @@
                   <span class="rest-tag-pill">${loeIcon}</span>
                   ${slotTag}
                   ${ageTag}
+                  ${boughtPill}
                   ${item.packLeftovers ? '<span class="rest-tag-pill" style="color:#c7d2fe;">🥡 +Lunch</span>' : ''}
                 </div>
                 ${item.sideMealName ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">+ ${escapeHtml(item.sideMealName)}</div>` : ''}
@@ -11453,6 +11457,8 @@
       const item = (mealPlanItems || []).find(x => x.id === planId);
       if (!item) return;
       mealPlanItems = mealPlanItems.filter(x => x.id !== planId);
+      const bSet = getBoughtPlanIdSet_();
+      if (bSet.delete(planId)) saveBoughtPlanIdSet_(bSet);
       const m = (eatInMeals || []).find(x => x.id === item.mealId);
       if (m) {
         m.lastMade = getLocalTodayIso();
@@ -11574,10 +11580,51 @@
       return true;
     }
 
+    function getBoughtPlanIdSet_() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('chaptertwo_plan_bought_ids') || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) { return new Set(); }
+    }
+    function saveBoughtPlanIdSet_(set) {
+      try { localStorage.setItem('chaptertwo_plan_bought_ids', JSON.stringify([...set])); } catch (e) {}
+    }
+    function isPlanItemBought_(planId) {
+      return getBoughtPlanIdSet_().has(planId);
+    }
+    function togglePlanItemBought_(planId, event) {
+      if (event) event.stopPropagation();
+      const set = getBoughtPlanIdSet_();
+      if (set.has(planId)) {
+        set.delete(planId);
+        showToast('🛒 Added back to Shopping List');
+      } else {
+        set.add(planId);
+        showToast('🧊 Marked Bought — removed from Shop List');
+      }
+      saveBoughtPlanIdSet_(set);
+      renderEatIn();
+      if (typeof renderShoppingList === 'function') renderShoppingList();
+    }
+    function markAllPlanItemsBought_() {
+      const set = getBoughtPlanIdSet_();
+      const unbought = (mealPlanItems || []).filter(x => !set.has(x.id));
+      unbought.forEach(x => set.add(x.id));
+      saveBoughtPlanIdSet_(set);
+      renderEatIn();
+      renderShoppingList();
+      closeMealPlanModal();
+      showToast(unbought.length
+        ? `✅ Marked ${unbought.length} meal${unbought.length === 1 ? '' : 's'} Bought — won't re-list!`
+        : 'All On Deck meals are already marked Bought');
+    }
+
     function getParsedShoppingItems() {
+      const boughtIds = getBoughtPlanIdSet_();
+      const unboughtPlan = (mealPlanItems || []).filter(x => !boughtIds.has(x.id));
       const source = shopListScope === 'FRESH'
-        ? (mealPlanItems || []).filter(x => x.stability === 'Fresh')
-        : (mealPlanItems || []);
+        ? unboughtPlan.filter(x => x.stability === 'Fresh')
+        : unboughtPlan;
       const items = [];
       const seen = new Set();
       const giantProduceSeen = new Set();
@@ -11807,7 +11854,7 @@
           ? 'No Walmart items left! Switch to <strong>📋 Triage</strong> to assign items or add an extra above.'
           : (shopStoreView === 'GOBUY'
             ? 'No <strong>Go Buy</strong> items right now! Fresh produce &amp; steaks auto-route here, or tap <strong>🟢 Go Buy</strong> on any item in Triage.'
-            : 'No grocery items yet — add meals to <strong>On Deck</strong> or type an extra item above!');
+            : 'All On Deck meals are marked 🧊 Bought! Add new meals (or tap <strong>🛒 Need</strong> on a card) to shop again.');
         wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:18px 10px; text-align:center;">${emptyMsg}</div>`;
         return;
       }
@@ -14062,7 +14109,7 @@
         document.body.classList.add('tabletwo-mode');
         document.title = 'TableTwo';
         const logo = document.getElementById('stealthLogoBtn');
-        if (logo) logo.innerHTML = 'TABLE<span>TWO</span><span class="version-badge" id="appVersionBadge">v1.1</span><div class="stealth-pulse-dot" id="stealthDot"></div>';
+        if (logo) logo.innerHTML = 'TABLE<span>TWO</span><span class="version-badge" id="appVersionBadge">v1.2</span><div class="stealth-pulse-dot" id="stealthDot"></div>';
         setTimeout(() => {
           if (typeof openTableTwoTab_ === 'function') openTableTwoTab_('LOG');
         }, 0);
