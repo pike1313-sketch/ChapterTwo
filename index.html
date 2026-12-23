@@ -3191,7 +3191,10 @@
 
       <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1; margin-bottom:10px;">
         Food / Meal Name
-        <input type="text" id="flTitle" class="form-input" placeholder="e.g., Chicken Fajita Bowl or Protein Shake">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="text" id="flTitle" class="form-input" style="flex:1;" placeholder="e.g., 2 eggs + sourdough toast">
+          <button type="button" id="flEstimateBtn" class="btn-act" style="flex:none; min-height:40px; padding:0 12px; background:rgba(99,102,241,0.2); border:1px solid rgba(99,102,241,0.5); color:#c7d2fe; font-weight:900; font-size:0.76rem; white-space:nowrap;" onclick="estimateFoodLogModal_()">✨ Estimate</button>
+        </div>
       </label>
 
       <div style="font-size:0.7rem; font-weight:800; color:#cbd5e1; margin-bottom:5px;">Portion Multiplier <span id="flBaseMacroHint" style="color:var(--text-muted); font-weight:700;"></span></div>
@@ -8535,6 +8538,85 @@
         sourceMealId: item.mealId || ''
       });
     }
+    let foodLogAiBusy = false;
+    function runInlineAiQuickLog_() {
+      const inp = document.getElementById('flInlineAiInput');
+      const btn = document.getElementById('flInlineAiBtn');
+      const txt = String((inp && inp.value) || '').trim();
+      if (!txt) { showToast('Type what you ate first (e.g. 2 eggs + toast)'); return; }
+      if (foodLogAiBusy) return;
+      foodLogAiBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+      postEatInApi({ action: 'estimateFoodMacros', text: txt, person: foodLogPerson }, res => {
+        foodLogAiBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Log'; }
+        if (res && res.success) {
+          if (inp) inp.value = '';
+          quickLogEntry_({
+            person: foodLogPerson,
+            mealSlot: res.mealSlot || 'Snack',
+            title: res.title || txt,
+            calories: res.calories || 0,
+            proteinG: res.proteinG || 0,
+            portionMult: 1,
+            notes: res.notes || ''
+          });
+          showToast(`✨ Logged ${res.title}: ${res.calories} kcal • ${res.proteinG}g P`);
+        } else {
+          showToast('⚠️ ' + ((res && res.error) || 'Could not estimate macros'));
+        }
+      });
+    }
+    function estimateFoodLogModal_() {
+      const titleEl = document.getElementById('flTitle');
+      const btn = document.getElementById('flEstimateBtn');
+      const txt = String((titleEl && titleEl.value) || '').trim();
+      if (!txt) { showToast('Type what you ate first'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+      postEatInApi({
+        action: 'estimateFoodMacros',
+        text: txt,
+        person: document.getElementById('flPerson').value || foodLogPerson,
+        defaultSlot: document.getElementById('flSlot').value || 'Snack'
+      }, res => {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Estimate'; }
+        if (res && res.success) {
+          const cal = Number(res.calories) || 0;
+          const prot = Number(res.proteinG) || 0;
+          foodLogModalState.baseCal = cal;
+          foodLogModalState.baseProt = prot;
+          foodLogModalState.portionMult = 1;
+          document.getElementById('flTitle').value = res.title || txt;
+          document.getElementById('flSlot').value = mapEatInSlotToLogSlot_(res.mealSlot || 'Snack');
+          document.getElementById('flCalories').value = cal;
+          document.getElementById('flProtein').value = prot;
+          if (res.notes && !document.getElementById('flNotes').value) {
+            document.getElementById('flNotes').value = res.notes;
+          }
+          syncFoodLogPortionUI_();
+          showToast(`✨ Estimated ${cal} kcal • ${prot}g P`);
+        } else {
+          showToast('⚠️ ' + ((res && res.error) || 'Could not estimate macros'));
+        }
+      });
+    }
+    function copyYesterdayFoodLog_() {
+      const d = ensureFoodLogDate_();
+      showToast(`Copying yesterday for ${foodLogPerson}...`);
+      postEatInApi({ action: 'copyYesterdayFoodLog', date: d, person: foodLogPerson }, res => {
+        if (res && res.success && Array.isArray(res.entries) && res.entries.length) {
+          if (!foodLogEntriesByDate[d]) foodLogEntriesByDate[d] = [];
+          foodLogEntriesByDate[d] = [...foodLogEntriesByDate[d], ...res.entries];
+          saveFoodLogCache_();
+          renderEatIn();
+          showToast(`↩ Copied ${res.copiedCount} entr${res.copiedCount === 1 ? 'y' : 'ies'} from yesterday`);
+        } else if (res && res.success) {
+          showToast(`No entries found yesterday for ${foodLogPerson}`);
+        } else {
+          showToast('⚠️ Could not copy yesterday');
+        }
+      });
+    }
     function openSlotPicker_(slotName) {
       eatInTopMode = 'PLAN';
       eatInBrowseMode = 'LIST';
@@ -9046,7 +9128,14 @@
               <div class="eatin-bar-track"><div class="eatin-bar-fill ${protBarCls}" style="width:${protPct}%;"></div></div>
             </div>
           </div>
-          <button type="button" class="btn-act" style="width:100%; background:var(--accent); color:#fff; font-weight:900; min-height:42px; border-radius:11px;" onclick="openFoodLogModal_()">+ Log Food or Recipe</button>`;
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="flInlineAiInput" class="form-input" style="flex:1; min-height:42px; font-size:0.8rem;" placeholder="What did you eat? (e.g. 2 eggs + toast)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); runInlineAiQuickLog_(); }">
+            <button type="button" id="flInlineAiBtn" class="btn-act" style="flex:none; min-height:42px; padding:0 14px; background:var(--accent); color:#fff; font-weight:900; font-size:0.8rem; border-radius:10px; white-space:nowrap;" onclick="runInlineAiQuickLog_()">✨ Log</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:7px;">
+            <button type="button" class="btn-act" style="background:var(--surface); border:1px solid var(--border); color:#e2e8f0; font-weight:800; min-height:38px; border-radius:10px; font-size:0.76rem;" onclick="openFoodLogModal_()">+ Recipe / Custom Entry</button>
+            <button type="button" class="btn-act" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-weight:800; min-height:38px; padding:0 12px; border-radius:10px; font-size:0.76rem; white-space:nowrap;" onclick="copyYesterdayFoodLog_()">↩ Yesterday</button>
+          </div>`;
         wrap.appendChild(card);
 
         // Quick-Log From On Deck
