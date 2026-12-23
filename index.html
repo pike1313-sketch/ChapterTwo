@@ -1068,6 +1068,81 @@
     .eatin-fuel-breakdown {
       font-size: 0.69rem; color: #94a3b8; line-height: 1.35;
     }
+    /* v4.3 Daily Food Log & History */
+    .fl-header-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .fl-date-nav {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px;
+    }
+    .fl-date-btn {
+      width: 28px; height: 28px; border: none; border-radius: 7px;
+      background: transparent; color: #e2e8f0; font-size: 1rem; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .fl-date-label {
+      font-size: 0.78rem; font-weight: 900; color: #fff; padding: 0 6px; white-space: nowrap;
+    }
+    .fl-strip-title {
+      font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--text-muted); margin: 10px 0 6px 0; display: flex; justify-content: space-between; align-items: center;
+    }
+    .fl-strip {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .fl-strip::-webkit-scrollbar { display: none; }
+    .fl-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface-elevated);
+      border-radius: 11px; padding: 8px 10px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 2px; max-width: 175px;
+    }
+    .fl-chip.accent {
+      background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4);
+    }
+    .fl-chip-title {
+      font-size: 0.75rem; font-weight: 800; color: #f1f5f9;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;
+    }
+    .fl-chip-sub {
+      font-size: 0.66rem; font-weight: 700; color: #6ee7b7;
+    }
+    .fl-slot-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; font-weight: 900; color: #e2e8f0; margin: 12px 0 6px 0;
+    }
+    .fl-entry-row {
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .fl-entry-title {
+      font-size: 0.86rem; font-weight: 800; color: #fff; line-height: 1.25;
+    }
+    .fl-entry-meta {
+      font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .fl-portion-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .fl-portion-btn {
+      min-height: 36px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: #cbd5e1; font-size: 0.75rem; font-weight: 800; cursor: pointer;
+    }
+    .fl-portion-btn.active {
+      background: rgba(99,102,241,0.25); border-color: var(--accent); color: #fff;
+    }
+    .fl-recipe-results {
+      max-height: 165px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); margin-top: 6px; display: none;
+    }
+    .fl-recipe-opt {
+      padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+      font-size: 0.78rem; color: #f1f5f9;
+    }
+    .fl-recipe-opt:last-child { border-bottom: none; }
     .mc-slot-preview {
       background: rgba(15, 23, 42, 0.7);
       border: 1px solid var(--border);
@@ -1958,8 +2033,9 @@
   <!-- TAB 5: Eat In (Home Meals & Recipes) -->
   <main id="tabEatIn" class="tab-content">
     <div class="sticky-tab-top">
-      <div class="segmented-3 eatin-mode-bar" id="eatInModeBar" style="grid-template-columns:1fr 1fr;">
+      <div class="segmented-3 eatin-mode-bar" id="eatInModeBar">
         <button type="button" class="seg-btn active" data-emode="PLAN" onclick="setEatInTopMode('PLAN')">📋 On Deck (<span id="mealPlanBtnCount">0</span>)</button>
+        <button type="button" class="seg-btn" data-emode="LOG" onclick="setEatInTopMode('LOG')">📝 Log</button>
         <button type="button" class="seg-btn" data-emode="RECIPES" onclick="setEatInTopMode('RECIPES')">📖 Recipes</button>
       </div>
       <div class="eatin-sub-bar" id="eatInQuickRow">
@@ -3027,36 +3103,126 @@
     </div>
   </div>
 
-  <!-- Daily Fuel Targets Modal -->
+  <!-- Daily Fuel Targets Modal (Derek & Kianna) -->
   <div class="modal-overlay" id="fuelTargetsModal" onclick="if(event.target===this) closeFuelTargetsModal_()">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div style="font-size:1.05rem; font-weight:900; color:#fff;">⚙️ Daily Fuel Targets</div>
         <button type="button" class="btn-act btn-close" style="flex:none; padding:6px 12px;" onclick="closeFuelTargetsModal_()">✕</button>
       </div>
-      <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:14px;">Set your normal-day calorie and protein ranges for the weekly planner.</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
-          Calorie Min (kcal)
+      <div style="font-size:0.74rem; font-weight:900; color:#a5b4fc; text-transform:uppercase; margin-bottom:6px;">Derek</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Cal Min (kcal)
           <input type="number" id="ftCalMin" class="form-input" inputmode="numeric" placeholder="1950">
         </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
-          Calorie Max (kcal)
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Cal Max (kcal)
           <input type="number" id="ftCalMax" class="form-input" inputmode="numeric" placeholder="2000">
         </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
           Protein Min (g)
           <input type="number" id="ftProtMin" class="form-input" inputmode="numeric" placeholder="160">
         </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:800; color:#cbd5e1;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
           Protein Max (g)
           <input type="number" id="ftProtMax" class="form-input" inputmode="numeric" placeholder="175">
+        </label>
+      </div>
+      <div style="font-size:0.74rem; font-weight:900; color:#f9a8d4; text-transform:uppercase; margin-bottom:6px;">Kianna <span style="font-weight:700; color:var(--text-muted); text-transform:none;">(5'6" placeholder — editable)</span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Cal Min (kcal)
+          <input type="number" id="ftKCalMin" class="form-input" inputmode="numeric" placeholder="1450">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Cal Max (kcal)
+          <input type="number" id="ftKCalMax" class="form-input" inputmode="numeric" placeholder="1550">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Protein Min (g)
+          <input type="number" id="ftKProtMin" class="form-input" inputmode="numeric" placeholder="110">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Protein Max (g)
+          <input type="number" id="ftKProtMax" class="form-input" inputmode="numeric" placeholder="125">
         </label>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-act" style="background:var(--accent); color:#fff; font-weight:900; min-height:44px;" onclick="saveFuelTargetsModal_()">Save Targets</button>
         <button type="button" class="btn-act btn-close" style="flex:none; padding:0 16px; min-height:44px;" onclick="resetFuelTargetsModal_()">Reset 2027</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Food Log Entry Modal (Powered by Eat In Recipes + Portion Scaling) -->
+  <div class="modal-overlay" id="foodLogModal" onclick="if(event.target===this) closeFoodLogModal_()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:1.05rem; font-weight:900; color:#fff;" id="flModalTitle">📝 Log Food</div>
+        <button type="button" class="btn-act btn-close" style="flex:none; padding:6px 12px;" onclick="closeFoodLogModal_()">✕</button>
+      </div>
+
+      <div id="flRecipeSearchWrap" style="margin-bottom:10px;">
+        <input type="text" id="flRecipeSearch" class="form-input" placeholder="🔍 Search Eat In recipes to auto-fill..." oninput="onFoodLogRecipeSearch_(this.value)">
+        <div id="flRecipeResults" class="fl-recipe-results"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Person
+          <select id="flPerson" class="list-select" onchange="onFoodLogPersonChange_()">
+            <option value="Derek">Derek</option>
+            <option value="Kianna">Kianna</option>
+          </select>
+        </label>
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Meal Slot
+          <select id="flSlot" class="list-select">
+            <option value="Breakfast">🌅 Breakfast</option>
+            <option value="Lunch">🥪 Lunch</option>
+            <option value="Dinner">🍽️ Dinner</option>
+            <option value="Snack">🍎 Snack / Bridge</option>
+          </select>
+        </label>
+      </div>
+
+      <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1; margin-bottom:10px;">
+        Food / Meal Name
+        <input type="text" id="flTitle" class="form-input" placeholder="e.g., Chicken Fajita Bowl or Protein Shake">
+      </label>
+
+      <div style="font-size:0.7rem; font-weight:800; color:#cbd5e1; margin-bottom:5px;">Portion Multiplier <span id="flBaseMacroHint" style="color:var(--text-muted); font-weight:700;"></span></div>
+      <div class="fl-portion-grid" id="flPortionRow">
+        <button type="button" class="fl-portion-btn" data-pm="0.5" onclick="setFoodLogPortion_(0.5)">½×</button>
+        <button type="button" class="fl-portion-btn" data-pm="0.75" onclick="setFoodLogPortion_(0.75)">¾×</button>
+        <button type="button" class="fl-portion-btn active" data-pm="1" onclick="setFoodLogPortion_(1)">1×</button>
+        <button type="button" class="fl-portion-btn" data-pm="1.25" onclick="setFoodLogPortion_(1.25)">1¼×</button>
+        <button type="button" class="fl-portion-btn" data-pm="1.5" onclick="setFoodLogPortion_(1.5)">1½×</button>
+        <button type="button" class="fl-portion-btn" data-pm="2" onclick="setFoodLogPortion_(2)">2×</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Calories (kcal)
+          <input type="number" id="flCalories" class="form-input" inputmode="numeric" placeholder="0" oninput="onFoodLogManualMacroInput_()">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1;">
+          Protein (g)
+          <input type="number" id="flProtein" class="form-input" inputmode="numeric" placeholder="0" oninput="onFoodLogManualMacroInput_()">
+        </label>
+      </div>
+
+      <label style="display:flex; flex-direction:column; gap:3px; font-size:0.7rem; font-weight:800; color:#cbd5e1; margin-bottom:14px;">
+        Notes (optional)
+        <input type="text" id="flNotes" class="form-input" placeholder="e.g., extra chicken, skipped rice...">
+      </label>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="flSaveBtn" class="btn-act" style="background:var(--emerald); color:#000; font-weight:900; min-height:44px;" onclick="saveFoodLogModal_()">Save to Log</button>
+        <button type="button" id="flDeleteBtn" class="btn-act btn-flag" style="display:none; flex:none; padding:0 14px; min-height:44px;" onclick="deleteFoodLogModalEntry_()" title="Delete entry">🗑️</button>
       </div>
     </div>
   </div>
@@ -7982,7 +8148,11 @@
     ];
 
     function getFuelSettings_() {
-      const defaults = { calMin: 1950, calMax: 2000, protMin: 160, protMax: 175, bridgeOn: true, dateNightOn: false };
+      const defaults = {
+        calMin: 1950, calMax: 2000, protMin: 160, protMax: 175,
+        kCalMin: 1450, kCalMax: 1550, kProtMin: 110, kProtMax: 125,
+        bridgeOn: true, dateNightOn: false
+      };
       try {
         const raw = JSON.parse(localStorage.getItem('chaptertwo_fuel_settings') || '{}');
         return {
@@ -7990,10 +8160,21 @@
           calMax: Number(raw.calMax) || defaults.calMax,
           protMin: Number(raw.protMin) || defaults.protMin,
           protMax: Number(raw.protMax) || defaults.protMax,
+          kCalMin: Number(raw.kCalMin) || defaults.kCalMin,
+          kCalMax: Number(raw.kCalMax) || defaults.kCalMax,
+          kProtMin: Number(raw.kProtMin) || defaults.kProtMin,
+          kProtMax: Number(raw.kProtMax) || defaults.kProtMax,
           bridgeOn: raw.bridgeOn !== undefined ? !!raw.bridgeOn : defaults.bridgeOn,
           dateNightOn: !!raw.dateNightOn
         };
       } catch (e) { return defaults; }
+    }
+    function getPersonTargets_(person) {
+      const s = getFuelSettings_();
+      const isK = String(person || '').toLowerCase().startsWith('k');
+      return isK
+        ? { calMin: s.kCalMin, calMax: s.kCalMax, protMin: s.kProtMin, protMax: s.kProtMax, bridgeCal: 150, bridgeP: 20 }
+        : { calMin: s.calMin, calMax: s.calMax, protMin: s.protMin, protMax: s.protMax, bridgeCal: 225, bridgeP: 28 };
     }
     function saveFuelSettings_(next) {
       try { localStorage.setItem('chaptertwo_fuel_settings', JSON.stringify(next)); } catch (e) {}
@@ -8012,14 +8193,11 @@
     }
     function editFuelTargets_() {
       const s = getFuelSettings_();
-      const elMin = document.getElementById('ftCalMin');
-      const elMax = document.getElementById('ftCalMax');
-      const elPMin = document.getElementById('ftProtMin');
-      const elPMax = document.getElementById('ftProtMax');
-      if (elMin) elMin.value = s.calMin;
-      if (elMax) elMax.value = s.calMax;
-      if (elPMin) elPMin.value = s.protMin;
-      if (elPMax) elPMax.value = s.protMax;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('ftCalMin', s.calMin); setVal('ftCalMax', s.calMax);
+      setVal('ftProtMin', s.protMin); setVal('ftProtMax', s.protMax);
+      setVal('ftKCalMin', s.kCalMin); setVal('ftKCalMax', s.kCalMax);
+      setVal('ftKProtMin', s.kProtMin); setVal('ftKProtMax', s.kProtMax);
       const modal = document.getElementById('fuelTargetsModal');
       if (modal) modal.classList.add('open');
     }
@@ -8029,16 +8207,23 @@
     }
     function saveFuelTargetsModal_() {
       const s = getFuelSettings_();
-      const cMin = parseInt((document.getElementById('ftCalMin') || {}).value, 10);
-      const cMax = parseInt((document.getElementById('ftCalMax') || {}).value, 10);
-      const pMin = parseInt((document.getElementById('ftProtMin') || {}).value, 10);
-      const pMax = parseInt((document.getElementById('ftProtMax') || {}).value, 10);
+      const rd = id => parseInt((document.getElementById(id) || {}).value, 10);
+      const cMin = rd('ftCalMin'), cMax = rd('ftCalMax'), pMin = rd('ftProtMin'), pMax = rd('ftProtMax');
       if (!isNaN(cMin) && cMin >= 800) s.calMin = cMin;
       if (!isNaN(cMax) && cMax >= s.calMin) s.calMax = cMax;
       else if (!isNaN(cMin)) s.calMax = s.calMin + 50;
       if (!isNaN(pMin) && pMin >= 40) s.protMin = pMin;
       if (!isNaN(pMax) && pMax >= s.protMin) s.protMax = pMax;
       else if (!isNaN(pMin)) s.protMax = s.protMin + 15;
+
+      const kcMin = rd('ftKCalMin'), kcMax = rd('ftKCalMax'), kpMin = rd('ftKProtMin'), kpMax = rd('ftKProtMax');
+      if (!isNaN(kcMin) && kcMin >= 800) s.kCalMin = kcMin;
+      if (!isNaN(kcMax) && kcMax >= s.kCalMin) s.kCalMax = kcMax;
+      else if (!isNaN(kcMin)) s.kCalMax = s.kCalMin + 100;
+      if (!isNaN(kpMin) && kpMin >= 40) s.kProtMin = kpMin;
+      if (!isNaN(kpMax) && kpMax >= s.kProtMin) s.kProtMax = kpMax;
+      else if (!isNaN(kpMin)) s.kProtMax = s.kProtMin + 15;
+
       saveFuelSettings_(s);
       closeFuelTargetsModal_();
       showToast('✅ Daily targets saved');
@@ -8047,10 +8232,308 @@
     function resetFuelTargetsModal_() {
       const s = getFuelSettings_();
       s.calMin = 1950; s.calMax = 2000; s.protMin = 160; s.protMax = 175;
+      s.kCalMin = 1450; s.kCalMax = 1550; s.kProtMin = 110; s.kProtMax = 125;
       saveFuelSettings_(s);
       closeFuelTargetsModal_();
       showToast('↩ Reset to 2027 defaults');
       renderEatIn();
+    }
+
+    // === DAILY FOOD LOG STATE & HELPERS (v4.3) ===
+    let foodLogPerson = (localStorage.getItem('chaptertwo_foodlog_person') === 'Kianna') ? 'Kianna' : 'Derek';
+    let foodLogDate = ''; // initialized lazily to local today
+    let foodLogEntriesByDate = {}; // dateStr -> array of entries
+    let foodLogRecentItems = [];
+    let foodLogLoading = false;
+    let foodLogModalState = { id: '', baseCal: 0, baseProt: 0, portionMult: 1, sourceMealId: '' };
+
+    function getFoodLogToday_() {
+      return typeof getLocalTodayIso === 'function' ? getLocalTodayIso() : new Date().toISOString().slice(0, 10);
+    }
+    function ensureFoodLogDate_() {
+      if (!foodLogDate) foodLogDate = getFoodLogToday_();
+      return foodLogDate;
+    }
+    function formatFoodLogDateLabel_(dateStr) {
+      const today = getFoodLogToday_();
+      if (dateStr === today) return 'Today';
+      const d = new Date(dateStr + 'T12:00:00');
+      const t = new Date(today + 'T12:00:00');
+      const diff = Math.round((d - t) / 86400000);
+      if (diff === -1) return 'Yesterday';
+      if (diff === 1) return 'Tomorrow';
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+    function shiftFoodLogDate_(deltaDays) {
+      const cur = new Date(ensureFoodLogDate_() + 'T12:00:00');
+      cur.setDate(cur.getDate() + deltaDays);
+      const y = cur.getFullYear();
+      const m = String(cur.getMonth() + 1).padStart(2, '0');
+      const d = String(cur.getDate()).padStart(2, '0');
+      foodLogDate = `${y}-${m}-${d}`;
+      loadFoodLogData_(foodLogDate, false);
+      renderEatIn();
+    }
+    function setFoodLogPerson_(person) {
+      foodLogPerson = String(person || 'Derek').toLowerCase().startsWith('k') ? 'Kianna' : 'Derek';
+      try { localStorage.setItem('chaptertwo_foodlog_person', foodLogPerson); } catch (e) {}
+      renderEatIn();
+    }
+    function saveFoodLogCache_() {
+      try {
+        localStorage.setItem('chaptertwo_foodlog_cache', JSON.stringify({
+          entriesByDate: foodLogEntriesByDate,
+          recentItems: foodLogRecentItems
+        }));
+      } catch (e) {}
+    }
+    function hydrateFoodLogCache_() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('chaptertwo_foodlog_cache') || '{}');
+        if (raw && raw.entriesByDate && typeof raw.entriesByDate === 'object') {
+          foodLogEntriesByDate = raw.entriesByDate;
+        }
+        if (raw && Array.isArray(raw.recentItems)) foodLogRecentItems = raw.recentItems;
+      } catch (e) {}
+    }
+    function loadFoodLogData_(dateStr, forceRefresh) {
+      const d = dateStr || ensureFoodLogDate_();
+      if (!forceRefresh && !Object.keys(foodLogEntriesByDate).length) hydrateFoodLogCache_();
+      foodLogLoading = true;
+      fetch(`${API_URL}?action=getFoodLog&date=${encodeURIComponent(d)}`)
+        .then(r => r.json())
+        .then(res => {
+          foodLogLoading = false;
+          if (res && res.success) {
+            foodLogEntriesByDate[res.date || d] = Array.isArray(res.entries) ? res.entries : [];
+            if (Array.isArray(res.recentItems)) foodLogRecentItems = res.recentItems;
+            saveFoodLogCache_();
+            if (currentTab === 'eatin') renderEatIn();
+          }
+        })
+        .catch(err => {
+          foodLogLoading = false;
+          console.error('FoodLog load error:', err);
+        });
+    }
+    function getFoodLogTotalsFor_(dateStr, person) {
+      const d = dateStr || getFoodLogToday_();
+      const entries = (foodLogEntriesByDate[d] || []).filter(e => e.person === person);
+      const totalCal = entries.reduce((s, e) => s + (Number(e.calories) || 0), 0);
+      const totalP = entries.reduce((s, e) => s + (Number(e.proteinG) || 0), 0);
+      const t = getPersonTargets_(person);
+      return { entries, totalCal, totalP, targets: t };
+    }
+    function mapEatInSlotToLogSlot_(slot) {
+      const s = String(slot || '').toLowerCase();
+      if (s.includes('break')) return 'Breakfast';
+      if (s.includes('lunch')) return 'Lunch';
+      if (s.includes('snack') || s.includes('side')) return 'Snack';
+      return 'Dinner';
+    }
+    function openFoodLogModal_(prefill) {
+      const p = prefill || {};
+      const person = p.person || foodLogPerson || 'Derek';
+      const defaultMult = p.portionMult !== undefined
+        ? Number(p.portionMult) || 1
+        : ((person === 'Kianna' && !p.id && (p.mealSlot === 'Dinner' || p.mealSlot === 'Lunch')) ? 0.75 : 1);
+      const baseCal = p.baseCal !== undefined ? Number(p.baseCal) || 0 : Math.round((Number(p.calories) || 0) / Math.max(0.1, defaultMult));
+      const baseProt = p.baseProt !== undefined ? Number(p.baseProt) || 0 : Math.round((Number(p.proteinG) || 0) / Math.max(0.1, defaultMult));
+
+      foodLogModalState = {
+        id: p.id || '',
+        baseCal,
+        baseProt,
+        portionMult: defaultMult,
+        sourceMealId: p.sourceMealId || ''
+      };
+
+      document.getElementById('flModalTitle').textContent = p.id ? '✏️ Adjust Log Entry' : '📝 Log Food';
+      document.getElementById('flPerson').value = person;
+      document.getElementById('flSlot').value = mapEatInSlotToLogSlot_(p.mealSlot || 'Dinner');
+      document.getElementById('flTitle').value = p.title || '';
+      document.getElementById('flNotes').value = p.notes || '';
+      document.getElementById('flRecipeSearch').value = '';
+      document.getElementById('flRecipeResults').style.display = 'none';
+      document.getElementById('flRecipeSearchWrap').style.display = p.id ? 'none' : 'block';
+      document.getElementById('flDeleteBtn').style.display = p.id ? 'inline-flex' : 'none';
+      document.getElementById('flSaveBtn').textContent = p.id ? 'Save Changes' : 'Save to Log';
+
+      if (p.id) {
+        document.getElementById('flCalories').value = Number(p.calories) || 0;
+        document.getElementById('flProtein').value = Number(p.proteinG) || 0;
+      } else {
+        document.getElementById('flCalories').value = baseCal ? Math.round(baseCal * defaultMult) : '';
+        document.getElementById('flProtein').value = baseProt ? Math.round(baseProt * defaultMult) : '';
+      }
+      syncFoodLogPortionUI_();
+      document.getElementById('foodLogModal').classList.add('open');
+    }
+    function closeFoodLogModal_() {
+      document.getElementById('foodLogModal').classList.remove('open');
+    }
+    function syncFoodLogPortionUI_() {
+      const pm = foodLogModalState.portionMult || 1;
+      document.querySelectorAll('#flPortionRow .fl-portion-btn').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.pm) - pm) < 0.01);
+      });
+      const hint = document.getElementById('flBaseMacroHint');
+      if (hint) {
+        hint.textContent = (foodLogModalState.baseCal || foodLogModalState.baseProt)
+          ? `(1× = ${foodLogModalState.baseCal} kcal / ${foodLogModalState.baseProt}g P)`
+          : '';
+      }
+    }
+    function setFoodLogPortion_(mult) {
+      foodLogModalState.portionMult = Number(mult) || 1;
+      if (foodLogModalState.baseCal > 0) {
+        document.getElementById('flCalories').value = Math.round(foodLogModalState.baseCal * foodLogModalState.portionMult);
+      }
+      if (foodLogModalState.baseProt > 0) {
+        document.getElementById('flProtein').value = Math.round(foodLogModalState.baseProt * foodLogModalState.portionMult);
+      }
+      syncFoodLogPortionUI_();
+    }
+    function onFoodLogManualMacroInput_() {
+      const c = Number(document.getElementById('flCalories').value) || 0;
+      const p = Number(document.getElementById('flProtein').value) || 0;
+      const pm = foodLogModalState.portionMult || 1;
+      foodLogModalState.baseCal = pm > 0 ? Math.round(c / pm) : c;
+      foodLogModalState.baseProt = pm > 0 ? Math.round(p / pm) : p;
+      syncFoodLogPortionUI_();
+    }
+    function onFoodLogPersonChange_() {
+      if (foodLogModalState.id) return;
+      const person = document.getElementById('flPerson').value;
+      const slot = document.getElementById('flSlot').value;
+      if (foodLogModalState.baseCal > 0 && (slot === 'Dinner' || slot === 'Lunch')) {
+        setFoodLogPortion_(person === 'Kianna' ? 0.75 : 1);
+      }
+    }
+    function onFoodLogRecipeSearch_(q) {
+      const box = document.getElementById('flRecipeResults');
+      const query = String(q || '').trim().toLowerCase();
+      if (!query || query.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      const matches = (eatInMeals || []).filter(m => {
+        const hay = `${m.name} ${m.category || ''} ${(m.versions || []).map(v => v.name).join(' ')}`.toLowerCase();
+        return hay.includes(query);
+      }).slice(0, 8);
+      if (!matches.length) {
+        box.innerHTML = '<div style="padding:8px 10px; font-size:0.75rem; color:var(--text-muted);">No recipe match — enter manually below.</div>';
+        box.style.display = 'block';
+        return;
+      }
+      box.innerHTML = '';
+      matches.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'fl-recipe-opt';
+        const macros = (m.calories || m.proteinG) ? `${m.calories || 0} kcal • ${m.proteinG || 0}g P` : 'no macros';
+        row.innerHTML = `<span style="font-weight:800;">${escapeHtml(m.name)}</span><span style="font-size:0.7rem; color:#6ee7b7; white-space:nowrap;">${macros}</span>`;
+        row.onclick = () => {
+          const slot = mapEatInSlotToLogSlot_(m.mealSlot || m.category);
+          const person = document.getElementById('flPerson').value || foodLogPerson;
+          const mult = (person === 'Kianna' && (slot === 'Dinner' || slot === 'Lunch')) ? 0.75 : 1;
+          foodLogModalState.sourceMealId = m.id;
+          foodLogModalState.baseCal = Number(m.calories) || 0;
+          foodLogModalState.baseProt = Number(m.proteinG) || 0;
+          foodLogModalState.portionMult = mult;
+          document.getElementById('flTitle').value = m.name;
+          document.getElementById('flSlot').value = slot;
+          document.getElementById('flCalories').value = foodLogModalState.baseCal ? Math.round(foodLogModalState.baseCal * mult) : '';
+          document.getElementById('flProtein').value = foodLogModalState.baseProt ? Math.round(foodLogModalState.baseProt * mult) : '';
+          document.getElementById('flRecipeSearch').value = '';
+          box.style.display = 'none';
+          syncFoodLogPortionUI_();
+        };
+        box.appendChild(row);
+      });
+      box.style.display = 'block';
+    }
+    function quickLogEntry_(entryPayload) {
+      const d = ensureFoodLogDate_();
+      const payload = {
+        action: 'addFoodLogEntry',
+        date: d,
+        person: entryPayload.person || foodLogPerson,
+        mealSlot: mapEatInSlotToLogSlot_(entryPayload.mealSlot || 'Snack'),
+        title: entryPayload.title,
+        calories: Math.round(Number(entryPayload.calories) || 0),
+        proteinG: Math.round(Number(entryPayload.proteinG) || 0),
+        sourceMealId: entryPayload.sourceMealId || '',
+        portionMult: Number(entryPayload.portionMult) || 1,
+        notes: entryPayload.notes || ''
+      };
+      const tempId = 'tmp_' + Date.now();
+      if (!foodLogEntriesByDate[d]) foodLogEntriesByDate[d] = [];
+      foodLogEntriesByDate[d].push({ ...payload, id: tempId });
+      saveFoodLogCache_();
+      renderEatIn();
+      showToast(`📝 Logged ${payload.title}`);
+      postEatInApi(payload, res => {
+        if (res && res.success && res.entry) {
+          foodLogEntriesByDate[d] = (foodLogEntriesByDate[d] || []).map(x => x.id === tempId ? res.entry : x);
+          saveFoodLogCache_();
+          if (currentTab === 'eatin') renderEatIn();
+        }
+      });
+    }
+    function saveFoodLogModal_() {
+      const title = String(document.getElementById('flTitle').value || '').trim();
+      if (!title) { showToast('Enter a food or meal name'); return; }
+      const d = ensureFoodLogDate_();
+      const payload = {
+        action: foodLogModalState.id ? 'updateFoodLogEntry' : 'addFoodLogEntry',
+        id: foodLogModalState.id || undefined,
+        date: d,
+        person: document.getElementById('flPerson').value || foodLogPerson,
+        mealSlot: document.getElementById('flSlot').value || 'Dinner',
+        title,
+        calories: Math.round(Number(document.getElementById('flCalories').value) || 0),
+        proteinG: Math.round(Number(document.getElementById('flProtein').value) || 0),
+        sourceMealId: foodLogModalState.sourceMealId || '',
+        portionMult: foodLogModalState.portionMult || 1,
+        notes: String(document.getElementById('flNotes').value || '').trim()
+      };
+      closeFoodLogModal_();
+      if (payload.id) {
+        foodLogEntriesByDate[d] = (foodLogEntriesByDate[d] || []).map(x => x.id === payload.id ? { ...x, ...payload } : x);
+        saveFoodLogCache_();
+        renderEatIn();
+        postEatInApi(payload, res => {
+          if (res && res.success && res.entry) {
+            foodLogEntriesByDate[d] = (foodLogEntriesByDate[d] || []).map(x => x.id === payload.id ? res.entry : x);
+            saveFoodLogCache_();
+          }
+          showToast('✅ Updated log entry');
+        });
+      } else {
+        quickLogEntry_(payload);
+      }
+    }
+    function deleteFoodLogEntry_(logId) {
+      const d = ensureFoodLogDate_();
+      foodLogEntriesByDate[d] = (foodLogEntriesByDate[d] || []).filter(x => x.id !== logId);
+      saveFoodLogCache_();
+      renderEatIn();
+      postEatInApi({ action: 'deleteFoodLogEntry', id: logId }, () => showToast('🗑️ Removed entry'));
+    }
+    function deleteFoodLogModalEntry_() {
+      if (!foodLogModalState.id) return;
+      const id = foodLogModalState.id;
+      closeFoodLogModal_();
+      deleteFoodLogEntry_(id);
+    }
+    function openLogFromPlanItem_(planId) {
+      const item = (mealPlanItems || []).find(x => x.id === planId);
+      if (!item) return;
+      openFoodLogModal_({
+        person: foodLogPerson,
+        mealSlot: mapEatInSlotToLogSlot_(item.mealSlot || 'Dinner'),
+        title: item.title,
+        baseCal: Number(item.calories) || 0,
+        baseProt: Number(item.proteinG) || 0,
+        sourceMealId: item.mealId || ''
+      });
     }
     function openSlotPicker_(slotName) {
       eatInTopMode = 'PLAN';
@@ -8200,6 +8683,7 @@
           }
         })
         .catch(err => console.error('EatIn load error:', err));
+      if (typeof loadFoodLogData_ === 'function') loadFoodLogData_(ensureFoodLogDate_(), false);
     }
 
     function getEatInAllKnownPeople() {
@@ -8295,11 +8779,15 @@
 
     function setEatInTopMode(mode) {
       const norm = mode === 'RESEARCH' ? 'RECIPES' : (mode === 'COOK' ? 'PLAN' : mode);
-      eatInTopMode = ['PLAN', 'RECIPES'].includes(norm) ? norm : 'PLAN';
+      eatInTopMode = ['PLAN', 'LOG', 'RECIPES'].includes(norm) ? norm : 'PLAN';
       if (eatInTopMode === 'PLAN') {
         eatInBrowseMode = 'THIS_WEEK';
         eatInSlotPickerMode = false;
         eatInMealSlotFilter = 'ALL';
+      } else if (eatInTopMode === 'LOG') {
+        eatInSlotPickerMode = false;
+        eatInMealSlotFilter = 'ALL';
+        loadFoodLogData_(ensureFoodLogDate_(), false);
       } else if (eatInTopMode === 'RECIPES') {
         eatInSlotPickerMode = false;
         eatInMealSlotFilter = 'ALL';
@@ -8506,6 +8994,158 @@
 
       grid.innerHTML = '';
 
+      // MODE 2: DAILY FOOD LOG (v4.3 — Powered by Eat In + History)
+      if (eatInTopMode === 'LOG') {
+        const d = ensureFoodLogDate_();
+        const { entries, totalCal, totalP, targets } = getFoodLogTotalsFor_(d, foodLogPerson);
+        const calLeft = targets.calMax - totalCal;
+        const pLeft = targets.protMin - totalP;
+        const calPct = Math.min(100, Math.round((totalCal / Math.max(1, targets.calMax)) * 100));
+        const protPct = Math.min(100, Math.round((totalP / Math.max(1, targets.protMin)) * 100));
+        const calBarCls = totalCal > targets.calMax ? 'over' : (totalCal >= targets.calMin - 100 ? 'ok' : 'warn');
+        const protBarCls = totalP >= targets.protMin ? 'ok' : 'warn';
+
+        const wrap = document.createElement('div');
+
+        // Person + Date Header
+        const header = document.createElement('div');
+        header.className = 'fl-header-row';
+        header.innerHTML = `
+          <div style="display:inline-flex; gap:5px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:3px;">
+            <button type="button" class="seg-btn ${foodLogPerson === 'Derek' ? 'active' : ''}" style="padding:5px 11px; font-size:0.75rem;" onclick="setFoodLogPerson_('Derek')">Derek</button>
+            <button type="button" class="seg-btn ${foodLogPerson === 'Kianna' ? 'active' : ''}" style="padding:5px 11px; font-size:0.75rem;" onclick="setFoodLogPerson_('Kianna')">Kianna</button>
+          </div>
+          <div class="fl-date-nav">
+            <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(-1)">‹</button>
+            <span class="fl-date-label">${escapeHtml(formatFoodLogDateLabel_(d))}</span>
+            <button type="button" class="fl-date-btn" onclick="shiftFoodLogDate_(1)">›</button>
+          </div>`;
+        wrap.appendChild(header);
+
+        // Live Totals Card (Zero Fake Baselines)
+        const card = document.createElement('div');
+        const onTarget = totalCal > 0 && totalCal <= targets.calMax && totalP >= targets.protMin;
+        card.className = 'eatin-fuel-card ' + (totalCal === 0 ? '' : (onTarget ? 'on-target' : (totalCal > targets.calMax ? 'off-target' : '')));
+        card.innerHTML = `
+          <div class="eatin-fuel-head">
+            <div>
+              <div class="eatin-fuel-status" style="color:${totalCal > targets.calMax ? '#fb7185' : (onTarget ? '#34d399' : '#a5b4fc')};">${escapeHtml(foodLogPerson)} • ${totalCal === 0 ? 'Nothing logged yet' : (totalCal > targets.calMax ? `${Math.abs(calLeft)} kcal over` : `${calLeft} kcal left`)}</div>
+              <div class="eatin-fuel-breakdown">${pLeft > 0 ? `${pLeft}g protein left` : '✓ Protein target hit'} • ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}</div>
+            </div>
+            <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:5px 9px;" onclick="editFuelTargets_()">⚙️ Targets</button>
+          </div>
+          <div class="eatin-fuel-bars">
+            <div class="eatin-metric-box">
+              <div class="eatin-metric-label"><span>Calories</span><span>${targets.calMin.toLocaleString()}–${targets.calMax.toLocaleString()}</span></div>
+              <div class="eatin-metric-val">${totalCal.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">kcal</span></div>
+              <div class="eatin-bar-track"><div class="eatin-bar-fill ${calBarCls}" style="width:${calPct}%;"></div></div>
+            </div>
+            <div class="eatin-metric-box">
+              <div class="eatin-metric-label"><span>Protein</span><span>${targets.protMin}–${targets.protMax}g</span></div>
+              <div class="eatin-metric-val">${totalP} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">g P</span></div>
+              <div class="eatin-bar-track"><div class="eatin-bar-fill ${protBarCls}" style="width:${protPct}%;"></div></div>
+            </div>
+          </div>
+          <button type="button" class="btn-act" style="width:100%; background:var(--accent); color:#fff; font-weight:900; min-height:42px; border-radius:11px;" onclick="openFoodLogModal_()">+ Log Food or Recipe</button>`;
+        wrap.appendChild(card);
+
+        // Quick-Log From On Deck
+        const deckItems = mealPlanItems || [];
+        if (deckItems.length) {
+          const dt = document.createElement('div');
+          dt.className = 'fl-strip-title';
+          dt.innerHTML = `<span>📋 Quick-Log From On Deck</span><span>tap to adjust &amp; log</span>`;
+          wrap.appendChild(dt);
+          const ds = document.createElement('div');
+          ds.className = 'fl-strip';
+          deckItems.forEach(item => {
+            const mult = (foodLogPerson === 'Kianna' && isPlanItemInSlot_(item, 'Dinner')) ? 0.75 : 1;
+            const c = Math.round((Number(item.calories) || 0) * mult);
+            const p = Math.round((Number(item.proteinG) || 0) * mult);
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'fl-chip accent';
+            chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(item.title)}</span><span class="fl-chip-sub">${c || p ? `${c} kcal • ${p}g P` : 'set macros'}${mult !== 1 ? ` (${mult}×)` : ''}</span>`;
+            chip.onclick = () => openLogFromPlanItem_(item.id);
+            ds.appendChild(chip);
+          });
+          wrap.appendChild(ds);
+        }
+
+        // Quick-Add History Strip (PM Bridge + Prior Days)
+        const ht = document.createElement('div');
+        ht.className = 'fl-strip-title';
+        ht.innerHTML = `<span>🔁 Quick-Add From History</span><span>1-tap log</span>`;
+        wrap.appendChild(ht);
+        const hs = document.createElement('div');
+        hs.className = 'fl-strip';
+
+        const bridgeChip = document.createElement('button');
+        bridgeChip.type = 'button';
+        bridgeChip.className = 'fl-chip';
+        bridgeChip.innerHTML = `<span class="fl-chip-title">🥤 PM Bridge</span><span class="fl-chip-sub">${targets.bridgeCal} kcal • ${targets.bridgeP}g P</span>`;
+        bridgeChip.onclick = () => quickLogEntry_({
+          person: foodLogPerson, mealSlot: 'Snack', title: 'PM Bridge',
+          calories: targets.bridgeCal, proteinG: targets.bridgeP, portionMult: 1
+        });
+        hs.appendChild(bridgeChip);
+
+        const histForPerson = (foodLogRecentItems || []).filter(h => h.person === foodLogPerson);
+        const histPool = histForPerson.length ? histForPerson : (foodLogRecentItems || []);
+        histPool.slice(0, 12).forEach(h => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'fl-chip';
+          chip.innerHTML = `<span class="fl-chip-title">${escapeHtml(h.title)}</span><span class="fl-chip-sub">${h.calories} kcal • ${h.proteinG}g P</span>`;
+          chip.onclick = () => quickLogEntry_({
+            person: foodLogPerson,
+            mealSlot: h.mealSlot,
+            title: h.title,
+            calories: h.calories,
+            proteinG: h.proteinG,
+            sourceMealId: h.sourceMealId,
+            portionMult: h.portionMult || 1,
+            notes: h.notes || ''
+          });
+          hs.appendChild(chip);
+        });
+        wrap.appendChild(hs);
+
+        // Grouped Daily Entries
+        const slotDefs = [
+          { key: 'Breakfast', label: '🌅 Breakfast' },
+          { key: 'Lunch', label: '🥪 Lunch' },
+          { key: 'Dinner', label: '🍽️ Dinner' },
+          { key: 'Snack', label: '🍎 Snacks / Bridge' }
+        ];
+        slotDefs.forEach(sd => {
+          const slotEntries = entries.filter(e => e.mealSlot === sd.key);
+          const sCal = slotEntries.reduce((s, e) => s + (Number(e.calories) || 0), 0);
+          const sP = slotEntries.reduce((s, e) => s + (Number(e.proteinG) || 0), 0);
+          const sh = document.createElement('div');
+          sh.className = 'fl-slot-head';
+          sh.innerHTML = `<span>${sd.label}</span><span style="font-size:0.72rem; color:${slotEntries.length ? '#6ee7b7' : 'var(--text-muted)'}; font-weight:800;">${slotEntries.length ? `${sCal} kcal • ${sP}g P` : '—'}</span>`;
+          wrap.appendChild(sh);
+
+          slotEntries.forEach(e => {
+            const row = document.createElement('div');
+            row.className = 'fl-entry-row';
+            const pmBadge = (e.portionMult && Math.abs(Number(e.portionMult) - 1) > 0.01) ? `<span style="color:#c7d2fe; font-weight:800;">${e.portionMult}×</span>` : '';
+            row.innerHTML = `
+              <div style="min-width:0; flex:1;">
+                <div class="fl-entry-title">${escapeHtml(e.title)}</div>
+                <div class="fl-entry-meta"><span>${e.calories} kcal • ${e.proteinG}g P</span>${pmBadge}${e.notes ? `<span>• ${escapeHtml(e.notes)}</span>` : ''}</div>
+              </div>
+              <button type="button" class="btn-act btn-close" style="flex:none; padding:5px 9px; min-height:30px; font-size:0.75rem;" onclick="event.stopPropagation(); deleteFoodLogEntry_('${e.id}')" title="Remove">✕</button>`;
+            row.onclick = () => openFoodLogModal_(e);
+            wrap.appendChild(row);
+          });
+        });
+
+        grid.appendChild(wrap);
+        return;
+      }
+
       // MODE 3: RECIPES TAB (Collapsible Review / AI Fix banner above cookbook)
       if (eatInTopMode === 'RECIPES' && !searchQuery && !eatInSlotPickerMode) {
         const reviewQueue = getEatInReviewQueue_();
@@ -8598,10 +9238,11 @@
               </div>
             </div>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-act" style="flex:1; min-height:40px; padding:8px 10px; background:var(--accent); color:#fff; font-weight:900; font-size:0.8rem;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}', 'INGREDIENTS')">👨‍🍳 Cook</button>
-              <button type="button" class="visit-cta-btn" style="flex:1; min-height:40px; padding:8px 10px; font-size:0.8rem;" onclick="completeMealPlanItem('${item.id}')">✅ Made It</button>
-              <button type="button" class="btn-act" style="flex:none; padding:8px 10px; min-height:40px; background:rgba(99,102,241,0.14); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; font-weight:800; font-size:0.76rem;" onclick="openSlotPicker_('${escapeHtml(item.mealSlot || 'Dinner')}')" title="Swap this meal">⇄</button>
-              <button type="button" class="btn-act btn-close" style="flex:none; padding:8px 10px; min-height:40px;" onclick="removeMealPlanItem('${item.id}')" title="Remove from deck">✕</button>
+              <button type="button" class="btn-act" style="flex:1; min-height:40px; padding:8px 8px; background:var(--accent); color:#fff; font-weight:900; font-size:0.78rem;" onclick="openMealFromPlan('${item.mealId}', '${item.versionId || ''}', 'INGREDIENTS')">👨‍🍳 Cook</button>
+              <button type="button" class="btn-act" style="flex:none; min-height:40px; padding:8px 10px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:900; font-size:0.78rem;" onclick="openLogFromPlanItem_('${item.id}')" title="Log this meal">📝 Log</button>
+              <button type="button" class="visit-cta-btn" style="flex:1; min-height:40px; padding:8px 8px; font-size:0.78rem;" onclick="completeMealPlanItem('${item.id}')">✅ Made</button>
+              <button type="button" class="btn-act" style="flex:none; padding:8px 9px; min-height:40px; background:rgba(99,102,241,0.14); border:1px solid rgba(99,102,241,0.4); color:#c7d2fe; font-weight:800; font-size:0.74rem;" onclick="openSlotPicker_('${escapeHtml(item.mealSlot || 'Dinner')}')" title="Swap this meal">⇄</button>
+              <button type="button" class="btn-act btn-close" style="flex:none; padding:8px 9px; min-height:40px;" onclick="removeMealPlanItem('${item.id}')" title="Remove from deck">✕</button>
             </div>
           `;
           return card;
@@ -8609,43 +9250,41 @@
 
         const wrap = document.createElement('div');
 
-        // === LIVE DAILY FUEL DASHBOARD (v4.0 Healthy 2027) ===
-        const fuel = computeDailyFuelStats_();
+        // === TODAY'S LOG SNAPSHOT CARD (v4.3 — Honest Real Numbers Only!) ===
+        const todayStr = getFoodLogToday_();
+        const logSnap = getFoodLogTotalsFor_(todayStr, foodLogPerson);
+        const snapCalPct = Math.min(100, Math.round((logSnap.totalCal / Math.max(1, logSnap.targets.calMax)) * 100));
+        const snapProtPct = Math.min(100, Math.round((logSnap.totalP / Math.max(1, logSnap.targets.protMin)) * 100));
+        const snapOnTarget = logSnap.totalCal > 0 && logSnap.totalCal <= logSnap.targets.calMax && logSnap.totalP >= logSnap.targets.protMin;
+        const snapCalCls = logSnap.totalCal > logSnap.targets.calMax ? 'over' : (logSnap.totalCal >= logSnap.targets.calMin - 100 ? 'ok' : 'warn');
+        const snapProtCls = logSnap.totalP >= logSnap.targets.protMin ? 'ok' : 'warn';
         const fuelBar = document.createElement('div');
-        const accentColor = !fuel.hasAny ? '#a5b4fc' : (fuel.inRange ? '#34d399' : '#fbbf24');
-        const calBarCls = fuel.totalCal > fuel.settings.calMax ? 'over' : (fuel.calOk ? 'ok' : 'warn');
-        const protBarCls = fuel.totalP >= fuel.settings.protMin ? 'ok' : 'warn';
-        const statusLabel = !fuel.hasAny ? '📋 Baseline Targets' : (fuel.inRange ? '✅ On Target' : (fuel.totalCal > fuel.settings.calMax ? '⚠️ Over Calories' : '⚠️ Protein Short'));
-        const breakdown = `B: ${fuel.bCal}${fuel.bEst ? '*' : ''} • L: ${fuel.lCal}${fuel.lEst ? '*' : ''} • D: ${fuel.dCal}${fuel.dEst ? '*' : ''}${fuel.bridgeCal ? ` • Bridge: ${fuel.bridgeCal}` : ''}`;
-
-        fuelBar.className = 'eatin-fuel-card ' + (!fuel.hasAny ? '' : (fuel.inRange ? 'on-target' : 'off-target'));
+        fuelBar.className = 'eatin-fuel-card ' + (logSnap.totalCal === 0 ? '' : (snapOnTarget ? 'on-target' : ''));
         fuelBar.innerHTML = `
           <div class="eatin-fuel-head">
-            <div>
-              <div class="eatin-fuel-status" style="color:${accentColor};">${statusLabel}</div>
-              <div class="eatin-fuel-breakdown">${escapeHtml(breakdown)}${fuel.estSlots.length ? ' (*baseline est.)' : ''}</div>
+            <div style="display:inline-flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:2px;">
+              <button type="button" class="seg-btn ${foodLogPerson === 'Derek' ? 'active' : ''}" style="padding:4px 9px; font-size:0.7rem;" onclick="setFoodLogPerson_('Derek')">Derek</button>
+              <button type="button" class="seg-btn ${foodLogPerson === 'Kianna' ? 'active' : ''}" style="padding:4px 9px; font-size:0.7rem;" onclick="setFoodLogPerson_('Kianna')">Kianna</button>
             </div>
-            <button type="button" class="header-filter-btn" style="font-size:0.72rem; padding:5px 10px;" onclick="editFuelTargets_()" title="Edit daily targets">⚙️ Targets</button>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:4px 9px;" onclick="setEatInTopMode('LOG')">📝 Open Log ›</button>
+              <button type="button" class="header-filter-btn" style="font-size:0.7rem; padding:4px 8px;" onclick="editFuelTargets_()" title="Edit targets">⚙️</button>
+            </div>
           </div>
           <div class="eatin-fuel-bars">
             <div class="eatin-metric-box">
-              <div class="eatin-metric-label"><span>Calories</span><span>${fuel.settings.calMin.toLocaleString()}–${fuel.settings.calMax.toLocaleString()}</span></div>
-              <div class="eatin-metric-val">~${fuel.totalCal.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">kcal</span></div>
-              <div class="eatin-bar-track"><div class="eatin-bar-fill ${calBarCls}" style="width:${fuel.calPct}%;"></div></div>
+              <div class="eatin-metric-label"><span>Today's Cal</span><span>${logSnap.targets.calMin.toLocaleString()}–${logSnap.targets.calMax.toLocaleString()}</span></div>
+              <div class="eatin-metric-val">${logSnap.totalCal.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">kcal</span></div>
+              <div class="eatin-bar-track"><div class="eatin-bar-fill ${snapCalCls}" style="width:${snapCalPct}%;"></div></div>
             </div>
             <div class="eatin-metric-box">
-              <div class="eatin-metric-label"><span>Protein</span><span>${fuel.settings.protMin}–${fuel.settings.protMax}g</span></div>
-              <div class="eatin-metric-val">${fuel.totalP} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">g P</span></div>
-              <div class="eatin-bar-track"><div class="eatin-bar-fill ${protBarCls}" style="width:${fuel.protPct}%;"></div></div>
+              <div class="eatin-metric-label"><span>Protein</span><span>${logSnap.targets.protMin}–${logSnap.targets.protMax}g</span></div>
+              <div class="eatin-metric-val">${logSnap.totalP} <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">g P</span></div>
+              <div class="eatin-bar-track"><div class="eatin-bar-fill ${snapProtCls}" style="width:${snapProtPct}%;"></div></div>
             </div>
-          </div>
-          <div style="font-size:0.73rem; color:${accentColor}; font-weight:700; line-height:1.3;">${escapeHtml(fuel.fixMsg)}</div>
-          <div class="eatin-fuel-toggles">
-            <button type="button" class="eatin-toggle-chip ${fuel.settings.bridgeOn ? 'active' : ''}" onclick="toggleFuelBridge_()">${fuel.settings.bridgeOn ? '✓' : '+'} PM Bridge (+28g P)</button>
-            <button type="button" class="eatin-toggle-chip accent ${fuel.settings.dateNightOn ? 'active' : ''}" onclick="toggleFuelDateNight_()">${fuel.settings.dateNightOn ? '✓' : '+'} Date Night</button>
-            <button type="button" class="eatin-toggle-chip" style="margin-left:auto;" onclick="openMealPlanModal('SHOP')">🛒 Shop</button>
           </div>`;
         wrap.appendChild(fuelBar);
+        const fuel = computeDailyFuelStats_();
 
         // === ROLLING SLOT RUNWAY (v4.1 — no rigid week reset!) ===
         const wkBCount = items.filter(x => isPlanItemInSlot_(x, 'Weekday Breakfast')).length;
